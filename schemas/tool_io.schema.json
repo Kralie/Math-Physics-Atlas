@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math-physics-atlas.org/schemas/tool_io.schema.json",
+  "title": "Math-Physics Atlas CLI & MCP Tutoring Tool Response Contracts",
+  "description": "Complete JSON response contracts for all 13 CLI/MCP tutoring tools, including strict Draft 2020-12 anti-spoiler invariants.",
+  "$defs": {
+    "error_response": {
+      "type": "object",
+      "required": ["error"],
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1 },
+            "message": { "type": "string", "minLength": 1 },
+            "details": { "type": "object" }
+          }
+        }
+      }
+    },
+    "catalog_response": {
+      "type": "object",
+      "required": [
+        "version",
+        "schema_version",
+        "title",
+        "title_en",
+        "licenses",
+        "conventions",
+        "anti_spoiler_policy",
+        "counts",
+        "primers",
+        "modules",
+        "learning_paths",
+        "chapters"
+      ],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "anti_spoiler_policy": {
+          "type": "object",
+          "required": ["answers_withheld_by_default", "hint_tiers", "rule"],
+          "properties": {
+            "answers_withheld_by_default": { "type": "boolean", "const": true }
+          }
+        }
+      }
+    },
+    "search_response": {
+      "type": "object",
+      "required": ["query", "filters", "total_matches", "results"],
+      "additionalProperties": false,
+      "properties": {
+        "query": { "type": "string", "minLength": 1 },
+        "filters": {
+          "type": "object",
+          "required": ["types", "domain", "tier"],
+          "properties": {
+            "types": { "type": "array", "items": { "type": "string" } },
+            "domain": { "type": ["string", "null"] },
+            "tier": { "type": ["string", "null"] }
+          }
+        },
+        "total_matches": { "type": "integer", "minimum": 0 },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "id", "title", "score"],
+            "not": {
+              "anyOf": [
+                { "required": ["answer_letter"] },
+                { "required": ["answer_index"] },
+                { "required": ["answerIndex"] },
+                { "required": ["explanation"] }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "node_response": {
+      "type": "object",
+      "required": [
+        "node",
+        "unit_title",
+        "direct_prerequisites",
+        "enables",
+        "cross_connections",
+        "related_quizzes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": "object",
+          "required": ["node_id", "module_id", "label_zh", "label_en", "domain", "tier", "one_liner"]
+        },
+        "unit_title": { "type": "string" },
+        "direct_prerequisites": { "type": "array" },
+        "enables": { "type": "array" },
+        "cross_connections": { "type": "array" },
+        "related_quizzes": { "type": "array" }
+      }
+    },
+    "prerequisite_dag_response": {
+      "type": "object",
+      "required": [
+        "target",
+        "target_nodes",
+        "include_primers",
+        "direct_prerequisite_ids",
+        "transitive_prerequisite_count",
+        "skipped_mastered_ids",
+        "study_order",
+        "edges"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target": { "type": "string" },
+        "target_nodes": { "type": "array", "items": { "type": "string" } },
+        "include_primers": { "type": "boolean" },
+        "direct_prerequisite_ids": { "type": "array", "items": { "type": "string" } },
+        "transitive_prerequisite_count": { "type": "integer", "minimum": 0 },
+        "skipped_mastered_ids": { "type": "array", "items": { "type": "string" } },
+        "study_order": { "type": "array" },
+        "edges": { "type": "array" }
+      }
+    },
+    "lesson_response": {
+      "type": "object",
+      "required": [
+        "unit_id",
+        "kind",
+        "title",
+        "title_en",
+        "domain",
+        "tier",
+        "read_minutes",
+        "doc_path",
+        "section",
+        "node_ids",
+        "quiz_ids"
+      ],
+      "properties": {
+        "kind": { "type": "string", "enum": ["primer", "module"] },
+        "section": {
+          "type": "string",
+          "enum": ["summary", "intuition", "derivations", "examples", "pitfalls", "connections", "all"]
+        },
+        "read_minutes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "chapter_response": {
+      "type": "object",
+      "required": [
+        "chapter_id",
+        "path",
+        "title",
+        "matched_section",
+        "sections",
+        "solutions_redacted",
+        "offset",
+        "returned_chars",
+        "total_chars",
+        "truncated",
+        "next_offset",
+        "content"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "chapter_id": { "type": "string" },
+        "path": { "type": "string" },
+        "title": { "type": "string" },
+        "matched_section": { "type": ["object", "null"] },
+        "sections": { "type": "array" },
+        "solutions_redacted": { "type": "boolean" },
+        "offset": { "type": "integer", "minimum": 0 },
+        "returned_chars": { "type": "integer", "minimum": 0 },
+        "total_chars": { "type": "integer", "minimum": 0 },
+        "truncated": { "type": "boolean" },
+        "next_offset": { "type": ["integer", "null"] },
+        "content": { "type": "string" },
+        "policy_notice": { "type": "string" }
+      }
+    },
+    "learning_paths_list_response": {
+      "type": "object",
+      "required": ["count", "paths"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "paths": { "type": "array" }
+      }
+    },
+    "learning_path_detail_response": {
+      "type": "object",
+      "required": ["path_id", "path_name", "estimated_hours", "step_count", "steps"],
+      "properties": {
+        "path_id": { "type": "string", "pattern": "^P\\d+$" },
+        "step_count": { "type": "integer", "minimum": 1 },
+        "steps": { "type": "array" }
+      }
+    },
+    "study_plan_response": {
+      "type": "object",
+      "required": [
+        "target",
+        "max_minutes",
+        "include_primers",
+        "skipped_mastered_ids",
+        "session_estimated_minutes",
+        "total_required_minutes",
+        "current_session",
+        "deferred_units",
+        "tutor_instructions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target": { "type": "string" },
+        "max_minutes": { "type": "integer", "minimum": 15, "maximum": 600 },
+        "include_primers": { "type": "boolean" },
+        "skipped_mastered_ids": { "type": "array", "items": { "type": "string" } },
+        "session_estimated_minutes": { "type": "integer", "minimum": 0 },
+        "total_required_minutes": { "type": "integer", "minimum": 0 },
+        "current_session": { "type": "array" },
+        "deferred_units": { "type": "array" },
+        "tutor_instructions": { "type": "string" }
+      }
+    },
+    "quiz_list_response": {
+      "type": "object",
+      "required": ["count", "quizzes"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "quizzes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "quiz_id",
+              "module_id",
+              "tier",
+              "question_preview",
+              "target_nodes",
+              "available_hint_tiers",
+              "answer_revealed"
+            ],
+            "properties": {
+              "answer_revealed": { "type": "boolean", "const": false }
+            },
+            "not": {
+              "anyOf": [
+                { "required": ["answer_letter"] },
+                { "required": ["answer_index"] },
+                { "required": ["explanation"] }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "quiz_response_default": {
+      "type": "object",
+      "required": [
+        "quiz_id",
+        "module_id",
+        "tier",
+        "question",
+        "options",
+        "target_nodes",
+        "remediation_nodes",
+        "available_hint_tiers",
+        "answer_revealed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "quiz_id": { "type": "string", "pattern": "^Q\\d{2}$" },
+        "module_id": { "type": "string" },
+        "tier": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+        "question": { "type": "string" },
+        "options": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["letter", "text"],
+            "properties": {
+              "letter": { "type": "string", "enum": ["A", "B", "C", "D"] },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "target_nodes": { "type": "array", "items": { "type": "string" } },
+        "remediation_nodes": { "type": "array", "items": { "type": "string" } },
+        "available_hint_tiers": { "type": "array", "items": { "type": "integer", "enum": [1, 2, 3] } },
+        "answer_revealed": { "type": "boolean", "const": false },
+        "pedagogical_guidance": { "type": "string" },
+        "policy_notice": { "type": "string" }
+      },
+      "not": {
+        "anyOf": [
+          { "required": ["answer_letter"] },
+          { "required": ["answer_index"] },
+          { "required": ["explanation"] }
+        ]
+      }
+    },
+    "quiz_response_revealed": {
+      "type": "object",
+      "required": [
+        "quiz_id",
+        "module_id",
+        "tier",
+        "question",
+        "options",
+        "target_nodes",
+        "remediation_nodes",
+        "available_hint_tiers",
+        "answer_revealed",
+        "answer_index",
+        "answer_letter",
+        "explanation",
+        "post_mastery_probe"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "quiz_id": { "type": "string", "pattern": "^Q\\d{2}$" },
+        "module_id": { "type": "string" },
+        "tier": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+        "question": { "type": "string" },
+        "options": { "type": "array", "minItems": 4, "maxItems": 4 },
+        "target_nodes": { "type": "array", "items": { "type": "string" } },
+        "remediation_nodes": { "type": "array", "items": { "type": "string" } },
+        "available_hint_tiers": { "type": "array", "items": { "type": "integer", "enum": [1, 2, 3] } },
+        "answer_revealed": { "type": "boolean", "const": true },
+        "answer_index": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "answer_letter": { "type": "string", "enum": ["A", "B", "C", "D"] },
+        "explanation": { "type": "string", "minLength": 1 },
+        "post_mastery_probe": { "type": "string" }
+      }
+    },
+    "hint_response": {
+      "type": "object",
+      "required": [
+        "quiz_id",
+        "module_id",
+        "tier",
+        "max_tier",
+        "hint_label",
+        "hint",
+        "next_tier",
+        "target_nodes",
+        "remediation_nodes",
+        "answer_revealed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "quiz_id": { "type": "string", "pattern": "^Q\\d{2}$" },
+        "module_id": { "type": "string" },
+        "tier": { "type": "integer", "enum": [1, 2, 3] },
+        "max_tier": { "type": "integer", "const": 3 },
+        "hint_label": { "type": "string" },
+        "hint": { "type": "string", "minLength": 1 },
+        "next_tier": { "type": ["integer", "null"], "enum": [2, 3, null] },
+        "target_nodes": { "type": "array", "items": { "type": "string" } },
+        "remediation_nodes": { "type": "array", "items": { "type": "string" } },
+        "answer_revealed": { "type": "boolean", "const": false },
+        "hint_choice_note": { "type": "string" },
+        "distractor_feedback": {
+          "type": "object",
+          "required": ["chosen_letter", "misconception", "socratic_probe", "review_node"],
+          "additionalProperties": false,
+          "properties": {
+            "chosen_letter": { "type": "string", "enum": ["A", "B", "C", "D"] },
+            "misconception": { "type": "string" },
+            "socratic_probe": { "type": "string" },
+            "review_node": { "type": "string" }
+          }
+        }
+      },
+      "not": {
+        "anyOf": [
+          { "required": ["answer_letter"] },
+          { "required": ["answer_index"] },
+          { "required": ["explanation"] },
+          { "required": ["choice_status"] }
+        ]
+      }
+    },
+    "attempt_evaluation_response": {
+      "type": "object",
+      "required": ["quiz_id", "module_id", "chosen_letter", "correct", "attempt_count", "answer_revealed"],
+      "properties": {
+        "quiz_id": { "type": "string", "pattern": "^Q\\d{2}$" },
+        "module_id": { "type": "string" },
+        "chosen_letter": { "type": "string", "enum": ["A", "B", "C", "D"] },
+        "correct": { "type": "boolean" },
+        "attempt_count": { "type": "integer", "minimum": 1 },
+        "answer_revealed": { "type": "boolean" },
+        "answer_letter": { "type": "string", "enum": ["A", "B", "C", "D"] },
+        "explanation": { "type": "string" },
+        "post_mastery_probe": { "type": "string" },
+        "misconception": { "type": "string" },
+        "socratic_probe": { "type": "string" },
+        "recommended_hint_tier": { "type": "integer", "enum": [1, 2, 3] },
+        "remediation_nodes": { "type": "array" },
+        "target_nodes": { "type": "array", "items": { "type": "string" } },
+        "next_recommended_nodes": { "type": "array" },
+        "revealed_reason": { "type": "string" },
+        "policy_notice": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "answer_revealed": { "const": false } }, "required": ["answer_revealed"] },
+          "then": {
+            "not": {
+              "anyOf": [
+                { "required": ["answer_letter"] },
+                { "required": ["explanation"] }
+              ]
+            }
+          }
+        },
+        {
+          "if": { "properties": { "answer_revealed": { "const": true } }, "required": ["answer_revealed"] },
+          "then": {
+            "required": ["answer_letter", "explanation"]
+          }
+        }
+      ]
+    },
+    "references_response": {
+      "type": "object",
+      "required": ["count", "module_filter", "references"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "module_filter": { "type": ["string", "null"] },
+        "references": { "type": "array" }
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math-physics-atlas.org/schemas/agent_catalog.schema.json",
+  "title": "Math-Physics Atlas Spoiler-Free Agent Catalog",
+  "description": "Deterministic machine-readable curriculum index, prerequisite DAG, learning paths, chapters, and spoiler-free quiz catalog emitted to dist/agent_catalog.json.",
+  "type": "object",
+  "required": [
+    "version",
+    "schema_version",
+    "title",
+    "title_en",
+    "licenses",
+    "conventions",
+    "anti_spoiler_policy",
+    "counts",
+    "primers",
+    "modules",
+    "learning_paths",
+    "chapters",
+    "nodes",
+    "edges",
+    "quizzes_spoiler_free",
+    "references",
+    "interfaces"
+  ],
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "title": { "type": "string" },
+    "title_en": { "type": "string" },
+    "licenses": {
+      "type": "object",
+      "required": ["code", "content"],
+      "properties": {
+        "code": { "type": "string" },
+        "content": { "type": "string" }
+      }
+    },
+    "anti_spoiler_policy": {
+      "type": "object",
+      "required": ["answers_withheld_by_default", "hint_tiers", "rule"],
+      "properties": {
+        "answers_withheld_by_default": { "type": "boolean", "const": true },
+        "hint_tiers": { "type": "array", "items": { "type": "integer", "enum": [1, 2, 3] } },
+        "rule": { "type": "string" }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "primers",
+        "modules",
+        "nodes",
+        "edges",
+        "learning_paths",
+        "quizzes",
+        "hint_profiles",
+        "textbook_chapters",
+        "verified_references"
+      ],
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "quizzes_spoiler_free": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "quiz_id",
+          "module_id",
+          "tier",
+          "question",
+          "options",
+          "target_nodes",
+          "remediation_nodes",
+          "available_hint_tiers"
+        ],
+        "not": {
+          "anyOf": [
+            { "required": ["answerIndex"] },
+            { "required": ["answer_index"] },
+            { "required": ["answer_letter"] },
+            { "required": ["explanation"] }
+          ]
+        },
+        "properties": {
+          "quiz_id": { "type": "string", "pattern": "^Q\\d{2}$" },
+          "module_id": { "type": "string" },
+          "tier": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+          "question": { "type": "string" },
+          "options": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["letter", "text"],
+              "properties": {
+                "letter": { "type": "string", "enum": ["A", "B", "C", "D"] },
+                "text": { "type": "string" }
+              }
+            }
+          },
+          "target_nodes": { "type": "array", "items": { "type": "string" } },
+          "remediation_nodes": { "type": "array", "items": { "type": "string" } },
+          "available_hint_tiers": { "type": "array", "items": { "type": "integer", "enum": [1, 2, 3] } }
+        }
+      }
+    },
+    "interfaces": {
+      "type": "object",
+      "required": ["cli", "mcp_stdio", "agent_skill", "human_offline_app", "schemas"]
+    }
+  }
+}
