@@ -1,0 +1,5 @@
+# Optional scientific verification & numerical cross-check dependencies
+# (Core build, local preview server, release export, and examples run on Python 3.9+ stdlib alone.)
+numpy>=1.24
+scipy>=1.10
+sympy>=1.12

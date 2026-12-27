@@ -1,0 +1,118 @@
+NOTICE — Provenance, Path-Level Licensing & Third-Party Boundaries
+===================================================================
+
+Project:    Math & Physics Knowledge Atlas (Kralie/Math-Physics-Atlas)
+Version:    1.0.0-rc.4
+Maintainer: Kralie (https://github.com/Kralie/Math-Physics-Atlas)
+Copyright:  Copyright (c) 2026 Kralie
+
+Notice on Noncommercial Status (Not OSI Open Source)
+----------------------------------------------------
+This repository is a public source-available noncommercial educational project.
+Original software is licensed under PolyForm Noncommercial License 1.0.0
+(`PolyForm-Noncommercial-1.0.0`), and original educational content, diagrams,
+exercises, hints, schemas, skills, documentation, and structured datasets are
+licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International (`CC-BY-NC-SA-4.0`). Because commercial use is restricted, this
+project is NOT OSI-approved Open Source and NOT a Free Cultural Work.
+
+1. Clean-Room Original Authorship & Path-Level Licensing
+--------------------------------------------------------
+All original prose, conceptual explanations, derivations, worked examples,
+problem sets, full solutions, original primers (`PR01`–`PR04`), diagrams/SVGs,
+interactive quizzes (`44` items: `8` L0 + `36` L1–L3), Socratic progressive
+hints and distractor misconception maps (`data/tutor_hints.json`), JSON Schemas
+(`schemas/*.schema.json`), portable Agent Skill instructions
+(`skills/math-physics-tutor/**`), structured JSON/CSV datasets
+(`data/atlas_content.json`, `data/*.csv`), documentation (`docs/`, `README.md`,
+`README.en.md`, `examples/README.md`, and governance files except
+`CODE_OF_CONDUCT.md`), and vanilla HTML/CSS/JavaScript/Python source code
+(`src/`, `scripts/`, `examples/*.py`, `tests/`) are original works authored for
+`Kralie/Math-Physics-Atlas`:
+
+- Original Software & Repository Automation (`src/`, `scripts/`,
+  `examples/*.py`, `tests/`, `Makefile`, `pyproject.toml`,
+  `requirements-dev.txt`, `VERSION`, `.gitattributes`, `.gitignore`,
+  `.editorconfig`, `.github/**`):
+  Licensed under PolyForm Noncommercial License 1.0.0
+  (`LICENSES/PolyForm-Noncommercial-1.0.0.txt`,
+  https://polyformproject.org/licenses/noncommercial/1.0.0.txt).
+
+- Original Educational Content, Diagrams, Exercises, Hints, Schemas, Agent
+  Skills, Documentation & Datasets (`textbook/`, `data/atlas_content.json`,
+  `data/tutor_hints.json`, `data/*.csv`, `schemas/`, `skills/`, `docs/`,
+  `examples/README.md`, `README.md`, `README.en.md`, `SOURCES_AND_LICENSES.md`,
+  `CITATION.cff`, `NOTICE`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`,
+  `SECURITY.md`):
+  Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+  International (`LICENSES/CC-BY-NC-SA-4.0.txt`,
+  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt).
+
+- Compiled Standalone Artifacts (`dist/`):
+  `dist/index.html` is a composite build (`PolyForm-Noncommercial-1.0.0` for
+  embedded HTML/CSS/JS viewer software AND `CC-BY-NC-SA-4.0` for embedded
+  original textbook prose, primers, quizzes, and structured data);
+  `dist/atlas_data_bundle.json`, `dist/textbook_compiled.md`,
+  `dist/agent_catalog.json`, and `dist/llms.txt` are licensed under
+  `CC-BY-NC-SA-4.0`.
+
+2. Third-Party Texts Inside This Repository (Original Licenses Preserved)
+-------------------------------------------------------------------------
+This repository does NOT relicense any third-party material:
+
+- `CODE_OF_CONDUCT.md`: Adapted from Contributor Covenant version 2.1
+  (Copyright © 2014–2020 Coraline Ada Ehmke,
+  https://www.contributor-covenant.org/version/2/1/code_of_conduct.html),
+  governed by its original upstream license Creative Commons Attribution 4.0
+  International (`CC-BY-4.0`). Its original attribution and upstream license
+  are preserved intact.
+- `LICENSES/PolyForm-Noncommercial-1.0.0.txt`: Verbatim official license text
+  published by PolyForm Project
+  (https://polyformproject.org/licenses/noncommercial/1.0.0.txt), reproduced
+  without modification for legal notice purposes.
+- `LICENSES/CC-BY-NC-SA-4.0.txt`: Verbatim official legal code published by
+  Creative Commons Corporation
+  (https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt), reproduced
+  without modification for legal notice purposes.
+
+3. Zero Bundled Third-Party Copyrighted Assets or Runtime Libraries
+-------------------------------------------------------------------
+This repository bundles ZERO third-party textbooks, lecture notes, PDFs,
+problem banks, figures, web fonts, icon packs, CSS frameworks, JavaScript
+libraries, or Python third-party packages:
+
+- The interactive web atlas runs purely on standard browser HTML5/CSS3/ES6+
+  APIs with zero external network calls required.
+- Building, locally serving, querying via the Agent CLI (`atlas_cli.py`),
+  and running the local MCP stdio server (`atlas_mcp.py`) use only the
+  Python 3.9+ standard library (`PSF-2.0` runtime environment, installed by
+  the user's system and not redistributed here).
+
+4. External Bibliographic References (`data/verified_references.csv`)
+---------------------------------------------------------------------
+Entries `R01`–`R20` in `data/verified_references.csv` and
+`textbook/09_原始公开参考来源与延伸阅读.md` provide bibliographic metadata and
+official external URLs/DOIs to public textbooks, university courseware, and
+international metrology standards for optional further reading. Every external
+entry carries the explicit status:
+
+    "External bibliographic link only (not redistributed)"
+
+Every third-party reference preserves its exact original attribution and
+original license terms (`CC BY-NC-SA 4.0`, `CC BY-NC 4.0`, `CC BY 4.0`,
+`Public Domain (US Federal Work)`, or `Free Official Online / Publisher Terms`)
+without modification or relicensing.
+
+5. Optional Development & Verification Packages (Not Redistributed)
+-------------------------------------------------------------------
+Users who optionally run numerical, symbolic, or JSON Schema verification
+scripts may install the following third-party Python packages separately in
+their own environment (none are bundled or relicensed here):
+
+- NumPy — `BSD-3-Clause` (https://numpy.org/)
+- SciPy — `BSD-3-Clause` (https://scipy.org/)
+- SymPy — `BSD-3-Clause` (https://www.sympy.org/)
+- jsonschema (optional Draft 2020-12 validator) — `MIT` (https://python-jsonschema.readthedocs.io/)
+
+For the complete path-by-path provenance and license inventory covering every
+file in this repository, see `SOURCES_AND_LICENSES.md`.

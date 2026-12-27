@@ -1,0 +1,49 @@
+# Dual Noncommercial License / 双重非商业许可协议（非 OSI 开源）
+
+**Math & Physics Knowledge Atlas (`Kralie/Math-Physics-Atlas`, v1.0.0-rc.4)**  
+Copyright (c) 2026 Kralie  
+Public Repository: <https://github.com/Kralie/Math-Physics-Atlas>
+
+---
+
+## English Notice (Source-Available Noncommercial — Not OSI Open Source)
+
+This repository is publicly released under a **dual source-available noncommercial licensing model** that restricts commercial use and separates original software from original educational content. **Because commercial use is prohibited, this project is NOT OSI-approved Open Source (OSD #6) and NOT a Free Cultural Work.**
+
+1. **Original Software, Source Code, Scripts, Tests & Repository Configuration — PolyForm Noncommercial License 1.0.0 (`PolyForm-Noncommercial-1.0.0`)**
+   - Applies to all original Python scripts and test suites (`scripts/` including `build.py`, `serve.py`, `export_release.py`, `atlas_core.py`, `atlas_cli.py`, `atlas_mcp.py`; `examples/*.py`; `tests/`), interactive HTML/CSS/JavaScript browser viewer source files (`src/`), and repository build/CI/metadata configuration files (`Makefile`, `pyproject.toml`, `requirements-dev.txt`, `VERSION`, `.gitattributes`, `.gitignore`, `.editorconfig`, `.github/**`).
+   - Permitted for noncommercial purposes only (personal study, academic research, nonprofit/charitable education, and other noncommercial uses defined in the license). Commercial use is strictly prohibited without separate written permission from the maintainer (`Kralie`).
+   - Complete verbatim official license text: [`LICENSES/PolyForm-Noncommercial-1.0.0.txt`](LICENSES/PolyForm-Noncommercial-1.0.0.txt) (canonical URL: `https://polyformproject.org/licenses/noncommercial/1.0.0.txt`).
+
+2. **Original Educational Content, Prose, Diagrams, Exercises, Hints, Schemas, Agent Skills & Structured Data — Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (`CC-BY-NC-SA-4.0`)**
+   - Applies to all original textbook chapters (`textbook/*.md`), foundational primers (`textbook/primers/*.md`), worked examples, exercises, full solutions, Socratic progressive hints and distractor diagnostics (`data/tutor_hints.json`), original diagrams/SVGs, portable Agent Skill instructions and tool references (`skills/math-physics-tutor/**`), JSON Schemas (`schemas/*.schema.json`), project documentation (`README.md`, `README.en.md`, `examples/README.md`, `docs/ARCHITECTURE.md`, `docs/VERIFICATION.md`, `docs/AUDIT_REPORT.md`, `docs/AGENT_GUIDE.md`, `SOURCES_AND_LICENSES.md`, `CITATION.cff`, `NOTICE`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`), and structured knowledge-graph / learning-path / bibliographic metadata datasets (`data/atlas_content.json`, `data/*.csv`).
+   - Note on `examples/`: prose documentation in `examples/README.md` is licensed under `CC-BY-NC-SA-4.0`, whereas runnable Python scripts (`examples/*.py`) are licensed under `PolyForm-Noncommercial-1.0.0`.
+   - Compiled offline bundle note: `dist/index.html` is a composite build licensed under **`PolyForm-Noncommercial-1.0.0` (embedded HTML/CSS/JS viewer software) AND `CC-BY-NC-SA-4.0` (embedded textbook prose, primers, quizzes, and structured datasets)**; `dist/atlas_data_bundle.json`, `dist/textbook_compiled.md`, `dist/agent_catalog.json`, and `dist/llms.txt` are licensed under `CC-BY-NC-SA-4.0`.
+   - Complete verbatim official Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International legal code: [`LICENSES/CC-BY-NC-SA-4.0.txt`](LICENSES/CC-BY-NC-SA-4.0.txt) (canonical URL: `https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt`).
+
+3. **Third-Party Materials, Verbatim License Texts & External References (Original Licenses Preserved — Never Relicensed)**
+   - **`CODE_OF_CONDUCT.md`**: Adapted from [Contributor Covenant](https://www.contributor-covenant.org/) version 2.1 (`Copyright © 2014–2020 Coraline Ada Ehmke`), which is published upstream under **Creative Commons Attribution 4.0 International (`CC-BY-4.0`)**. Its original upstream license and attribution are preserved verbatim and are **not** relicensed under `CC-BY-NC-SA-4.0`.
+   - **`LICENSES/PolyForm-Noncommercial-1.0.0.txt`** & **`LICENSES/CC-BY-NC-SA-4.0.txt`**: Official legal texts published by PolyForm Project and Creative Commons Corporation respectively, reproduced verbatim solely as license notices without modification or relicensing.
+   - **External Bibliographic References (`R01`–`R20` in `data/verified_references.csv`)**: Cited strictly as external bibliographic links (`External bibliographic link only (not redistributed)`). None of those third-party works are copied, bundled, or redistributed in this repository; every external work retains its original copyright holder, attribution, and original license terms (see `NOTICE` and `SOURCES_AND_LICENSES.md`).
+
+---
+
+## 中文说明（公开非商业源可用许可 — 非 OSI 开源）
+
+本仓库采用**代码与内容分离的双重非商业许可协议**，明确限制商业获利（公开维护者：`Kralie`，仓库：<https://github.com/Kralie/Math-Physics-Atlas>）。**由于限制商业用途，本项目属于公开非商业源可用（Source-Available Noncommercial）教学项目，不属于 OSI 认证的开源软件（OSI Open Source），亦不属于自由文化作品。**
+
+1. **原创软件、程序源代码、脚本、测试与仓库配置 — PolyForm Noncommercial License 1.0.0（SPDX: `PolyForm-Noncommercial-1.0.0`）**
+   - 适用于本仓库中全部原创 Python 脚本与验证套件（`scripts/` 含 `build.py`、`serve.py`、`export_release.py`、`atlas_core.py`、`atlas_cli.py`、`atlas_mcp.py`；`examples/*.py`；`tests/`）、交互式 HTML/CSS/JavaScript 浏览器源码（`src/`），以及构建、CI 与仓库配置文件（`Makefile`、`pyproject.toml`、`requirements-dev.txt`、`VERSION`、`.gitattributes`、`.gitignore`、`.editorconfig`、`.github/**`）。
+   - 仅限非商业用途（如个人自学、学术研究、非营利教育等许可条款允许的非商业目的）；未经维护者 `Kralie` 书面许可，禁止用于商业获利。
+   - 官方逐字完整许可文本见 [`LICENSES/PolyForm-Noncommercial-1.0.0.txt`](LICENSES/PolyForm-Noncommercial-1.0.0.txt)（官方权威链接：`https://polyformproject.org/licenses/noncommercial/1.0.0.txt`）。
+
+2. **原创教材正文、图示、练习、分层提示、Schema、Agent Skill 与结构化数据 — 知识共享 署名—非商业性使用—相同方式共享 4.0 国际许可协议（SPDX: `CC-BY-NC-SA-4.0`）**
+   - 适用于本仓库中全部原创教材章节（`textbook/*.md`）、前置基础读本（`textbook/primers/*.md`）、例题、习题与全解、苏格拉底分层提示与干扰项误区诊断库（`data/tutor_hints.json`）、原创图示/SVG、可移植 Agent Skill 指令与工具参考（`skills/math-physics-tutor/**`）、JSON Schema 契约（`schemas/*.schema.json`）、项目文档（`README.md`、`README.en.md`、`examples/README.md`、`docs/ARCHITECTURE.md`、`docs/VERIFICATION.md`、`docs/AUDIT_REPORT.md`、`docs/AGENT_GUIDE.md`、`SOURCES_AND_LICENSES.md`、`CITATION.cff`、`NOTICE`、`LICENSE`、`CHANGELOG.md`、`CONTRIBUTING.md`、`SECURITY.md`）以及结构化知识图谱/学习路径/文献索引与核心内容数据集（`data/atlas_content.json`、`data/*.csv`）。
+   - `examples/` 目录区分说明：`examples/README.md` 说明正文适用 `CC-BY-NC-SA-4.0`，而 `examples/*.py` 课堂与陪学演示脚本适用 `PolyForm-Noncommercial-1.0.0`。
+   - 编译离线产物说明：`dist/index.html` 为复合产物，采用双重非商业许可（内嵌前端程序代码适用 `PolyForm-Noncommercial-1.0.0`，内嵌原创教材正文、先导引子、习题与结构化数据适用 `CC-BY-NC-SA-4.0`）；`dist/atlas_data_bundle.json`、`dist/textbook_compiled.md`、`dist/agent_catalog.json` 与 `dist/llms.txt` 适用 `CC-BY-NC-SA-4.0`。
+   - 官方逐字完整法律文本见 [`LICENSES/CC-BY-NC-SA-4.0.txt`](LICENSES/CC-BY-NC-SA-4.0.txt)（官方权威链接：`https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt`）。
+
+3. **第三方素材、官方许可原文与外部参考文献（逐项保留原许可与署名，不重新许可无权变更的材料）**
+   - **`CODE_OF_CONDUCT.md`**：改编自 [Contributor Covenant](https://www.contributor-covenant.org/) v2.1（`Copyright © 2014–2020 Coraline Ada Ehmke`），上游原许可为 **CC BY 4.0（`CC-BY-4.0`）**；本仓库完整保留其原始署名与上游许可边界，不将其上游文本重新许可为 `CC-BY-NC-SA-4.0`。
+   - **`LICENSES/PolyForm-Noncommercial-1.0.0.txt`** 与 **`LICENSES/CC-BY-NC-SA-4.0.txt`**：分别为 PolyForm Project 与 Creative Commons Corporation 发布的官方许可法律文本，仅作逐字全文附带，不作修改亦不重新许可。
+   - **外部参考文献（`data/verified_references.csv` 中 `R01`–`R20`）**：仅提供官方书目元数据与外部访问链接，本仓库不打包、不镜像、不再分发任何第三方版权教材、PDF 或讲义；每一项外部来源均保留其原著作权人署名与原始许可条款（详见 `NOTICE` 与 `SOURCES_AND_LICENSES.md`）。

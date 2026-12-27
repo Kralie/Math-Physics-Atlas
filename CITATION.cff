@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+title: "Math & Physics Knowledge Atlas (Kralie/Math-Physics-Atlas)"
+message: "If you use this public noncommercial educational textbook, knowledge graph, or interactive atlas in your noncommercial teaching, self-study, or research, please cite it using the metadata below."
+type: software
+version: "1.0.0-rc.4"
+date-released: "2026-12-26"
+authors:
+  - name: "Kralie"
+repository-code: "https://github.com/Kralie/Math-Physics-Atlas"
+url: "https://github.com/Kralie/Math-Physics-Atlas"
+license:
+  - PolyForm-Noncommercial-1.0.0
+  - CC-BY-NC-SA-4.0
+keywords:
+  - mathematics
+  - physics
+  - knowledge-graph
+  - noncommercial-educational-resource
+  - scientific-measurement
+  - uncertainty-quantification
+  - linear-algebra
+  - fourier-analysis
+  - classical-mechanics
+  - quantum-mechanics
+  - socratic-tutoring
+  - model-context-protocol
+  - agent-skill
+abstract: >-
+  Math & Physics Knowledge Atlas (Kralie/Math-Physics-Atlas) is a standalone,
+  zero-dependency, public source-available noncommercial educational repository
+  and agent-native Socratic tutoring resource (not OSI Open Source) uniting
+  foundational mathematics (M01–M07), physics (M08–M10), scientific measurement
+  thinking (M11), cross-disciplinary mathematical isomorphisms (M12), and four
+  original L0 primers (PR01–PR04) through a 48-node knowledge graph, five
+  structured learning paths (P0–P4), 44 psychometrically balanced diagnostic
+  quizzes (8 L0 + 36 L1–L3) paired with 132 progressive Socratic hints and 132
+  distractor misconception diagnostics, curated external bibliographic
+  references (R01–R20), an offline interactive viewer with an embedded chapter
+  reader, and zero-dependency AI tutoring interfaces (CLI, MCP stdio server,
+  portable Agent Skill, and spoiler-free machine-readable catalogs with JSON
+  Schemas). Original software is licensed under PolyForm Noncommercial License
+  1.0.0 and original educational content, diagrams, exercises, hints, schemas,
+  skills, and datasets under CC BY-NC-SA 4.0.

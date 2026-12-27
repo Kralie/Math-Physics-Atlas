@@ -1,0 +1,67 @@
+# Math-Physics Atlas is a zero-dependency standalone public noncommercial
+# educational textbook, structured knowledge graph, static offline web atlas,
+# and AI-agent tutoring toolkit (Source-Available Noncommercial; NOT OSI Open
+# Source) — NOT a PyPI Python library. All tooling (scripts/build.py,
+# scripts/serve.py, scripts/export_release.py, scripts/atlas_core.py,
+# scripts/atlas_cli.py, scripts/atlas_mcp.py) and classroom scripts
+# (examples/*.py) execute directly with Python 3.9+ standard library without
+# `pip install .`. Accordingly, no [build-system] / setuptools.build_meta
+# table is declared.
+
+[project]
+name = "math-physics-atlas"
+version = "1.0.0rc4"  # PEP 440 equivalent of SemVer 1.0.0-rc.4 in VERSION
+description = "Standalone offline interactive knowledge atlas, textbook, classroom lab suite, and agent-native Socratic tutoring toolkit (CLI, MCP, Agent Skill, JSON Schemas) for foundational mathematics, physics, and scientific measurement (Noncommercial: PolyForm-Noncommercial-1.0.0 AND CC-BY-NC-SA-4.0; not OSI Open Source)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "PolyForm-Noncommercial-1.0.0 AND CC-BY-NC-SA-4.0"
+license-files = ["LICENSE", "LICENSES/*", "NOTICE"]
+authors = [
+  { name = "Kralie" },
+]
+maintainers = [
+  { name = "Kralie" },
+]
+keywords = [
+  "mathematics",
+  "physics",
+  "metrology",
+  "knowledge-graph",
+  "interactive-textbook",
+  "offline-education",
+  "noncommercial-education",
+  "socratic-tutoring",
+  "mcp-server",
+  "agent-skill",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "License :: Other/Proprietary License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Education",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+# Zero third-party runtime dependencies: build, local server, release packager,
+# Agent CLI/MCP server, and classroom examples run on Python 3.9+ stdlib alone.
+dependencies = []
+
+[project.optional-dependencies]
+verify = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "sympy>=1.12",
+]
+
+[project.urls]
+Homepage = "https://github.com/Kralie/Math-Physics-Atlas"
+Repository = "https://github.com/Kralie/Math-Physics-Atlas"
+Issues = "https://github.com/Kralie/Math-Physics-Atlas/issues"
+Changelog = "https://github.com/Kralie/Math-Physics-Atlas/blob/main/CHANGELOG.md"
