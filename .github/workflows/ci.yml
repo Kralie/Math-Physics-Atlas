@@ -1,0 +1,145 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (Linux / Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify zero-dependency build reproducibility
+        run: python3 -B scripts/build.py --check
+
+      - name: Run classroom & agent-tutoring examples (pure stdlib smoke check)
+        run: |
+          python3 -B -u examples/01_svd_coupled_oscillator.py
+          python3 -B -u examples/02_fourier_gibbs_uncertainty.py
+          python3 -B -u examples/03_kepler_verlet_quantum_tunneling.py
+          python3 -B -u examples/04_pendulum_mismatch_dark_uncertainty.py
+          python3 -B -u examples/05_agent_socratic_tutoring_demo.py
+
+      - name: Run zero-dependency agent-interface E2E verification suite (CLI, MCP, Skill, Schemas)
+        run: python3 -B -u tests/verify_agent_interfaces.py
+
+      - name: Install scientific verification dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r requirements-dev.txt
+
+      - name: Run mathematical & physical verification suite
+        run: python3 -B -u tests/verify_math_physics.py
+
+      - name: Run knowledge graph & DAG verification suite
+        run: python3 -B -u tests/verify_atlas_graph.py
+
+      - name: Run offline HTML app & accessibility verification suite
+        run: python3 -B -u tests/verify_html_app.py
+
+      - name: Run release hygiene verification suite
+        run: python3 -B -u tests/verify_release_hygiene.py
+
+      - name: Re-run classroom examples with NumPy/SciPy cross-checks
+        run: |
+          python3 -B -u examples/01_svd_coupled_oscillator.py
+          python3 -B -u examples/02_fourier_gibbs_uncertainty.py
+          python3 -B -u examples/03_kepler_verlet_quantum_tunneling.py
+          python3 -B -u examples/04_pendulum_mismatch_dark_uncertainty.py
+
+      - name: Export release archives & verify SHA-256 determinism
+        run: |
+          python3 -B scripts/export_release.py --out-dir ./releases
+          (cd releases && sha256sum -c SHA256SUMS.txt)
+          cp releases/SHA256SUMS.txt /tmp/SHA256SUMS_run1.txt
+          python3 -B scripts/export_release.py --out-dir ./releases
+          diff -u /tmp/SHA256SUMS_run1.txt releases/SHA256SUMS.txt
+
+  cross-platform-smoke:
+    name: Cross-Platform Build, Agent E2E, Serve & Release Smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify deterministic build across OS
+        run: python -B scripts/build.py --check
+
+      - name: Run zero-dependency agent-interface E2E suite & demo across OS
+        run: |
+          python -B -u tests/verify_agent_interfaces.py
+          python -B -u examples/05_agent_socratic_tutoring_demo.py
+
+      - name: Smoke-test local offline server (scripts/serve.py)
+        run: |
+          python -B -c "import socket, subprocess, sys, time, urllib.error, urllib.request
+          s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+          proc = subprocess.Popen([sys.executable, '-B', 'scripts/serve.py', '--port', str(port)])
+          try:
+              body = ''
+              for _ in range(40):
+                  try:
+                      with urllib.request.urlopen(f'http://127.0.0.1:{port}/', timeout=2) as r:
+                          assert r.status == 200
+                          body = r.read().decode('utf-8', errors='replace')
+                          break
+                  except Exception:
+                      time.sleep(0.2)
+              assert 'Math-Physics Atlas' in body or '<!DOCTYPE html>' in body
+              with urllib.request.urlopen(f'http://127.0.0.1:{port}/dist/agent_catalog.json', timeout=2) as r:
+                  assert r.status == 200
+              with urllib.request.urlopen(f'http://127.0.0.1:{port}/schemas/agent_catalog.schema.json', timeout=2) as r:
+                  assert r.status == 200
+              with urllib.request.urlopen(f'http://127.0.0.1:{port}/skills/math-physics-tutor/SKILL.md', timeout=2) as r:
+                  assert r.status == 200
+              try:
+                  urllib.request.urlopen(f'http://127.0.0.1:{port}/scripts/build.py', timeout=2)
+                  raise AssertionError('Expected scripts/build.py to be blocked with 403/404')
+              except urllib.error.HTTPError as e:
+                  assert e.code in (403, 404), f'Unexpected status: {e.code}'
+              print(f'serve.py smoke check passed on port {port}')
+          finally:
+              proc.terminate()
+              proc.wait(timeout=5)"
+
+      - name: Export release archives & verify SHA256SUMS.txt
+        run: |
+          python -B scripts/export_release.py --out-dir ./releases
+          python -B -c "import hashlib, pathlib
+          rel = pathlib.Path('releases')
+          lines = [ln.strip() for ln in (rel / 'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines() if ln.strip()]
+          assert len(lines) == 2, f'Expected 2 artifacts, got {len(lines)}'
+          for ln in lines:
+              expected, fname = ln.split(None, 1)
+              actual = hashlib.sha256((rel / fname).read_bytes()).hexdigest()
+              assert actual == expected, f'Checksum mismatch for {fname}: {actual} != {expected}'
+          print('Verified SHA256SUMS.txt across', len(lines), 'artifacts')"
