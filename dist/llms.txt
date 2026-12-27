@@ -1,0 +1,53 @@
+# Math-Physics Atlas (v1.0.0-rc.4)
+
+> Standalone, offline-first, public source-available noncommercial (PolyForm-Noncommercial-1.0.0 software + CC-BY-NC-SA-4.0 educational content; NOT OSI Open Source) interactive knowledge atlas, textbook, and Socratic AI-tutoring resource for foundational mathematics, classical/quantum physics, and scientific measurement — maintained by Kralie (https://github.com/Kralie/Math-Physics-Atlas).
+
+## Pedagogical Integrity Rule (Mandatory for Tutoring Agents)
+
+- Never solve graded homework or spoil quiz answers before the learner makes a genuine attempt.
+- Use the prerequisite DAG (`prereqs` / `get_prerequisites`) to diagnose knowledge boundaries before lecturing.
+- Present intuition (`public_hook` + `intuition`) before derivations, matching tiers L0 -> L1 -> L2 -> L3.
+- Administer quizzes via anti-spoiler endpoints (`quiz` / `get_quiz_item`), grade learner choices (`check` / `evaluate_learner_attempt`), and escalate hints gradually (`hint --tier 1` -> `2` -> `3`).
+- Do NOT read internal engine files (`data/atlas_content.json`, `data/tutor_hints.json`, or raw `textbook/08_分层题库与全解解析.md` / `dist/textbook_compiled.md` solution appendix) during active tutoring sessions; use the CLI or MCP interfaces which enforce anti-spoiler boundaries automatically.
+
+## Agent Interfaces (Zero External Dependencies — Python 3.9+ stdlib)
+
+- [Agent Usage Guide](../docs/AGENT_GUIDE.md): Setup recipes for CLI, Agent Skill, MCP stdio server, and static JSON.
+- [Socratic Tutor Skill](../skills/math-physics-tutor/SKILL.md): Portable Agent Skill instructions and tutoring loop.
+- [Spoiler-Free Agent Catalog](./agent_catalog.json): Machine-readable index of 48 nodes, 108 edges, 4 primers, 12 modules, 5 paths, 44 spoiler-free quizzes, and 20 verified open references.
+- [Compiled Textbook](./textbook_compiled.md): Full 14-chapter offline Markdown textbook for human self-study (tutoring agents should read chapters via CLI `chapter` or MCP `get_textbook_chapter`, which redact Chapter 08 solutions by default).
+- [Human Interactive Offline SPA](./index.html): Zero-CDN interactive graph, 16 visual micro-labs, and self-test UI.
+
+## Quick CLI Commands
+
+- `python3 scripts/atlas_cli.py catalog`
+- `python3 scripts/atlas_cli.py search "量子隧穿"`
+- `python3 scripts/atlas_cli.py prereqs M10-04 --mastered PR01,M01-01`
+- `python3 scripts/atlas_cli.py lesson M10 --section intuition`
+- `python3 scripts/atlas_cli.py plan M10-04 --max-minutes 90`
+- `python3 scripts/atlas_cli.py quiz Q30`
+- `python3 scripts/atlas_cli.py check Q30 --choice B --attempt 1`
+- `python3 scripts/atlas_cli.py hint Q30 --tier 1`
+
+## MCP Stdio Server
+
+- Command: `python3 scripts/atlas_mcp.py` (JSON-RPC 2.0 over stdio; 13 tools, 5 static resources, 3 resource templates, and 3 Socratic prompts).
+
+## Modules & Primers Overview
+
+- `PR01` (L0, 10 min): 量纲、尺度与数量级思维 — `textbook/primers/PR01_量纲尺度与数量级思维.md`
+- `PR02` (L0, 12 min): 数值误差与离散采样入门 — `textbook/primers/PR02_数值误差与离散采样入门.md`
+- `PR03` (L0, 12 min): 测量不确定度与诚实图表入门 — `textbook/primers/PR03_测量不确定度与诚实图表入门.md`
+- `PR04` (L0, 12 min): 科学可复现性与统计直觉防坑 — `textbook/primers/PR04_科学可复现性与统计直觉防坑.md`
+- `M01` (L1, 15 min): 线性代数：变换、谱分解与奇异值分解 — `textbook/01_线性代数_变换谱分解与SVD.md`
+- `M02` (L2, 18 min): 多元微积分：局部线性化、海森定性与约束变分 — `textbook/02_微积分与矢量分析_局部线性化与三大定理.md`
+- `M03` (L3, 18 min): 矢量分析：场论算子、三大积分定理与拓扑反例 — `textbook/02_微积分与矢量分析_局部线性化与三大定理.md`
+- `M04` (L1, 25 min): 复数与复分析基础 — `textbook/03_复数与傅里叶数学_相量频域与不确定性.md`
+- `M05` (L1, 25 min): 概率与统计基础 — `textbook/04_概率统计与常微分方程_随机收敛与动力系统.md`
+- `M06` (L2, 30 min): 傅里叶数学 — `textbook/03_复数与傅里叶数学_相量频域与不确定性.md`
+- `M07` (L2, 30 min): 常微分方程与动力系统 — `textbook/04_概率统计与常微分方程_随机收敛与动力系统.md`
+- `M08` (L2, 25 min): 经典力学：从矢量动力学到对称性与稳定结构 — `textbook/05_经典力学与热学统计基础.md`
+- `M09` (L2, 25 min): 热学与统计基础：不可逆箭头的宏观规律与微观起源 — `textbook/05_经典力学与热学统计基础.md`
+- `M10` (L2, 30 min): 基础量子理论：态空间、不对易性与量子隧穿 — `textbook/06_基础量子理论与跨学科同构.md`
+- `M11` (L3, 28 min): 科学测量思维进阶：模型失配、协方差传播与测量可比性 — `textbook/07_科学测量思维进阶.md`
+- `M12` (L3, 25 min): 跨学科大统一桥梁：厄米谱、线性响应与变分原理同构 — `textbook/06_基础量子理论与跨学科同构.md`

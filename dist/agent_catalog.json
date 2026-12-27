@@ -1,0 +1,4229 @@
+{
+  "anti_spoiler_policy": {
+    "answers_withheld_by_default": true,
+    "hint_tiers": [
+      1,
+      2,
+      3
+    ],
+    "rule": "Tutoring agents must present questions without solutions, elicit learner attempts first, diagnose misconceptions, escalate hints from Tier 1 to Tier 3, and never complete graded assignments on the learner's behalf."
+  },
+  "chapters": [
+    {
+      "chapter_id": "00",
+      "char_count": 10802,
+      "path": "textbook/00_前言与全书符号约定.md",
+      "section_count": 11,
+      "title": "00｜前言与全书符号约定"
+    },
+    {
+      "chapter_id": "PR01",
+      "char_count": 8997,
+      "path": "textbook/primers/PR01_量纲尺度与数量级思维.md",
+      "section_count": 16,
+      "title": "PR01 量纲、尺度与数量级思维"
+    },
+    {
+      "chapter_id": "PR02",
+      "char_count": 6963,
+      "path": "textbook/primers/PR02_数值误差与离散采样入门.md",
+      "section_count": 14,
+      "title": "PR02 数值误差与离散采样入门"
+    },
+    {
+      "chapter_id": "PR03",
+      "char_count": 6667,
+      "path": "textbook/primers/PR03_测量不确定度与诚实图表入门.md",
+      "section_count": 12,
+      "title": "PR03 测量不确定度与诚实图表入门"
+    },
+    {
+      "chapter_id": "PR04",
+      "char_count": 6110,
+      "path": "textbook/primers/PR04_科学可复现性与统计直觉防坑.md",
+      "section_count": 14,
+      "title": "PR04 科学可复现性与统计直觉防坑"
+    },
+    {
+      "chapter_id": "01",
+      "char_count": 10455,
+      "path": "textbook/01_线性代数_变换谱分解与SVD.md",
+      "section_count": 16,
+      "title": "01｜线性代数：线性变换、谱分解与奇异值分解（SVD）"
+    },
+    {
+      "chapter_id": "02",
+      "char_count": 18201,
+      "path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "section_count": 30,
+      "title": "02｜多元微积分与矢量分析：局部线性化、变分极值与三大积分定理"
+    },
+    {
+      "chapter_id": "03",
+      "char_count": 16802,
+      "path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "section_count": 29,
+      "title": "03｜复数与傅里叶数学：相量、频域与不确定性"
+    },
+    {
+      "chapter_id": "04",
+      "char_count": 18359,
+      "path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "section_count": 29,
+      "title": "04｜概率统计与常微分方程：随机收敛与动力系统"
+    },
+    {
+      "chapter_id": "05",
+      "char_count": 17321,
+      "path": "textbook/05_经典力学与热学统计基础.md",
+      "section_count": 32,
+      "title": "05｜经典力学与热学统计基础（M08 & M09）"
+    },
+    {
+      "chapter_id": "06",
+      "char_count": 16355,
+      "path": "textbook/06_基础量子理论与跨学科同构.md",
+      "section_count": 30,
+      "title": "06｜基础量子理论与跨学科同构（M10 & M12）"
+    },
+    {
+      "chapter_id": "07",
+      "char_count": 13507,
+      "path": "textbook/07_科学测量思维进阶.md",
+      "section_count": 19,
+      "title": "07｜科学测量思维进阶（M11）"
+    },
+    {
+      "chapter_id": "08",
+      "char_count": 35032,
+      "path": "textbook/08_分层题库与全解解析.md",
+      "section_count": 64,
+      "title": "08｜分层诊断题库与全解解析（Q01–Q44）"
+    },
+    {
+      "chapter_id": "09",
+      "char_count": 16031,
+      "path": "textbook/09_原始公开参考来源与延伸阅读.md",
+      "section_count": 26,
+      "title": "09｜原始公开参考来源与延伸阅读指南"
+    }
+  ],
+  "conventions": {
+    "domainEnum": [
+      "primer",
+      "math",
+      "physics",
+      "measurement",
+      "bridge"
+    ],
+    "ellipticIntegral": "第一类完全椭圆积分统一采用参数约定 K(m)，其中 m = k² = sin²(θ₀/2)（与 SciPy ellipk(m) 及 NIST DLMF 19.2.4 一致）",
+    "fourierConvention": "f̂(ω) = ∫ f(t) e^(−iωt) dt，d/dt ↔ +iω（概率特征函数 φ_X(t) = E[e^(+itX)] 另行注明）",
+    "imaginaryUnit": "i = √(−1)（瞬时电流记 I(t) 避免碰撞）",
+    "mathRendering": "纯 Unicode 数学表达（零裸 LaTeX 反斜杠命令，离线 HTML 与 Markdown 原生清晰排版）",
+    "tierEnum": [
+      "L0",
+      "L1",
+      "L2",
+      "L3"
+    ]
+  },
+  "counts": {
+    "edges": 108,
+    "hint_profiles": 44,
+    "learning_paths": 5,
+    "modules": 12,
+    "nodes": 48,
+    "primers": 4,
+    "quizzes": 44,
+    "textbook_chapters": 14,
+    "verified_references": 20
+  },
+  "edges": [
+    {
+      "rationale": "特征值与对角化本质上是寻找使线性变换呈现对角形式的特殊基底变换。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-01",
+      "target_id": "M01-02"
+    },
+    {
+      "rationale": "任意矩阵的奇异值分解可由厄米半正定矩阵 AᴴA 与 AAᴴ 的谱分解直接构造导出。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-02",
+      "target_id": "M01-03"
+    },
+    {
+      "rationale": "矩阵 2-范数条件数 κ₂(A) = σ_max/σ_min 直接由奇异值谱的极值比定义。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-03",
+      "target_id": "M01-04"
+    },
+    {
+      "rationale": "海森矩阵是局部线性化后梯度映射的再一次微分（二阶泰勒二次型系数）。",
+      "relation_type": "prerequisite",
+      "source_id": "M02-01",
+      "target_id": "M02-02"
+    },
+    {
+      "rationale": "拉格朗日乘子条件依赖目标函数与约束函数的一阶梯度局部线性近似。",
+      "relation_type": "prerequisite",
+      "source_id": "M02-01",
+      "target_id": "M02-03"
+    },
+    {
+      "rationale": "变分法将有限维约束极值思想推广至无穷维路径空间的泛函一阶驻值条件。",
+      "relation_type": "prerequisite",
+      "source_id": "M02-03",
+      "target_id": "M02-04"
+    },
+    {
+      "rationale": "多元函数的雅可比矩阵正是该映射在一点邻域内的最佳线性变换逼近。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-01",
+      "target_id": "M02-01"
+    },
+    {
+      "rationale": "海森矩阵为实对称阵，其极值定性判别直接依赖实对称矩阵谱定理的特征值符号。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-02",
+      "target_id": "M02-02"
+    },
+    {
+      "rationale": "梯度、散度与旋度均由多元偏导数与局部线性微元结构组合构造。",
+      "relation_type": "prerequisite",
+      "source_id": "M02-01",
+      "target_id": "M03-01"
+    },
+    {
+      "rationale": "格林、高斯散度与斯托克斯定理以散度和旋度作为区域内部被积核。",
+      "relation_type": "prerequisite",
+      "source_id": "M03-01",
+      "target_id": "M03-02"
+    },
+    {
+      "rationale": "保守场闭路积分为零的判据依赖斯托克斯/格林定理对单连通曲面的适用前提。",
+      "relation_type": "prerequisite",
+      "source_id": "M03-02",
+      "target_id": "M03-03"
+    },
+    {
+      "rationale": "相量法直接借欧拉旋转公式将简谐信号表示为复平面旋转矢量的实部投影。",
+      "relation_type": "prerequisite",
+      "source_id": "M04-01",
+      "target_id": "M04-02"
+    },
+    {
+      "rationale": "复平面极坐标与复乘法旋转缩放几何是理解复可微保角性的直接前提。",
+      "relation_type": "prerequisite",
+      "source_id": "M04-01",
+      "target_id": "M04-03"
+    },
+    {
+      "rationale": "柯西-黎曼方程本质上是要求实二维雅可比矩阵具有保角旋转加缩放的特殊结构。",
+      "relation_type": "prerequisite",
+      "source_id": "M02-01",
+      "target_id": "M04-03"
+    },
+    {
+      "rationale": "解析函数在围道内部无奇点时的柯西积分定理是建立洛朗展开与留数定理的基础。",
+      "relation_type": "prerequisite",
+      "source_id": "M04-03",
+      "target_id": "M04-04"
+    },
+    {
+      "rationale": "复围道积分的柯西定理可直接由二维实平面格林定理配合柯西-黎曼方程导出。",
+      "relation_type": "prerequisite",
+      "source_id": "M03-02",
+      "target_id": "M04-04"
+    },
+    {
+      "rationale": "随机变量的期望、方差与协方差结构严格构建在概率空间公理之上。",
+      "relation_type": "prerequisite",
+      "source_id": "M05-01",
+      "target_id": "M05-02"
+    },
+    {
+      "rationale": "大数定律与中心极限定理的成立与否直接取决于随机变量的一阶期望与二阶方差有限性。",
+      "relation_type": "prerequisite",
+      "source_id": "M05-02",
+      "target_id": "M05-03"
+    },
+    {
+      "rationale": "似然函数源自给定参数条件下观测数据的联合条件概率密度。",
+      "relation_type": "prerequisite",
+      "source_id": "M05-01",
+      "target_id": "M05-04"
+    },
+    {
+      "rationale": "极大似然估计量的大样本渐近正态性与区间估计理论依托大数定律和中心极限定理。",
+      "relation_type": "prerequisite",
+      "source_id": "M05-03",
+      "target_id": "M05-04"
+    },
+    {
+      "rationale": "多元微积分梯度与二阶偏导（海森/费雪信息曲率）支撑极大似然估计与渐近方差推导。",
+      "relation_type": "prerequisite",
+      "source_id": "M02-01",
+      "target_id": "M05-04"
+    },
+    {
+      "rationale": "傅里叶级数本质上是平方可积周期函数在内积空间正交完备基上的投影展开。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-02",
+      "target_id": "M06-01"
+    },
+    {
+      "rationale": "复指数欧拉公式将实三角级数统一为简洁对称的复谐波正交基 e^(inω₀x)。",
+      "relation_type": "prerequisite",
+      "source_id": "M04-01",
+      "target_id": "M06-01"
+    },
+    {
+      "rationale": "吉布斯现象是傅里叶级数有限项部分和在跳跃间断点附近必然呈现的收敛特征。",
+      "relation_type": "prerequisite",
+      "source_id": "M06-01",
+      "target_id": "M06-02"
+    },
+    {
+      "rationale": "令周期趋于无穷并将离散谐波求和过渡为频域积分，自然导出连续傅里叶变换。",
+      "relation_type": "prerequisite",
+      "source_id": "M06-01",
+      "target_id": "M06-03"
+    },
+    {
+      "rationale": "时频不确定性不等式由连续傅里叶变换的帕塞瓦尔等距性与柯西-施瓦茨不等式直接证明。",
+      "relation_type": "prerequisite",
+      "source_id": "M06-03",
+      "target_id": "M06-04"
+    },
+    {
+      "rationale": "二维线性常系数系统的迹-行列式相平面分类由系数矩阵特征值实虚部结构决定。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-02",
+      "target_id": "M07-01"
+    },
+    {
+      "rationale": "相量复代数直接给出受迫阻尼谐振子的稳态幅频响应与相位滞后解析式。",
+      "relation_type": "prerequisite",
+      "source_id": "M04-02",
+      "target_id": "M07-02"
+    },
+    {
+      "rationale": "受迫振子的齐次通解衰减行为与阻尼比分类对应二维相平面的焦点与结点形态。",
+      "relation_type": "prerequisite",
+      "source_id": "M07-01",
+      "target_id": "M07-02"
+    },
+    {
+      "rationale": "非线性动力系统在双曲平衡点附近的局部流形分类直接还原为二维线性相平面。",
+      "relation_type": "prerequisite",
+      "source_id": "M07-01",
+      "target_id": "M07-03"
+    },
+    {
+      "rationale": "非线性自治方程在平衡点处的局部线性化依赖矢量场雅可比矩阵求导。",
+      "relation_type": "prerequisite",
+      "source_id": "M02-01",
+      "target_id": "M07-03"
+    },
+    {
+      "rationale": "哈密顿最小作用量原理将泛函变分欧拉-拉格朗日方程直接赋予力学作用量 S=∫Ldt。",
+      "relation_type": "prerequisite",
+      "source_id": "M02-04",
+      "target_id": "M08-01"
+    },
+    {
+      "rationale": "诺特定理通过检验拉格朗日作用量在连续对称变换下的不变性系统导出守恒量。",
+      "relation_type": "prerequisite",
+      "source_id": "M08-01",
+      "target_id": "M08-02"
+    },
+    {
+      "rationale": "旋转对称导出的角动量守恒将三维中心力问题约化为一维开普勒有效势径向运动。",
+      "relation_type": "prerequisite",
+      "source_id": "M08-02",
+      "target_id": "M08-03"
+    },
+    {
+      "rationale": "无力矩刚体转动分析以角动量与动能双守恒面交线（极迹）为基础。",
+      "relation_type": "prerequisite",
+      "source_id": "M08-02",
+      "target_id": "M08-04"
+    },
+    {
+      "rationale": "实对称惯量张量的正交谱分解确立刚体的三个正交主惯性轴与主转动惯量。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-02",
+      "target_id": "M08-04"
+    },
+    {
+      "rationale": "第一定律的状态函数框架是定量分析卡诺循环功热转换与克劳修斯熵增的前提。",
+      "relation_type": "prerequisite",
+      "source_id": "M09-01",
+      "target_id": "M09-02"
+    },
+    {
+      "rationale": "宏观熵与热力学势为统计物理配分函数提供必须严格对接的宏观热力学目标。",
+      "relation_type": "prerequisite",
+      "source_id": "M09-02",
+      "target_id": "M09-03"
+    },
+    {
+      "rationale": "正则系综微观态概率分布与宏观热力学期望依托概率分布与矩生成框架。",
+      "relation_type": "prerequisite",
+      "source_id": "M05-02",
+      "target_id": "M09-03"
+    },
+    {
+      "rationale": "量子态空间公设以复内积希尔伯特空间与厄米算符谱定理作为直接数学基石。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-02",
+      "target_id": "M10-01"
+    },
+    {
+      "rationale": "量子概率幅本质上是带相位的复数，其模方概率与相对相位干涉依赖复平面几何。",
+      "relation_type": "prerequisite",
+      "source_id": "M04-01",
+      "target_id": "M10-01"
+    },
+    {
+      "rationale": "算符不对易与罗伯逊不确定性关系建立在希尔伯特空间态矢量内积与厄米算符之上。",
+      "relation_type": "prerequisite",
+      "source_id": "M10-01",
+      "target_id": "M10-02"
+    },
+    {
+      "rationale": "波函数的坐标与动量表象互为傅里叶变换，时频不等式直接导出 σₓ σₚ ≥ ℏ/2。",
+      "relation_type": "prerequisite",
+      "source_id": "M06-04",
+      "target_id": "M10-02"
+    },
+    {
+      "rationale": "波函数归一化与概率流连续性决定薛定谔方程在势阱边界上的可解条件。",
+      "relation_type": "prerequisite",
+      "source_id": "M10-01",
+      "target_id": "M10-03"
+    },
+    {
+      "rationale": "一维矩形势垒的隧穿与共振透射通过对分段定态薛定谔方程实施波函数连续匹配求得。",
+      "relation_type": "prerequisite",
+      "source_id": "M10-03",
+      "target_id": "M10-04"
+    },
+    {
+      "rationale": "参数极大似然/最小二乘拟合是开展系统残差诊断以揭露模型失配的直接起点。",
+      "relation_type": "prerequisite",
+      "source_id": "M05-04",
+      "target_id": "M11-01"
+    },
+    {
+      "rationale": "多变量 GUM 相关性传播直接利用输入随机变量的协方差矩阵构造合成方差。",
+      "relation_type": "prerequisite",
+      "source_id": "M05-02",
+      "target_id": "M11-02"
+    },
+    {
+      "rationale": "测量模型在输入估计值处的一阶雅可比偏导直接充当 GUM 误差传播灵敏度系数。",
+      "relation_type": "prerequisite",
+      "source_id": "M02-01",
+      "target_id": "M11-02"
+    },
+    {
+      "rationale": "识别潜在模型失配与非线性弯曲是评估标定区间外推崩溃风险的前提。",
+      "relation_type": "prerequisite",
+      "source_id": "M11-01",
+      "target_id": "M11-03"
+    },
+    {
+      "rationale": "建立完整透明的单实验室 GUM 不确定度预算后，方能通过实验室间比对量化暗不确定度 τ。",
+      "relation_type": "prerequisite",
+      "source_id": "M11-02",
+      "target_id": "M11-04"
+    },
+    {
+      "rationale": "厄米矩阵正交谱定理构成跨学科本征谱同构桥梁的有限维数学原型。",
+      "relation_type": "prerequisite",
+      "source_id": "M01-02",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "量子势阱与谐振子分立能级是连续极限厄米本征谱同构的典型微观实例。",
+      "relation_type": "prerequisite",
+      "source_id": "M10-03",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "傅里叶卷积定理与频域乘积是打通时域格林函数与频域传递函数的直接通道。",
+      "relation_type": "prerequisite",
+      "source_id": "M06-03",
+      "target_id": "M12-02"
+    },
+    {
+      "rationale": "受迫阻尼振子冲激响应与复频响是格林/传递函数同构最直观的物理原型。",
+      "relation_type": "prerequisite",
+      "source_id": "M07-02",
+      "target_id": "M12-02"
+    },
+    {
+      "rationale": "经典力学哈密顿最小作用量原理是变分原理跨学科大统一桥梁的核心支柱。",
+      "relation_type": "prerequisite",
+      "source_id": "M08-01",
+      "target_id": "M12-03"
+    },
+    {
+      "rationale": "奇异值分解量化标定设计矩阵的共线性与预测杠杆度，预警病态外推方差膨胀。",
+      "relation_type": "tool_for",
+      "source_id": "M01-03",
+      "target_id": "M11-03"
+    },
+    {
+      "rationale": "特征值谱跨度与条件数刚性比决定常微分方程数值求解的步长约束与隐式方法选择。",
+      "relation_type": "tool_for",
+      "source_id": "M01-04",
+      "target_id": "M07-03"
+    },
+    {
+      "rationale": "高条件数回归矩阵会剧烈放大标定测量噪声在区间外的外推预测不确定度。",
+      "relation_type": "tool_for",
+      "source_id": "M01-04",
+      "target_id": "M11-03"
+    },
+    {
+      "rationale": "检验开普勒有效势二阶导数 U_eff''(r₀) > 0 直接证明圆轨道的径向稳定性并给出小振动频率。",
+      "relation_type": "tool_for",
+      "source_id": "M02-02",
+      "target_id": "M08-03"
+    },
+    {
+      "rationale": "对刚体能量-角动量约束面做二阶稳定性分析清晰揭示中间轴驻点的鞍点失稳特性。",
+      "relation_type": "tool_for",
+      "source_id": "M02-02",
+      "target_id": "M08-04"
+    },
+    {
+      "rationale": "以拉格朗日乘子 β 约束平均能量最大化信息/热力学熵，直接导出玻尔兹曼正则分布。",
+      "relation_type": "tool_for",
+      "source_id": "M02-03",
+      "target_id": "M09-03"
+    },
+    {
+      "rationale": "利用保守力与标量势梯度关系 F = -∇V 构造拉格朗日量中的势能项。",
+      "relation_type": "tool_for",
+      "source_id": "M03-01",
+      "target_id": "M08-01"
+    },
+    {
+      "rationale": "挖去原点的平面无旋涡流给出 2π 环量，成为理解复平面 1/z 围道留数的直观几何前奏。",
+      "relation_type": "tool_for",
+      "source_id": "M03-03",
+      "target_id": "M04-04"
+    },
+    {
+      "rationale": "留数定理通过复平面半圆围道闭合高效解析计算洛伦兹核等实轴连续傅里叶逆变换积分。",
+      "relation_type": "tool_for",
+      "source_id": "M04-04",
+      "target_id": "M06-03"
+    },
+    {
+      "rationale": "传递函数在复频率平面上的极点位置与留数直接决定因果格林函数的指数衰减与振荡模态。",
+      "relation_type": "tool_for",
+      "source_id": "M04-04",
+      "target_id": "M12-02"
+    },
+    {
+      "rationale": "贝叶斯层次统计更新为融合多实验室不一致测量结果与估计暗不确定度 τ 提供严谨框架。",
+      "relation_type": "tool_for",
+      "source_id": "M05-01",
+      "target_id": "M11-04"
+    },
+    {
+      "rationale": "大数定律解释宏观热力学极限下相对涨落按 1/√N 趋零，使系综平均精确吻合热力学观测值。",
+      "relation_type": "tool_for",
+      "source_id": "M05-03",
+      "target_id": "M09-03"
+    },
+    {
+      "rationale": "在频域采用理想砖墙截断滤波时，吉布斯过冲现象必然在时域冲激响应中表现为振铃伪影。",
+      "relation_type": "tool_for",
+      "source_id": "M06-02",
+      "target_id": "M06-03"
+    },
+    {
+      "rationale": "借傅里叶卷积与频域传递函数可将受迫阻尼谐振子的单频响应推广至任意波形激励。",
+      "relation_type": "tool_for",
+      "source_id": "M06-03",
+      "target_id": "M07-02"
+    },
+    {
+      "rationale": "借助连续傅里叶变换将单色平面波定态叠加为局域波包，用于模拟真实量子势垒隧穿过程。",
+      "relation_type": "tool_for",
+      "source_id": "M06-03",
+      "target_id": "M10-04"
+    },
+    {
+      "rationale": "非线性自治系统的鞍点异宿分界线完整刻画了非对称刚体绕中间轴翻转的极迹动力学。",
+      "relation_type": "tool_for",
+      "source_id": "M07-03",
+      "target_id": "M08-04"
+    },
+    {
+      "rationale": "利用拉格朗日小振动展开构造 N 体耦合弹簧质量链的对称刚度矩阵，验证其谱向连续弦收敛。",
+      "relation_type": "tool_for",
+      "source_id": "M08-01",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "对比理想可逆卡诺/等温模型与真实不可逆自由膨胀的差异，直观诠释实验中的模型失配根源。",
+      "relation_type": "tool_for",
+      "source_id": "M09-02",
+      "target_id": "M11-01"
+    },
+    {
+      "rationale": "杰恩斯最大熵变分原理以拉格朗日乘子连接统计物理配分函数与跨学科变分结构。",
+      "relation_type": "tool_for",
+      "source_id": "M09-03",
+      "target_id": "M12-03"
+    },
+    {
+      "rationale": "量子分立能级（如双能级系统与量子谐振子）作为微观输入代入配分函数导出肖特基热容峰与低温比热。",
+      "relation_type": "tool_for",
+      "source_id": "M10-03",
+      "target_id": "M09-03"
+    },
+    {
+      "rationale": "有限维厄米矩阵正交特征基与无穷维周期函数空间的傅里叶正交基结构同构。",
+      "relation_type": "analogy",
+      "source_id": "M01-02",
+      "target_id": "M06-01"
+    },
+    {
+      "rationale": "实平面带孔无旋涡流的拓扑环量 2π 与复函数 1/z 绕极点围道积分 2πi 数学同源。",
+      "relation_type": "analogy",
+      "source_id": "M03-03",
+      "target_id": "M04-04"
+    },
+    {
+      "rationale": "经典傅里叶时频带宽积下界 σₜ σ_ω ≥ 1/2 与量子位置-动量不确定性下界 σₓ σₚ ≥ ℏ/2 同构。",
+      "relation_type": "analogy",
+      "source_id": "M06-04",
+      "target_id": "M10-02"
+    },
+    {
+      "rationale": "经典受迫振荡与薄膜波干涉共振透射与量子势垒上方 k₂a=nπ 全透射共振具有共同相位相干机理。",
+      "relation_type": "analogy",
+      "source_id": "M07-02",
+      "target_id": "M10-04"
+    },
+    {
+      "rationale": "概率论中的对数矩生成函数 ln M(t) 与统计物理自由能 F = -k_B T ln Z 在求导生成累计量上完全类比。",
+      "relation_type": "analogy",
+      "source_id": "M05-02",
+      "target_id": "M09-03"
+    },
+    {
+      "rationale": "欧拉-拉格朗日泛函驻值把几何测地线、力学最小作用量与光学费马极值光程统合在同一框架。",
+      "relation_type": "analogy",
+      "source_id": "M02-04",
+      "target_id": "M12-03"
+    },
+    {
+      "rationale": "量子基态能量的瑞利-里兹变分上界原理与经典系统能量/作用量驻值原理在变分结构上高度类比。",
+      "relation_type": "analogy",
+      "source_id": "M10-03",
+      "target_id": "M12-03"
+    },
+    {
+      "rationale": "交流电路复相量阻抗/导纳 H(iω) 与力学/场论因果格林函数 G(t) 构成时频对偶同构。",
+      "relation_type": "analogy",
+      "source_id": "M04-02",
+      "target_id": "M12-02"
+    },
+    {
+      "rationale": "经典诺特定理中连续对称生成元导出守恒量，与量子厄米算符生成幺正变换及对易守恒律一脉相承。",
+      "relation_type": "analogy",
+      "source_id": "M08-02",
+      "target_id": "M10-02"
+    },
+    {
+      "rationale": "二维线性相平面的鞍点指数分离流形直接映射为刚体中间轴附近的失稳翻转轨迹。",
+      "relation_type": "analogy",
+      "source_id": "M07-01",
+      "target_id": "M08-04"
+    },
+    {
+      "rationale": "有限区间傅里叶驻波模态正是 N 体耦合振子离散特征模在 N→∞ 下的连续本征谱极限。",
+      "relation_type": "analogy",
+      "source_id": "M06-01",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "变量无量纲化与尺度均衡直接改善设计矩阵的奇异值跨度与条件数，防止单位量级悬殊诱发人为病态。",
+      "relation_type": "primer_for",
+      "source_id": "PR01",
+      "target_id": "M01-04"
+    },
+    {
+      "rationale": "以特征尺度构造无量纲小参数 ε = δx/x₀，是界定泰勒展开与雅可比局部线性化有效区间的直接前提。",
+      "relation_type": "primer_for",
+      "source_id": "PR01",
+      "target_id": "M02-01"
+    },
+    {
+      "rationale": "通过时间尺度 ω₀t 与无量纲阻尼比 ζ 对受迫阻尼振子方程无量纲化，将所有参数组合折叠为唯一共振主曲线。",
+      "relation_type": "primer_for",
+      "source_id": "PR01",
+      "target_id": "M07-02"
+    },
+    {
+      "rationale": "量纲分析与尺度律作为经典力学无量纲化与开普勒第三定律标度直觉的前置支撑。",
+      "relation_type": "primer_for",
+      "source_id": "PR01",
+      "target_id": "M08-01"
+    },
+    {
+      "rationale": "尺度分析、比表面积与数量级估算支撑热力学宏观尺度与熵/热量估算。",
+      "relation_type": "primer_for",
+      "source_id": "PR01",
+      "target_id": "M09-01"
+    },
+    {
+      "rationale": "特征长度/能量量纲分析支撑纳米量子势阱基态能级与特征尺度估算。",
+      "relation_type": "primer_for",
+      "source_id": "PR01",
+      "target_id": "M10-01"
+    },
+    {
+      "rationale": "量纲齐次性与渐近标度律检验可在数据拟合前率先筛除物理结构不自洽的候选模型，降低模型失配风险。",
+      "relation_type": "primer_for",
+      "source_id": "PR01",
+      "target_id": "M11-01"
+    },
+    {
+      "rationale": "无量纲标度与特征频率/长度分析帮助识别耦合振子、连续弦与量子势阱共享的本征谱结构。",
+      "relation_type": "primer_for",
+      "source_id": "PR01",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "在计算机上用有限差分近似导数与雅可比矩阵时，须权衡泰勒截断误差与相近数相减的浮点舍入反弹。",
+      "relation_type": "primer_for",
+      "source_id": "PR02",
+      "target_id": "M02-01"
+    },
+    {
+      "rationale": "离散有限差分误差分析与连续场论微分算子（梯度/散度/旋度）形成离散-连续对照。",
+      "relation_type": "primer_for",
+      "source_id": "PR02",
+      "target_id": "M03-01"
+    },
+    {
+      "rationale": "离散采样与旋转相量折叠直觉衔接复平面单位圆旋转与复指数表示。",
+      "relation_type": "primer_for",
+      "source_id": "PR02",
+      "target_id": "M04-01"
+    },
+    {
+      "rationale": "离散有限步长截断与龙格高次多项式振荡警示，为理解傅里叶正交级数收敛及吉布斯截断效应提供离散数值对照。",
+      "relation_type": "primer_for",
+      "source_id": "PR02",
+      "target_id": "M06-01"
+    },
+    {
+      "rationale": "奈奎斯特采样定理（f_s > 2 f_max）与高频折叠混叠机理，构成连续傅里叶变换走向离散采样信号分析的直接门户。",
+      "relation_type": "primer_for",
+      "source_id": "PR02",
+      "target_id": "M06-03"
+    },
+    {
+      "rationale": "有限差分的截断误差与浮点舍入误差权衡，直接延伸至常微分方程时间步长控制与刚性系统显式稳定域限制。",
+      "relation_type": "primer_for",
+      "source_id": "PR02",
+      "target_id": "M07-03"
+    },
+    {
+      "rationale": "离散网格步长误差收敛思想直接衔接 M12 离散振子链向连续介质极限的 O(1/N²) 收敛。",
+      "relation_type": "primer_for",
+      "source_id": "PR02",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "重复测量的样本标准差、标准误 1/√n 与独立误差平方和，正是随机变量期望与方差运算律的最直观实验原型。",
+      "relation_type": "primer_for",
+      "source_id": "PR03",
+      "target_id": "M05-02"
+    },
+    {
+      "rationale": "GUM A/B 类不确定度评定与独立变量传播构成入门底座，为其后引入共享溯源相关协方差项提供直接起点。",
+      "relation_type": "primer_for",
+      "source_id": "PR03",
+      "target_id": "M11-02"
+    },
+    {
+      "rationale": "诚实图表规范要求显式呈现散点、量纲与不确定度带，使标定区间边缘的杠杆放大与外推发散风险一目了然。",
+      "relation_type": "primer_for",
+      "source_id": "PR03",
+      "target_id": "M11-03"
+    },
+    {
+      "rationale": "识别 p 值倒置谬误与基础率忽略现象，直接引导学习者以条件概率与贝叶斯更新严格区分似然与后验信念。",
+      "relation_type": "primer_for",
+      "source_id": "PR04",
+      "target_id": "M05-01"
+    },
+    {
+      "rationale": "大样本微效应陷阱（z 统计量随 √n 增长）与小样本检验力不足的直觉警示，为严谨理解大数定律收敛与中心极限定理适用边界做好铺垫。",
+      "relation_type": "primer_for",
+      "source_id": "PR04",
+      "target_id": "M05-03"
+    },
+    {
+      "rationale": "警惕事后重构假设（HARKing）与相关误作因果，促使研究者依赖残差结构诊断而非盲目追高拟合优度 R²。",
+      "relation_type": "primer_for",
+      "source_id": "PR04",
+      "target_id": "M11-01"
+    },
+    {
+      "rationale": "严格区分实验室内重复性与跨实验室复现性，直接衔接 IUPAC 暗不确定度 τ、测量可比性与对照反证闭环。",
+      "relation_type": "primer_for",
+      "source_id": "PR04",
+      "target_id": "M11-04"
+    }
+  ],
+  "interfaces": {
+    "agent_skill": "skills/math-physics-tutor/SKILL.md",
+    "cli": "python3 scripts/atlas_cli.py --help",
+    "human_offline_app": "dist/index.html",
+    "mcp_stdio": "python3 scripts/atlas_mcp.py",
+    "schemas": [
+      "schemas/agent_catalog.schema.json",
+      "schemas/tutor_hints.schema.json",
+      "schemas/tool_io.schema.json"
+    ]
+  },
+  "learning_paths": [
+    {
+      "estimated_hours": 12.0,
+      "path_id": "P0",
+      "path_name": "公众与跨学科直觉导览（无痛入门）",
+      "step_count": 8,
+      "unit_sequence": [
+        "PR01",
+        "PR02",
+        "PR03",
+        "PR04",
+        "M01",
+        "M05",
+        "M08",
+        "M10"
+      ]
+    },
+    {
+      "estimated_hours": 50.0,
+      "path_id": "P1",
+      "path_name": "数学核心与分析底座",
+      "step_count": 6,
+      "unit_sequence": [
+        "PR01",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05"
+      ]
+    },
+    {
+      "estimated_hours": 44.0,
+      "path_id": "P2",
+      "path_name": "频域变换、动力系统与数值桥梁",
+      "step_count": 5,
+      "unit_sequence": [
+        "PR02",
+        "M04",
+        "M06",
+        "M07",
+        "M12"
+      ]
+    },
+    {
+      "estimated_hours": 64.0,
+      "path_id": "P3",
+      "path_name": "经典物理、热学统计、量子与统一视角",
+      "step_count": 6,
+      "unit_sequence": [
+        "PR01",
+        "M08",
+        "M09",
+        "M06",
+        "M10",
+        "M12"
+      ]
+    },
+    {
+      "estimated_hours": 38.0,
+      "path_id": "P4",
+      "path_name": "科学测量思维与可复现研究训练",
+      "step_count": 4,
+      "unit_sequence": [
+        "PR03",
+        "PR04",
+        "M05",
+        "M11"
+      ]
+    }
+  ],
+  "licenses": {
+    "code": "PolyForm-Noncommercial-1.0.0",
+    "content": "CC-BY-NC-SA-4.0"
+  },
+  "modules": [
+    {
+      "doc_path": "textbook/01_线性代数_变换谱分解与SVD.md",
+      "domain": "math",
+      "id": "M01",
+      "next": [
+        "M02",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M10",
+        "M12"
+      ],
+      "node_ids": [
+        "M01-01",
+        "M01-02",
+        "M01-03",
+        "M01-04"
+      ],
+      "prereqs": [],
+      "quiz_ids": [
+        "Q01",
+        "Q02",
+        "Q03"
+      ],
+      "read_minutes": 15,
+      "tier": "L1",
+      "title": "线性代数：变换、谱分解与奇异值分解",
+      "title_en": "Linear Algebra: Transformations, Spectral Decomposition & SVD"
+    },
+    {
+      "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "domain": "math",
+      "id": "M02",
+      "next": [
+        "M03",
+        "M04",
+        "M05",
+        "M07",
+        "M08",
+        "M11"
+      ],
+      "node_ids": [
+        "M02-01",
+        "M02-02",
+        "M02-03",
+        "M02-04"
+      ],
+      "prereqs": [
+        "M01"
+      ],
+      "quiz_ids": [
+        "Q04",
+        "Q05",
+        "Q06"
+      ],
+      "read_minutes": 18,
+      "tier": "L2",
+      "title": "多元微积分：局部线性化、海森定性与约束变分",
+      "title_en": "Multivariate Calculus: Linearization, Hessian & Constrained Variations"
+    },
+    {
+      "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "domain": "math",
+      "id": "M03",
+      "next": [
+        "M04"
+      ],
+      "node_ids": [
+        "M03-01",
+        "M03-02",
+        "M03-03"
+      ],
+      "prereqs": [
+        "M02"
+      ],
+      "quiz_ids": [
+        "Q07",
+        "Q08",
+        "Q09"
+      ],
+      "read_minutes": 18,
+      "tier": "L3",
+      "title": "矢量分析：场论算子、三大积分定理与拓扑反例",
+      "title_en": "Vector Calculus: Field Operators, Integral Theorems & Topological Obstructions"
+    },
+    {
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "id": "M04",
+      "next": [
+        "M06",
+        "M07",
+        "M10"
+      ],
+      "node_ids": [
+        "M04-01",
+        "M04-02",
+        "M04-03",
+        "M04-04"
+      ],
+      "prereqs": [
+        "M02",
+        "M03"
+      ],
+      "quiz_ids": [
+        "Q10",
+        "Q11",
+        "Q12"
+      ],
+      "read_minutes": 25,
+      "tier": "L1",
+      "title": "复数与复分析基础",
+      "title_en": "Complex Numbers & Foundations of Complex Analysis"
+    },
+    {
+      "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "domain": "math",
+      "id": "M05",
+      "next": [
+        "M09",
+        "M11"
+      ],
+      "node_ids": [
+        "M05-01",
+        "M05-02",
+        "M05-03",
+        "M05-04"
+      ],
+      "prereqs": [
+        "M01",
+        "M02"
+      ],
+      "quiz_ids": [
+        "Q13",
+        "Q14",
+        "Q15"
+      ],
+      "read_minutes": 25,
+      "tier": "L1",
+      "title": "概率与统计基础",
+      "title_en": "Foundations of Probability & Statistics"
+    },
+    {
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "id": "M06",
+      "next": [
+        "M07",
+        "M10",
+        "M12"
+      ],
+      "node_ids": [
+        "M06-01",
+        "M06-02",
+        "M06-03",
+        "M06-04"
+      ],
+      "prereqs": [
+        "M01",
+        "M04"
+      ],
+      "quiz_ids": [
+        "Q16",
+        "Q17",
+        "Q18"
+      ],
+      "read_minutes": 30,
+      "tier": "L2",
+      "title": "傅里叶数学",
+      "title_en": "Fourier Mathematics"
+    },
+    {
+      "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "domain": "math",
+      "id": "M07",
+      "next": [
+        "M08",
+        "M11",
+        "M12"
+      ],
+      "node_ids": [
+        "M07-01",
+        "M07-02",
+        "M07-03"
+      ],
+      "prereqs": [
+        "M01",
+        "M02",
+        "M04",
+        "M06"
+      ],
+      "quiz_ids": [
+        "Q19",
+        "Q20",
+        "Q21"
+      ],
+      "read_minutes": 30,
+      "tier": "L2",
+      "title": "常微分方程与动力系统",
+      "title_en": "Ordinary Differential Equations & Dynamical Systems"
+    },
+    {
+      "doc_path": "textbook/05_经典力学与热学统计基础.md",
+      "domain": "physics",
+      "id": "M08",
+      "next": [
+        "M09",
+        "M10",
+        "M12"
+      ],
+      "node_ids": [
+        "M08-01",
+        "M08-02",
+        "M08-03",
+        "M08-04"
+      ],
+      "prereqs": [
+        "M01",
+        "M02",
+        "M07"
+      ],
+      "quiz_ids": [
+        "Q22",
+        "Q23",
+        "Q24"
+      ],
+      "read_minutes": 25,
+      "tier": "L2",
+      "title": "经典力学：从矢量动力学到对称性与稳定结构",
+      "title_en": "Classical Mechanics: Variational Principles, Symmetry, and Stability"
+    },
+    {
+      "doc_path": "textbook/05_经典力学与热学统计基础.md",
+      "domain": "physics",
+      "id": "M09",
+      "next": [
+        "M10",
+        "M12"
+      ],
+      "node_ids": [
+        "M09-01",
+        "M09-02",
+        "M09-03"
+      ],
+      "prereqs": [
+        "M05",
+        "M08"
+      ],
+      "quiz_ids": [
+        "Q25",
+        "Q26",
+        "Q27"
+      ],
+      "read_minutes": 25,
+      "tier": "L2",
+      "title": "热学与统计基础：不可逆箭头的宏观规律与微观起源",
+      "title_en": "Thermodynamics & Statistical Foundations: Entropy, Carnot Bound, and Ensembles"
+    },
+    {
+      "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
+      "domain": "physics",
+      "id": "M10",
+      "next": [
+        "M12"
+      ],
+      "node_ids": [
+        "M10-01",
+        "M10-02",
+        "M10-03",
+        "M10-04"
+      ],
+      "prereqs": [
+        "M01",
+        "M04",
+        "M06",
+        "M08",
+        "M09"
+      ],
+      "quiz_ids": [
+        "Q28",
+        "Q29",
+        "Q30"
+      ],
+      "read_minutes": 30,
+      "tier": "L2",
+      "title": "基础量子理论：态空间、不对易性与量子隧穿",
+      "title_en": "Fundamental Quantum Theory: Operators, Uncertainty, Bound States, and Tunneling"
+    },
+    {
+      "doc_path": "textbook/07_科学测量思维进阶.md",
+      "domain": "measurement",
+      "id": "M11",
+      "next": [
+        "M12"
+      ],
+      "node_ids": [
+        "M11-01",
+        "M11-02",
+        "M11-03",
+        "M11-04"
+      ],
+      "prereqs": [
+        "M02",
+        "M05",
+        "M07"
+      ],
+      "quiz_ids": [
+        "Q31",
+        "Q32",
+        "Q33"
+      ],
+      "read_minutes": 28,
+      "tier": "L3",
+      "title": "科学测量思维进阶：模型失配、协方差传播与测量可比性",
+      "title_en": "Advanced Scientific Measurement Thinking: Model Misspecification, Covariance, and Comparability"
+    },
+    {
+      "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
+      "domain": "bridge",
+      "id": "M12",
+      "next": [],
+      "node_ids": [
+        "M12-01",
+        "M12-02",
+        "M12-03"
+      ],
+      "prereqs": [
+        "M01",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11"
+      ],
+      "quiz_ids": [
+        "Q34",
+        "Q35",
+        "Q36"
+      ],
+      "read_minutes": 25,
+      "tier": "L3",
+      "title": "跨学科大统一桥梁：厄米谱、线性响应与变分原理同构",
+      "title_en": "Cross-Disciplinary Unification Bridges: Hermitian Spectra, Green's Functions, and Variational Principles"
+    }
+  ],
+  "nodes": [
+    {
+      "applicability": "有限维实或复向量空间上的线性算子，过渡矩阵 P 必须可逆（列向量构成新基）。",
+      "core_formula": "B = P⁻¹ A P; tr(B)=tr(A); det(B)=det(A)",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/01_线性代数_变换谱分解与SVD.md",
+      "domain": "math",
+      "enables": [
+        "M01-02",
+        "M02-01"
+      ],
+      "label_en": "Linear Transformations, Basis Change & Similarity",
+      "label_zh": "线性变换、基变换与相似矩阵",
+      "module_id": "M01",
+      "node_id": "M01-01",
+      "one_liner": "矩阵是线性算子在特定基下的坐标表示，切换基使同一变换呈现为相似矩阵并保持迹、行列式与特征多项式不变。",
+      "pitfall": "把矩阵本身与基底坐标绑定混淆，或将非相似的等价矩阵误认为具有相同特征值。",
+      "quiz_ids": [],
+      "tier": "L1"
+    },
+    {
+      "applicability": "正规矩阵（含实对称、复厄米与酉矩阵）必可酉对角化；一般非对称矩阵可能不可对角化或特征向量不正交。",
+      "core_formula": "Av = λv; A = Aᴴ ⇒ A = U Λ Uᴴ (λᵢ ∈ ℝ)",
+      "direct_prerequisites": [
+        "M01-01"
+      ],
+      "doc_path": "textbook/01_线性代数_变换谱分解与SVD.md",
+      "domain": "math",
+      "enables": [
+        "M01-03",
+        "M02-02",
+        "M06-01",
+        "M07-01",
+        "M08-04",
+        "M10-01",
+        "M12-01"
+      ],
+      "label_en": "Eigendecomposition & Symmetric/Hermitian Spectral Theorem",
+      "label_zh": "特征分解、实对称与厄米谱定理",
+      "module_id": "M01",
+      "node_id": "M01-02",
+      "one_liner": "寻找算子的不变伸缩方向；实对称或复厄米算子保证拥有全实特征值与正交特征基，将耦合系统彻底解耦。",
+      "pitfall": "默认所有方阵均可对角化，或忽略剪切/亏损矩阵的若尔当块与非正规瞬态放大效应。",
+      "quiz_ids": [
+        "Q01",
+        "Q02",
+        "Q06"
+      ],
+      "tier": "L1"
+    },
+    {
+      "applicability": "适用于任意 m×n 实或复矩阵，无需方阵或满秩前提；Eckart-Young 定理保证 Frobenius/谱范数最优。",
+      "core_formula": "A = U Σ Vᴴ; Aₖ = Σ(i=1..k) σᵢ uᵢ vᵢᴴ; A⁺ = V Σ⁺ Uᴴ",
+      "direct_prerequisites": [
+        "M01-02"
+      ],
+      "doc_path": "textbook/01_线性代数_变换谱分解与SVD.md",
+      "domain": "math",
+      "enables": [
+        "M01-04"
+      ],
+      "label_en": "Singular Value Decomposition & Low-Rank Approximation",
+      "label_zh": "奇异值分解（SVD）与最优低秩逼近",
+      "module_id": "M01",
+      "node_id": "M01-03",
+      "one_liner": "将任意长方矩阵分解为输入旋转、非负主轴伸缩与输出旋转，提供能量最优截断低秩逼近与最小二乘伪逆。",
+      "pitfall": "未对不同物理量纲的列变量做无量纲化归一化就直接截断小奇异值，导致主导模式被单位选择扭曲。",
+      "quiz_ids": [
+        "Q01"
+      ],
+      "tier": "L1"
+    },
+    {
+      "applicability": "可逆方阵或列满秩最小二乘问题；正规方程 AᵀA 会使条件数平方恶化为 κ₂(A)²。",
+      "core_formula": "κ₂(A) = σ_max / σ_min; ‖δx‖/‖x‖ ≤ κ₂(A)(‖δb‖/‖b‖)",
+      "direct_prerequisites": [
+        "M01-03",
+        "PR01"
+      ],
+      "doc_path": "textbook/01_线性代数_变换谱分解与SVD.md",
+      "domain": "math",
+      "enables": [],
+      "label_en": "Matrix Condition Number & Ill-Conditioned Systems",
+      "label_zh": "矩阵条件数与病态线性系统",
+      "module_id": "M01",
+      "node_id": "M01-04",
+      "one_liner": "用最大与最小奇异值之比量化线性反问题对输入测量扰动和浮点舍入误差的最坏放大倍率。",
+      "pitfall": "仅看行列式接近零与否判断病态（缩放行列式可任意改变），或对高条件数矩阵直接求逆放大观测噪声。",
+      "quiz_ids": [
+        "Q03"
+      ],
+      "tier": "L1"
+    },
+    {
+      "applicability": "函数在目标点开邻域内 C¹ 连续可微且扰动尺度 ‖δx‖ 远小于局部曲率半径；局部可逆要求 det(J) ≠ 0。",
+      "core_formula": "F(x₀+δx) ≈ F(x₀) + J(x₀)δx; Jᵢⱼ = ∂Fᵢ/∂xⱼ",
+      "direct_prerequisites": [
+        "M01-01",
+        "PR01",
+        "PR02"
+      ],
+      "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "domain": "math",
+      "enables": [
+        "M02-02",
+        "M02-03",
+        "M03-01",
+        "M04-03",
+        "M05-04",
+        "M07-03",
+        "M11-02"
+      ],
+      "label_en": "Local Linearization, Taylor Expansion & Jacobian",
+      "label_zh": "局部线性化、泰勒展开与雅可比矩阵",
+      "module_id": "M02",
+      "node_id": "M02-01",
+      "one_liner": "用一阶切平面或雅可比线性映射逼近光滑非线性函数在邻域内的增量，并用余项界定微扰截断误差。",
+      "pitfall": "在不可微尖点强行求导，或在大幅扰动区继续沿用一阶线性化忽略二次及以上非线性误差。",
+      "quiz_ids": [],
+      "tier": "L2"
+    },
+    {
+      "applicability": "函数在驻点处二阶连续可微（C²）保证 H 实对称；当 H 存在零特征值时退化需看三阶以上项。",
+      "core_formula": "f(x₀+δx) ≈ f(x₀) + ∇f·δx + (1/2)δxᵀ H δx; Hᵢⱼ = ∂²f/(∂xᵢ∂xⱼ)",
+      "direct_prerequisites": [
+        "M02-01",
+        "M01-02"
+      ],
+      "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "domain": "math",
+      "enables": [],
+      "label_en": "Second-Order Expansion & Hessian Classification",
+      "label_zh": "多元二阶展开与海森矩阵极值定性",
+      "module_id": "M02",
+      "node_id": "M02-02",
+      "one_liner": "借助二阶偏导对称海森矩阵的特征值符号，判定驻点是局部稳定极小、极大还是鞍点。",
+      "pitfall": "仅凭一阶梯度为零就断言取得极值，或遇到猴鞍面等退化驻点（det H = 0）仍强套二阶判别法。",
+      "quiz_ids": [
+        "Q04"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "目标与约束函数连续可微且满足线性无关约束规范（LICQ，即 ∇g ≠ 0）。",
+      "core_formula": "∇f(x*) = λ ∇g(x*), g(x*) = c; d(f*)/dc = λ",
+      "direct_prerequisites": [
+        "M02-01"
+      ],
+      "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "domain": "math",
+      "enables": [
+        "M02-04"
+      ],
+      "label_en": "Lagrange Multipliers & Constraint Sensitivity",
+      "label_zh": "拉格朗日乘子法与约束灵敏度",
+      "module_id": "M02",
+      "node_id": "M02-03",
+      "one_liner": "在约束流形上极值点处目标梯度必与约束法向共线，乘子 λ 直接给出最优值对约束右端松弛的一阶灵敏度。",
+      "pitfall": "忽略约束梯度为零的奇异点导致漏解，或将拉格朗日乘子仅当作消元辅助量而忽视其物理灵敏度含义。",
+      "quiz_ids": [
+        "Q05",
+        "Q06"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "被积函数对自变量与一阶导数光滑且端点固定（或满足自然边界条件）；一阶变分为零仅保证驻值。",
+      "core_formula": "δJ[y] = δ∫ L(x,y,y')dx = 0 ⇒ d/dx(∂L/∂y') - ∂L/∂y = 0",
+      "direct_prerequisites": [
+        "M02-03"
+      ],
+      "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "domain": "math",
+      "enables": [
+        "M08-01"
+      ],
+      "label_en": "Calculus of Variations & Euler-Lagrange Equation",
+      "label_zh": "变分法引子与欧拉-拉格朗日方程",
+      "module_id": "M02",
+      "node_id": "M02-04",
+      "one_liner": "将有限维极值推广到无穷维函数空间，令泛函一阶变分为零导出决定极值曲线的二阶微分方程。",
+      "pitfall": "将泛函驻值直接等同于全局最小值而未检验二阶变分（如共轭点后测地线不再最短）。",
+      "quiz_ids": [],
+      "tier": "L2"
+    },
+    {
+      "applicability": "三维光滑场（C² 类）；柱坐标与球坐标下必须计入拉梅尺度因子而非照搬直角坐标分量式。",
+      "core_formula": "∇Φ, ∇·F, ∇×F; ∇×(∇Φ)=0, ∇·(∇×A)=0",
+      "direct_prerequisites": [
+        "M02-01",
+        "PR02"
+      ],
+      "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "domain": "math",
+      "enables": [
+        "M03-02"
+      ],
+      "label_en": "Gradient, Divergence, Curl & Vector Identities",
+      "label_zh": "梯度、散度、旋度与矢量恒等式",
+      "module_id": "M03",
+      "node_id": "M03-01",
+      "one_liner": "分别以无坐标几何通量/环量极限刻画标量场最速上升方向、矢量场源汇发散密度与微元涡旋旋转强度。",
+      "pitfall": "在柱/球坐标下漏掉 1/r 或 1/(r sinθ) 几何因子，或误将直角坐标拉普拉斯算子直接用于矢量分量。",
+      "quiz_ids": [
+        "Q07"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "区域边界分段光滑、曲面可定向且法向与边界回路满足右手定则；场在区域内部不得含未挖除奇点。",
+      "core_formula": "∭_V (∇·F)dV = ∯_∂V F·dS; ∬_S (∇×F)·dS = ∮_∂S F·dr",
+      "direct_prerequisites": [
+        "M03-01"
+      ],
+      "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "domain": "math",
+      "enables": [
+        "M03-03",
+        "M04-04"
+      ],
+      "label_en": "Green's, Gauss Divergence & Stokes' Theorems",
+      "label_zh": "格林、高斯散度与斯托克斯三大积分定理",
+      "module_id": "M03",
+      "node_id": "M03-02",
+      "one_liner": "统一建立区域内部微分算子积分与闭合边界通量或环量积分之间的严格等价转换。",
+      "pitfall": "把外法向或边界正向取反导致符号错误，或未挖除点源奇点（如 1/r² 场原点）直接套用高斯定理得出零通量。",
+      "quiz_ids": [
+        "Q07",
+        "Q08"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "判定 ∇×F = 0 ⇔ F = -∇U 必须核验定义域为单连通区域，否则环量取决于绕洞圈数。",
+      "core_formula": "F = (-y, x)/(x²+y²) ⇒ ∇×F = 0 (r>0), 但 ∮_C F·dr = 2π ≠ 0",
+      "direct_prerequisites": [
+        "M03-02"
+      ],
+      "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
+      "domain": "math",
+      "enables": [],
+      "label_en": "Conservative Fields & Punctured-Plane Irrotational Vortex",
+      "label_zh": "保守场判据与带孔平面无旋场拓扑反例",
+      "module_id": "M03",
+      "node_id": "M03-03",
+      "one_liner": "旋度处处为零仅在单连通区域保证全局势函数存在；挖去原点的平面无旋涡流给出环路积分非零的经典拓扑反例。",
+      "pitfall": "忽视定义域拓扑洞孔，仅见 ∇×F = 0 就断言矢量场必为保守场或所有闭路积分为零。",
+      "quiz_ids": [
+        "Q09"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "任意实角与复平面向量表示；复对数与分数幂为多值函数，需显式选定主值支割线。",
+      "core_formula": "z = r e^(iθ) = r(cosθ + i sinθ); e^(iπ) + 1 = 0",
+      "direct_prerequisites": [
+        "PR02"
+      ],
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "enables": [
+        "M04-02",
+        "M04-03",
+        "M06-01",
+        "M10-01"
+      ],
+      "label_en": "Complex Plane Geometry & Euler's Rotation Formula",
+      "label_zh": "复平面几何与欧拉旋转公式",
+      "module_id": "M04",
+      "node_id": "M04-01",
+      "one_liner": "复数乘法几何上等价于幅值缩放与相位旋转，欧拉公式将三角振荡与复指数增长衰减统一于同一解析框架。",
+      "pitfall": "忽略复辐角 2π 周期性导致多值根漏解，或将复指数模长与相位角在乘除运算中混用。",
+      "quiz_ids": [],
+      "tier": "L1"
+    },
+    {
+      "applicability": "仅适用于线性时不变（LTI）系统在同频正弦激励下的稳态响应；瞬态过程与非线性器件不适用。",
+      "core_formula": "x(t) = Re(X̃ e^(iωt)); d/dt ↔ iω; Z(ω) = R + i(ωL - 1/(ωC))",
+      "direct_prerequisites": [
+        "M04-01"
+      ],
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "enables": [
+        "M07-02"
+      ],
+      "label_en": "Phasor Method & Algebraic Steady-State Analysis",
+      "label_zh": "相量法与线性微分方程代数化",
+      "module_id": "M04",
+      "node_id": "M04-02",
+      "one_liner": "将同频简谐激励下的常系数线性微分算子 d/dt 替换为 iω，把微分方程稳态求解化归为复阻抗代数运算。",
+      "pitfall": "在计算功率或乘积量时直接将复相量相乘再取实部，漏记时间平均公式 P = (1/2) Re(Ṽ Ĩ*)。",
+      "quiz_ids": [
+        "Q11"
+      ],
+      "tier": "L1"
+    },
+    {
+      "applicability": "区域内一阶偏导连续且满足柯西-黎曼方程则函数解析（全纯）且无穷次可微；f'(z)≠0 处映射保角。",
+      "core_formula": "∂u/∂x = ∂v/∂y, ∂u/∂y = -∂v/∂x ⇒ ∇²u = ∇²v = 0",
+      "direct_prerequisites": [
+        "M04-01",
+        "M02-01"
+      ],
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "enables": [
+        "M04-04"
+      ],
+      "label_en": "Complex Differentiability, Analyticity & Cauchy-Riemann Equations",
+      "label_zh": "复可微性、解析函数与柯西-黎曼方程",
+      "module_id": "M04",
+      "node_id": "M04-03",
+      "one_liner": "复可微要求沿复平面任意方向极限一致，其雅可比退化为保角旋转缩放并强制实虚部满足柯西-黎曼方程与调和性。",
+      "pitfall": "误以为实部与虚部各自可微即复可微（如 f(z)=z* 处处实可微却处处不复可微）。",
+      "quiz_ids": [
+        "Q10"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "f(z) 在闭围道内除有限个孤立奇点外处处解析；用于实轴广义积分时须用约当引理验证无穷远大弧积分为零。",
+      "core_formula": "∮_C f(z)dz = 2πi Σ Res(f, zₖ)",
+      "direct_prerequisites": [
+        "M04-03",
+        "M03-02"
+      ],
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "enables": [],
+      "label_en": "Cauchy's Integral Theorem & Residue Theorem Intuition",
+      "label_zh": "柯西积分定理与留数定理直觉",
+      "module_id": "M04",
+      "node_id": "M04-04",
+      "one_liner": "解析函数沿闭合围道积分为零，全部环路值完全浓缩于围道内部孤立奇点洛朗展开的 -1 次项留数之和。",
+      "pitfall": "错选上半或下半闭合半圆导致指数因子发散，或误将高阶极点按简单极点公式计算留数。",
+      "quiz_ids": [
+        "Q12"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "完备概率空间且证据边缘概率 P(D) > 0；贝叶斯推断需显式声明并敏感性检验先验分布设定。",
+      "core_formula": "P(H|D) = P(D|H)P(H) / P(D)",
+      "direct_prerequisites": [
+        "PR04"
+      ],
+      "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "domain": "math",
+      "enables": [
+        "M05-02",
+        "M05-04"
+      ],
+      "label_en": "Probability Space, Conditional Probability & Bayesian Updating",
+      "label_zh": "概率空间、条件概率与贝叶斯更新",
+      "module_id": "M05",
+      "node_id": "M05-01",
+      "one_liner": "以测度公理界定不确定性，通过先验概率与观测似然严格更新假设的后验信念，纠正基础率忽略谬误。",
+      "pitfall": "混淆似然 P(数据|假设) 与后验 P(假设|数据)（检方谬误），或在罕见事件检测中忽视先验基础率。",
+      "quiz_ids": [
+        "Q13"
+      ],
+      "tier": "L1"
+    },
+    {
+      "applicability": "一阶与二阶矩存在有限；独立必推导出零协方差，但反之一般不成立（仅联合高斯分布下等价）。",
+      "core_formula": "Var(Σ aᵢ Xᵢ) = aᵀ Σ a = Σ aᵢ² Var(Xᵢ) + 2Σ(i<j) aᵢ aⱼ Cov(Xᵢ, Xⱼ)",
+      "direct_prerequisites": [
+        "M05-01",
+        "PR03"
+      ],
+      "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "domain": "math",
+      "enables": [
+        "M05-03",
+        "M09-03",
+        "M11-02"
+      ],
+      "label_en": "Expectation, Variance, Covariance Matrix & Independence",
+      "label_zh": "期望、方差、协方差矩阵与独立性",
+      "module_id": "M05",
+      "node_id": "M05-02",
+      "one_liner": "用一阶期望刻画分布中心、用半正定协方差矩阵刻画多维随机变量的离散度与线性协同涨落结构。",
+      "pitfall": "将零相关（Cov=0）等同于统计独立，或对相关随机变量直接把方差相加而漏掉 2Cov 交叉项。",
+      "quiz_ids": [
+        "Q14"
+      ],
+      "tier": "L1"
+    },
+    {
+      "applicability": "要求样本独立同分布（i.i.d.）且总体方差 σ² < ∞；强偏态分布需足够大样本量方逼近正态。",
+      "core_formula": "√n (X̄ₙ - μ)/σ →_d N(0, 1); 柯西分布样本均值分布不变",
+      "direct_prerequisites": [
+        "M05-02",
+        "PR04"
+      ],
+      "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "domain": "math",
+      "enables": [
+        "M05-04"
+      ],
+      "label_en": "Law of Large Numbers, Central Limit Theorem & Heavy-Tail Breakdown",
+      "label_zh": "大数定律、中心极限定理与重尾失效边界",
+      "module_id": "M05",
+      "node_id": "M05-03",
+      "one_liner": "独立同分布样本均值在有限期望下收敛于真值，在有限方差下其标准化涨落趋近高斯分布，但柯西等重尾分布彻底失效。",
+      "pitfall": "对时间自相关序列盲用 σ/√n 低估标准误，或对无有限均值/方差的重尾分布误套大数与中心极限定理。",
+      "quiz_ids": [
+        "Q15"
+      ],
+      "tier": "L1"
+    },
+    {
+      "applicability": "观测模型设定正确、样本独立且满足正则性条件；小样本时渐近正态置信区间可能覆盖率不足。",
+      "core_formula": "θ̂_MLE = argmax_θ Σ ln p(xᵢ | θ); I(θ) = -E[∂² ln L/∂θ²]",
+      "direct_prerequisites": [
+        "M05-01",
+        "M05-03",
+        "M02-01"
+      ],
+      "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "domain": "math",
+      "enables": [
+        "M11-01"
+      ],
+      "label_en": "Maximum Likelihood Estimation & Interval Estimation",
+      "label_zh": "极大似然估计（MLE）与区间估计直觉",
+      "module_id": "M05",
+      "node_id": "M05-04",
+      "one_liner": "通过最大化观测样本的联合似然反演统计模型参数，并在高斯噪声下自然化归为最小二乘拟合与渐近置信区间。",
+      "pitfall": "把 95% 频率学派置信区间误解为“参数有 95% 概率落在该已算出区间内”，或忽视似然模型失配。",
+      "quiz_ids": [],
+      "tier": "L2"
+    },
+    {
+      "applicability": "周期函数满足 L² 平方可积或狄利克雷分段光滑条件；连续点收敛于 f(x)，跳跃间断点收敛于左右极限均值。",
+      "core_formula": "f(x) = Σ(n=-∞..∞) cₙ e^(inω₀x), cₙ = (1/T)∫_T f(x)e^(-inω₀x)dx",
+      "direct_prerequisites": [
+        "M01-02",
+        "M04-01",
+        "PR02"
+      ],
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "enables": [
+        "M06-02",
+        "M06-03"
+      ],
+      "label_en": "Fourier Series & Orthogonal Function Expansion",
+      "label_zh": "傅里叶级数与正交函数完备展开",
+      "module_id": "M06",
+      "node_id": "M06-01",
+      "one_liner": "将周期信号投影到无穷维三角或复指数正交完备基上，以离散谐波谱系数无损重构平方可积函数。",
+      "pitfall": "将逐点收敛与 L² 均方收敛混为一谈，或忽视信号非周期截断引发的端点跳跃与高频拖尾。",
+      "quiz_ids": [],
+      "tier": "L2"
+    },
+    {
+      "applicability": "适用于任意含第一类跳跃间断点的分段光滑周期函数；可通过费耶尔 Cesàro 平均或平滑窗函数抑制振铃。",
+      "core_formula": "lim(N→∞) max Sₙ(x) - f(x₀⁺) ≈ 0.08949 · Δf (Wilbraham-Gibbs 常数)",
+      "direct_prerequisites": [
+        "M06-01"
+      ],
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "enables": [],
+      "label_en": "Gibbs Phenomenon & Jump-Discontinuity Overshoot",
+      "label_zh": "吉布斯现象与间断点精确过冲常数",
+      "module_id": "M06",
+      "node_id": "M06-02",
+      "one_liner": "傅里叶级数部分和在跳跃间断点附近必然产生约 8.949% 阶跃高度的持久过冲振荡，提高谐波项数仅压缩宽度而不消除峰值。",
+      "pitfall": "误以为把傅里叶截断阶数 N 取得足够大就能消除间断点处的过冲尖峰，导致滤波与谱重建产生伪影。",
+      "quiz_ids": [
+        "Q16"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "函数属于 L¹ 或 L²（广义函数框架涵盖 δ 冲激与单色波）；卷积定理严格要求系统线性且时不变。",
+      "core_formula": "F(ω)=∫f(t)e^(-iωt)dt; ∫|f|²dt=(1/2π)∫|F|²dω; ℱ[h*x]=H(ω)X(ω)",
+      "direct_prerequisites": [
+        "M06-01",
+        "PR02"
+      ],
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "enables": [
+        "M06-04",
+        "M12-02"
+      ],
+      "label_en": "Continuous Fourier Transform, Parseval & Convolution Theorem",
+      "label_zh": "连续傅里叶变换、帕塞瓦尔定理与卷积定理",
+      "module_id": "M06",
+      "node_id": "M06-03",
+      "one_liner": "在时/空域与频域间建立保能量酉映射，将线性时不变系统的卷积积分转化为频域逐点乘积。",
+      "pitfall": "混用角频率 ω 与普通频率 ν 导致 2π 归一化错位，或把离散 FFT 的圆周卷积误当成线性卷积。",
+      "quiz_ids": [
+        "Q17"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "适用于任意平方可积且 t f(t)、ω F(ω) ∈ L² 的复信号；线性啁啾相位会增大乘积而不改变时域包络宽度。",
+      "core_formula": "σₜ · σ_ω ≥ 1/2 (高斯波包且无相位啁啾时取等号)",
+      "direct_prerequisites": [
+        "M06-03"
+      ],
+      "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
+      "domain": "math",
+      "enables": [
+        "M10-02"
+      ],
+      "label_en": "Time-Frequency Uncertainty Principle",
+      "label_zh": "时频不确定性原理（Gabor / Heisenberg-Weyl 不等式）",
+      "module_id": "M06",
+      "node_id": "M06-04",
+      "one_liner": "任何非零信号在时域持续宽度与频域带宽的方差乘积存在不可逾越的数学下界，且仅无啁啾高斯波包取等号。",
+      "pitfall": "误以为用更精密仪器或高采样率就能同时测得极短脉冲与极窄频谱，或忽视相位啁啾对频谱展宽的贡献。",
+      "quiz_ids": [
+        "Q18"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "二维线性常系数自治系统；边界退化情形（如中心 Δ>0,τ=0）在引入微小非线性微扰时可能结构不稳定。",
+      "core_formula": "x' = Ax; τ = tr(A), Δ = det(A); λ = (τ ± √(τ²-4Δ))/2",
+      "direct_prerequisites": [
+        "M01-02"
+      ],
+      "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "domain": "math",
+      "enables": [
+        "M07-02",
+        "M07-03"
+      ],
+      "label_en": "2D Linear Phase Plane & Trace-Determinant Classification",
+      "label_zh": "二维线性系统迹-行列式相平面分类",
+      "module_id": "M07",
+      "node_id": "M07-01",
+      "one_liner": "仅凭二维常系数系统矩阵的迹 τ、行列式 Δ 与判别式 τ²−4Δ 即可完整绘制鞍点、结点、焦点与中心相图拓扑。",
+      "pitfall": "把线性中心（纯虚特征值）的周期轨道稳定性直接推广到含微弱阻尼或非线性项的真实物理系统。",
+      "quiz_ids": [],
+      "tier": "L2"
+    },
+    {
+      "applicability": "小振幅线性回复力与粘滞阻尼；振幅共振峰仅在 0 ≤ ζ < 1/√2 时存在，速度共振则恒在 ω = ω₀。",
+      "core_formula": "x''+2ζω₀x'+ω₀²x = F₀cos(ωt)/m; M(r) = [(1-r²)²+(2ζr)²]⁻¹/²; ωᵣ = ω₀√(1-2ζ²) (ζ < 1/√2)",
+      "direct_prerequisites": [
+        "M04-02",
+        "M07-01",
+        "PR01"
+      ],
+      "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "domain": "math",
+      "enables": [
+        "M12-02"
+      ],
+      "label_en": "Forced Damped Oscillator, Resonance Threshold & Phase Lag",
+      "label_zh": "受迫阻尼谐振子共振阈值与相位滞后",
+      "module_id": "M07",
+      "node_id": "M07-02",
+      "one_liner": "揭示阻尼比 ζ 决定振幅共振峰是否存在的临界阈值，以及驱动频率扫过固有频率时响应相位从 0 滞后至 π 的普适规律。",
+      "pitfall": "混淆无阻尼固有频率 ω₀、阻尼自由频率 ω_d 与受迫振幅共振峰频率 ωᵣ，或认为所有欠阻尼系统都有振幅共振峰。",
+      "quiz_ids": [
+        "Q19"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "Hartman-Grobman 定理要求平衡点双曲（无零实部特征值）；刚性系统需改用隐式 BDF/Radau 等 A-稳定求解器。",
+      "core_formula": "dx/dt = f(x) ≈ J(x*)(x-x*); 显式欧拉稳定条件 |1 + hλ| ≤ 1",
+      "direct_prerequisites": [
+        "M07-01",
+        "M02-01",
+        "PR02"
+      ],
+      "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
+      "domain": "math",
+      "enables": [],
+      "label_en": "Nonlinear Linearization, Separatrix & Stiff ODE Stability",
+      "label_zh": "非线性局部线性化与刚性 ODE 数值稳定域警示",
+      "module_id": "M07",
+      "node_id": "M07-03",
+      "one_liner": "用雅可比矩阵判定双曲平衡点局部流形并识别单摆分界线；在多时间尺度刚性方程中显式步长受绝对稳定域严苛锁死。",
+      "pitfall": "对非双曲中心用线性化判全局稳定，或对刚性方程增大显式步长导致数值解指数爆炸却误判为物理失稳。",
+      "quiz_ids": [
+        "Q20",
+        "Q21"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "完整理想约束与有势（或速度相关广义势）力学系统；坐标形式协变，大幅简化滑轮、双摆与曲面约束建模。",
+      "core_formula": "δS = δ∫ L(q,q̇,t)dt = 0 ⇒ d/dt(∂L/∂q̇ᵢ) - ∂L/∂qᵢ = 0",
+      "direct_prerequisites": [
+        "M02-04",
+        "PR01"
+      ],
+      "doc_path": "textbook/05_经典力学与热学统计基础.md",
+      "domain": "physics",
+      "enables": [
+        "M08-02",
+        "M12-03"
+      ],
+      "label_en": "Hamilton's Principle & Generalized Coordinates",
+      "label_zh": "哈密顿最小作用量原理与广义坐标约束消去",
+      "module_id": "M08",
+      "node_id": "M08-01",
+      "one_liner": "以标量拉格朗日量 L=T-V 配合广义坐标自动消去理想约束反力，由作用量驻值统一导出复杂约束系统动力学方程。",
+      "pitfall": "对含非完整约束（如纯滚动速度不可积约束）或摩擦耗散系统直接照搬齐次欧拉-拉格朗日方程。",
+      "quiz_ids": [
+        "Q20",
+        "Q22"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "拉格朗日量在连续对称变换下严格不变或仅差时间全导数；离散对称（如宇称反演）不直接产生经典诺特流。",
+      "core_formula": "δS = 0 (连续单参数变换) ⇒ Q = Σ (∂L/∂q̇ᵢ) δqᵢ - H δt = const",
+      "direct_prerequisites": [
+        "M08-01"
+      ],
+      "doc_path": "textbook/05_经典力学与热学统计基础.md",
+      "domain": "physics",
+      "enables": [
+        "M08-03",
+        "M08-04"
+      ],
+      "label_en": "Noether's Theorem: Continuous Symmetries & Conservation Laws",
+      "label_zh": "诺特定理：连续对称性与守恒律一一对应",
+      "module_id": "M08",
+      "node_id": "M08-02",
+      "one_liner": "作用量的每一种可微连续对称变换必对应一个守恒量：时间平移→能量、空间平移→动量、空间旋转→角动量。",
+      "pitfall": "在含时移动约束参考系下仍误以为广义能量函数（雅可比积分）H 恒等于机械能 T+V。",
+      "quiz_ids": [
+        "Q22"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "孤立二体平方反比有心力场（非相对论）；引入约化质量 μ = m₁m₂/(m₁+m₂) 后精确计及双星反冲。",
+      "core_formula": "U_eff(r) = -GMm/r + L²/(2μr²); e = √(1 + 2EL²/(μk²))",
+      "direct_prerequisites": [
+        "M08-02"
+      ],
+      "doc_path": "textbook/05_经典力学与热学统计基础.md",
+      "domain": "physics",
+      "enables": [],
+      "label_en": "Central-Force Reduction & Kepler Effective Potential",
+      "label_zh": "中心力场约化与开普勒有效势轨道分类",
+      "module_id": "M08",
+      "node_id": "M08-03",
+      "one_liner": "利用角动量守恒将三维中心力二体问题约化为一维径向有效势，凭总能量与势阱极小值一举判定圆、椭圆、抛物线与双曲线轨道。",
+      "pitfall": "在非零角动量轨道分析中遗漏离心势垒项 L²/(2μr²)，或忽略二体质量可比时的约化质量修正。",
+      "quiz_ids": [
+        "Q23"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "刚体无外力矩且主转动惯量满足 I₁ < I₂ < I₃；若存在内部耗散，角动量守恒而动能衰减将最终迫使绕最大主轴转动。",
+      "core_formula": "I₁ ω̇₁ = (I₂-I₃)ω₂ω₃ (轮换); I₁ < I₂ < I₃ 时绕 I₂ 轴线性失稳",
+      "direct_prerequisites": [
+        "M08-02",
+        "M01-02"
+      ],
+      "doc_path": "textbook/05_经典力学与热学统计基础.md",
+      "domain": "physics",
+      "enables": [],
+      "label_en": "Torque-Free Rigid Body & Intermediate Axis Theorem",
+      "label_zh": "刚体无力矩转动与中间轴定理（网球拍效应）",
+      "module_id": "M08",
+      "node_id": "M08-04",
+      "one_liner": "三主转动惯量互异的刚体无力矩自由转动时，绕最大与最小主轴稳定，绕中间主轴的微小扰动呈指数翻转失稳。",
+      "pitfall": "直觉误以为无外力矩时绕任意主惯性轴的定轴转动均稳定，忽略欧拉方程中交叉项导致的鞍点翻转分界线。",
+      "quiz_ids": [
+        "Q24"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "宏观热力学极限下的平衡态系统；非准静态不可逆过程仍满足第一定律 ΔU=Q-W，但 δQ ≠ TdS 且 δW ≠ PdV。",
+      "core_formula": "dU = δQ - δW = TdS - PdV (可逆准静态过程)",
+      "direct_prerequisites": [
+        "PR01"
+      ],
+      "doc_path": "textbook/05_经典力学与热学统计基础.md",
+      "domain": "physics",
+      "enables": [
+        "M09-02"
+      ],
+      "label_en": "Laws of Thermodynamics, State Functions & Path Quantities",
+      "label_zh": "热力学四大定律、状态函数与路径量",
+      "module_id": "M09",
+      "node_id": "M09-01",
+      "one_liner": "严格区分仅取决于平衡态的状态函数（U、S、T、P）与依赖具体过程的路径量（热量 Q、功 W），奠定宏观能量与方向约束。",
+      "pitfall": "把热量 Q 或功 W 写成精确微分 dQ/dW 当作系统“拥有的热”，或对不可逆过程套用 W = ∫PdV。",
+      "quiz_ids": [],
+      "tier": "L2"
+    },
+    {
+      "applicability": "卡诺极限适用于双恒温热库间的纯热机循环；熵变计算须在相同初末平衡态间构造一条辅助可逆路径积分。",
+      "core_formula": "η_Carnot = 1 - T_C/T_H; ΔS ≥ ∫δQ/T_b; 自由膨胀 ΔS_sys = nR ln(V₂/V₁) > 0",
+      "direct_prerequisites": [
+        "M09-01"
+      ],
+      "doc_path": "textbook/05_经典力学与热学统计基础.md",
+      "domain": "physics",
+      "enables": [
+        "M09-03"
+      ],
+      "label_en": "Carnot Cycle Efficiency, Clausius Entropy & Free Expansion",
+      "label_zh": "卡诺循环极限效率、克劳修斯熵与绝热自由膨胀",
+      "module_id": "M09",
+      "node_id": "M09-02",
+      "one_liner": "由两热源可逆卡诺循环界定热机效率绝对上限，并借焦耳绝热自由膨胀对比等温可逆膨胀阐明不可逆熵产生的本质。",
+      "pitfall": "在绝热自由膨胀（Q=0）中误套 ΔS=∫δQ/T=0 而得出熵不变错误结论，或将卡诺效率乱套到电化学电池等非热机能量转换过程。",
+      "quiz_ids": [
+        "Q25",
+        "Q26"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "系统与恒温大热库弱耦合达热平衡；经典理想气体需引入全同粒子 1/N! 因子，低温高密须转入费米/玻色量子统计。",
+      "core_formula": "pᵢ = e^(-βEᵢ)/Z; Z = Σ e^(-βEᵢ); F = -k_B T ln Z (β = 1/(k_B T))",
+      "direct_prerequisites": [
+        "M09-02",
+        "M05-02"
+      ],
+      "doc_path": "textbook/05_经典力学与热学统计基础.md",
+      "domain": "physics",
+      "enables": [],
+      "label_en": "Boltzmann Distribution, Partition Function & Maxwell-Boltzmann Speeds",
+      "label_zh": "玻尔兹曼分布、正则配分函数与麦克斯韦速率分布",
+      "module_id": "M09",
+      "node_id": "M09-03",
+      "one_liner": "以正则配分函数 Z 架通微观能级与宏观热力学势，导出经典气体麦克斯韦速率分布与双能级肖特基热容峰等统计规律。",
+      "pitfall": "在经典配分函数中漏除吉布斯因子 N! 引发熵不具广延性佯谬，或混淆最概然速率、平均速率与方均根速率。",
+      "quiz_ids": [
+        "Q27"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "非相对论单粒子或多粒子量子系统，波函数须平方可积且在有限势能处连续光滑。",
+      "core_formula": "⟨ψ|ψ⟩ = ∫|ψ(x,t)|² dx = 1; P(a ≤ x ≤ b) = ∫(a..b) |ψ(x,t)|² dx",
+      "direct_prerequisites": [
+        "M01-02",
+        "M04-01",
+        "PR01"
+      ],
+      "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
+      "domain": "physics",
+      "enables": [
+        "M10-02",
+        "M10-03"
+      ],
+      "label_en": "Hilbert State Space, Wavefunction & Born Rule",
+      "label_zh": "希尔伯特态空间、波函数与玻恩统计诠释",
+      "module_id": "M10",
+      "node_id": "M10-01",
+      "one_liner": "微观量子态由复希尔伯特空间归一化态矢量描述，坐标表象波函数的模方给出单次测量位置概率密度，叠加产生复相位干涉。",
+      "pitfall": "将 |ψ(x)|² 误解为经典粒子质量密度或连续电荷涂抹云，或忽视叠加态相对相位对可观测量干涉项的决定作用。",
+      "quiz_ids": [
+        "Q28"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "适用于希尔伯特空间中任意归一化量子态与自伴算符对（须注意定义域边界条件，如角动量周期边界）。",
+      "core_formula": "[x̂, p̂] = iℏ; σ_A σ_B ≥ (1/2)|⟨[Â, B̂]⟩| ⇒ σₓ σₚ ≥ ℏ/2",
+      "direct_prerequisites": [
+        "M10-01",
+        "M06-04"
+      ],
+      "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
+      "domain": "physics",
+      "enables": [],
+      "label_en": "Non-Commuting Operators & Robertson-Heisenberg Uncertainty",
+      "label_zh": "算符不对易与罗伯逊-海森堡不确定性关系",
+      "module_id": "M10",
+      "node_id": "M10-02",
+      "one_liner": "物理可观测量对应厄米算符，任意两个不对易算符无共同完备本征态，其同态标准差乘积受对易子期望内禀下界约束。",
+      "pitfall": "把不确定性原理狭隘误解为仪器测量扰动误差，而忽视它是量子态波函数本身傅里叶对偶的内禀统计涨落下界。",
+      "quiz_ids": [
+        "Q29"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "非相对论低速粒子（v ≪ c）与定常势场；一维无限深势阱要求边界波函数严格为零但导数可跳跃。",
+      "core_formula": "iℏ ∂ψ/∂t = Ĥψ; Eₙ(阱) = n²π²ℏ²/(2mL²); Eₙ(振) = ℏω(n+1/2)",
+      "direct_prerequisites": [
+        "M10-01"
+      ],
+      "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
+      "domain": "physics",
+      "enables": [
+        "M10-04",
+        "M12-01"
+      ],
+      "label_en": "Schrödinger Equation, 1D Potential Well & Quantum Harmonic Oscillator",
+      "label_zh": "含时/定态薛定谔方程、一维势阱与量子谐振子",
+      "module_id": "M10",
+      "node_id": "M10-03",
+      "one_liner": "含时薛定谔方程主宰量子态幺正演化，空间束缚边界条件使定态本征方程自然导出分立量子化能级、零点能与叠加态拍频振荡。",
+      "pitfall": "误以为量子基态能量可降至势阱底零点（违背不确定性原理），或误认单一本征态概率密度随时间振荡。",
+      "quiz_ids": [
+        "Q28",
+        "Q29"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "一维定常分段常势垒弹性散射，连接处要求 ψ 与 ψ' 连续；WKB 近似仅在厚高势垒（κa ≫ 1）下有效。",
+      "core_formula": "T(E<V₀) = [1 + V₀² sinh²(κa)/(4E(V₀-E))]⁻¹; T(E>V₀)=1 当 k₂a=nπ",
+      "direct_prerequisites": [
+        "M10-03"
+      ],
+      "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
+      "domain": "physics",
+      "enables": [],
+      "label_en": "1D Barrier Quantum Tunneling & Above-Barrier Resonance",
+      "label_zh": "一维矩形势垒量子隧穿与势垒上方共振透射",
+      "module_id": "M10",
+      "node_id": "M10-04",
+      "one_liner": "当粒子能量低于势垒高度时波函数在垒内指数衰减贯穿产生非零隧穿概率，而能量高于势垒时亦可发生反射与全透射共振。",
+      "pitfall": "误以为粒子能量低于势垒就必然 100% 反射，或误以为能量一旦高于势垒就必然 100% 透射而忽视量子波动反射。",
+      "quiz_ids": [
+        "Q30"
+      ],
+      "tier": "L2"
+    },
+    {
+      "applicability": "一切通过拟合间接反演物理参数的实验数据分析（如大角单摆误用小角线性周期公式）。",
+      "core_formula": "rᵢ = yᵢ - f(xᵢ; θ̂); 物理模型误差 δ_model = f_true - f_assumed",
+      "direct_prerequisites": [
+        "M05-04",
+        "PR01",
+        "PR04"
+      ],
+      "doc_path": "textbook/07_科学测量思维进阶.md",
+      "domain": "measurement",
+      "enables": [
+        "M11-03"
+      ],
+      "label_en": "Model Misspecification Error & Residual Structure Diagnostics",
+      "label_zh": "模型失配误差与残差结构诊断",
+      "module_id": "M11",
+      "node_id": "M11-01",
+      "one_liner": "再高的重复精密度也无法修复错误物理模型带来的系统偏倚，必须通过残差形态、自相关与拟合优度检验超越盲看 R²。",
+      "pitfall": "仅凭高 R²（如 0.999）或小拟合标准误就断言模型正确，未检查残差中明显的二次弯曲系统趋势。",
+      "quiz_ids": [
+        "Q31"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "测量模型在输入估计值邻域近似线性；强非线性或不对称分布时须改用 GUM-S1 蒙特卡洛分布传播。",
+      "core_formula": "u_c²(y) = Σ cᵢ² u²(xᵢ) + 2Σ(i<j) cᵢ cⱼ u(xᵢ,xⱼ); cᵢ = ∂f/∂xᵢ",
+      "direct_prerequisites": [
+        "M05-02",
+        "M02-01",
+        "PR03"
+      ],
+      "doc_path": "textbook/07_科学测量思维进阶.md",
+      "domain": "measurement",
+      "enables": [
+        "M11-04"
+      ],
+      "label_en": "Correlated GUM Uncertainty & Covariance Propagation",
+      "label_zh": "多变量 GUM 相关不确定度协方差传播",
+      "module_id": "M11",
+      "node_id": "M11-02",
+      "one_liner": "依据 GUM 完整传播律融合 A/B 类不确定度与共享溯源或同仪器引发的输入协方差项，避免高估差值或低估和值不确定度。",
+      "pitfall": "默认所有输入量相互独立而漏掉 2 cᵢ cⱼ u(xᵢ,xⱼ) 项，或在差值/比值测量中未能正确处理共模校准抵消。",
+      "quiz_ids": [
+        "Q32"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "线性标定曲线仅在经校准覆盖的量程内有证据支撑，且假设残差同方差、自变量误差可忽略。",
+      "core_formula": "Var(ŷ₀) = σ² [1/n + (x₀ - x̄)² / S_xx]; U_pred 随 |x₀ - x̄| 加速扩张",
+      "direct_prerequisites": [
+        "M11-01",
+        "PR03"
+      ],
+      "doc_path": "textbook/07_科学测量思维进阶.md",
+      "domain": "measurement",
+      "enables": [],
+      "label_en": "Calibration Leverage Amplification & Extrapolation Risk",
+      "label_zh": "标定区间杠杆放大与外推失效风险",
+      "module_id": "M11",
+      "node_id": "M11-03",
+      "one_liner": "远离标定中心点外推不仅令回归预测方差随杠杆距离平方急剧膨胀，还会因未观测区的隐性非线性导致误差崩溃。",
+      "pitfall": "直接把标定区间内的线性斜率与截距外推至高出数倍的量程，忽视传感器饱和或隐性高阶非线性偏离。",
+      "quiz_ids": [],
+      "tier": "L3"
+    },
+    {
+      "applicability": "跨实验室比对、多方法交叉验证及基本常数共识平差；|Eₙ| > 1 表明存在未解释系统偏差或低估不确定度。",
+      "core_formula": "Eₙ = (xᵢ - x_ref) / √(Uᵢ² + U_ref²); Var_eff(xᵢ) = uᵢ² + τ²",
+      "direct_prerequisites": [
+        "M11-02",
+        "PR04"
+      ],
+      "doc_path": "textbook/07_科学测量思维进阶.md",
+      "domain": "measurement",
+      "enables": [],
+      "label_en": "IUPAC Dark Uncertainty τ, Measurement Comparability & Falsification",
+      "label_zh": "IUPAC 暗不确定度 τ、NIST 测量可比性与对照反证",
+      "module_id": "M11",
+      "node_id": "M11-04",
+      "one_liner": "当独立实验室或不同测量路线结果离散显著超过各自报告不确定度时，用暗不确定度 τ 与带符号 Eₙ 比值揭示隐匿系统效应并驱动对照反证。",
+      "pitfall": "仅靠单一实验室高重复性就宣称结果可靠，遇到实验室间不一致时简单剔除“异端数据”而不追查隐性系统误差。",
+      "quiz_ids": [
+        "Q33"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "线性、保守、自伴边界条件下的离散与连续本征值系统；非厄米开系统或强非线性将破坏正交实谱。",
+      "core_formula": "ωₘ(N) = 2ω₀ sin(mπ/(2(N+1))) → mπc/L; Â ψₙ = λₙ ψₙ",
+      "direct_prerequisites": [
+        "M01-02",
+        "M10-03",
+        "PR01",
+        "PR02"
+      ],
+      "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
+      "domain": "bridge",
+      "enables": [],
+      "label_en": "Bridge I: Hermitian Eigenmode Spectral Isomorphism",
+      "label_zh": "桥梁一：厄米本征谱同构（耦合振子链→连续波动→量子能级）",
+      "module_id": "M12",
+      "node_id": "M12-01",
+      "one_liner": "离散 N 体耦合振子矩阵对角化、连续弦驻波本征模与量子势阱定态能级共享同一厄米算子谱结构，离散谱以 O(1/N²) 收敛至连续谱。",
+      "pitfall": "把矩阵特征值、波动驻波模态与量子分立能级当作彼此割裂的三套学科知识记忆，错失统一谱分解直觉。",
+      "quiz_ids": [
+        "Q34"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "线性时不变或空间平移不变系统，配齐因果初始条件或辐射边界条件；复平面极点位置决定因果衰减与共振。",
+      "core_formula": "ℒ G(t-t') = δ(t-t'); y(t) = ∫ G(t-t')f(t')dt' ⇔ Y(ω) = H(ω)F(ω)",
+      "direct_prerequisites": [
+        "M06-03",
+        "M07-02"
+      ],
+      "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
+      "domain": "bridge",
+      "enables": [],
+      "label_en": "Bridge II: Linear Superposition, Green's & Transfer Function Isomorphism",
+      "label_zh": "桥梁二：线性叠加、格林函数与传递函数同构",
+      "module_id": "M12",
+      "node_id": "M12-02",
+      "one_liner": "常微分方程冲激响应、电路/控制复频域传递函数与场论格林函数本质同源，均为线性算子在点源激励下的逆算子核。",
+      "pitfall": "未能将时域卷积核 G(t) 与频域传递函数 H(ω) 通过傅里叶/留数变换打通，在跨学科建模时重复推导。",
+      "quiz_ids": [
+        "Q35"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "可写为变分泛函的保守动力学、几何光学短波极限及自伴下有界量子哈密顿量；试探波函数须满足边界条件。",
+      "core_formula": "δS = 0 (力学); δ∫ n ds = 0 (光学); E_gs ≤ ⟨ψ|Ĥ|ψ⟩/⟨ψ|ψ⟩ (量子变分)",
+      "direct_prerequisites": [
+        "M08-01"
+      ],
+      "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
+      "domain": "bridge",
+      "enables": [],
+      "label_en": "Bridge III: Grand Unification of Variational Principles",
+      "label_zh": "桥梁三：变分原理大统一（欧拉-拉格朗日→费马光程→瑞利-里兹）",
+      "module_id": "M12",
+      "node_id": "M12-03",
+      "one_liner": "以泛函驻值思想贯通几何测地线、经典力学最小作用量、光学费马极值光程及量子力学瑞利-里兹基态能量上界原理。",
+      "pitfall": "在量子瑞利-里兹变分中选取不满足边界条件的试探函数导致虚假低于真实基态能量的错误上界。",
+      "quiz_ids": [
+        "Q36"
+      ],
+      "tier": "L3"
+    },
+    {
+      "applicability": "适用于含物理量纲的公式核验、尺度缩放与数量级估算、分贝换算及小角浮点相减改写；量纲齐次仅为正确性的必要条件。",
+      "core_formula": "[LHS] = [RHS]; n − k 个无量纲 Π 组; S/V = 3/R; G_dB = 10 log₁₀(P/P₀); 1 − cos x = 2 sin²(x/2)",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/primers/PR01_量纲尺度与数量级思维.md",
+      "domain": "primer",
+      "enables": [
+        "M01-04",
+        "M02-01",
+        "M07-02",
+        "M08-01",
+        "M09-01",
+        "M10-01",
+        "M11-01",
+        "M12-01"
+      ],
+      "label_en": "Dimensional Analysis, Scaling Laws & Order-of-Magnitude Thinking",
+      "label_zh": "量纲分析、尺度律与数量级思维",
+      "module_id": "PR01",
+      "node_id": "PR01",
+      "one_liner": "以量纲齐次性与白金汉 Π 定理缩减物理参数维数，结合比表面积标度、对数分贝直觉、费米估算与 1 − cos x 灾难性抵消防范建立建模前直觉防线。",
+      "pitfall": "将不同量纲的物理量直接相加或作为超越函数（sin、exp、ln）自变量，混淆功率/振幅分贝，或对相近大数直接相减引发灾难性抵消。",
+      "quiz_ids": [
+        "Q37",
+        "Q38"
+      ],
+      "tier": "L0"
+    },
+    {
+      "applicability": "适用于数值微分与复合求积、多项式/样条插值及离散信号采集；高阶求积要求函数光滑，防混叠需在采样前加模拟低通滤波。",
+      "core_formula": "ε_mach = 2⁻⁵² ≈ 2.22×10⁻¹⁶ (float64); h_opt ~ ε_mach^(1/3) (中心差分); E_trap = O(h²) vs E_simp = O(h⁴); f_s > 2 f_max",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/primers/PR02_数值误差与离散采样入门.md",
+      "domain": "primer",
+      "enables": [
+        "M02-01",
+        "M03-01",
+        "M04-01",
+        "M06-01",
+        "M06-03",
+        "M07-03",
+        "M12-01"
+      ],
+      "label_en": "Numerical Error, Finite Differences & Discrete Sampling Primer",
+      "label_zh": "数值误差、有限差分与离散采样入门",
+      "module_id": "PR02",
+      "node_id": "PR02",
+      "one_liner": "辨析 IEEE 754 浮点精度与有限差分截断-舍入 U 型权衡，掌握梯形/辛普森求积收敛阶、龙格插值振荡与切比雪夫节点及奈奎斯特采样混叠机理。",
+      "pitfall": "误以为有限差分步长 h 越小越精确而忽视浮点舍入反弹，盲用等距高次插值触发龙格振荡，或低于奈奎斯特频率采样引发不可逆假频。",
+      "quiz_ids": [
+        "Q39",
+        "Q40"
+      ],
+      "tier": "L0"
+    },
+    {
+      "applicability": "适用于单实验室基础定量测量、独立输入不确定度初算与科研图表绘制；存在共享溯源相关性时须进阶至 M11 协方差传播。",
+      "core_formula": "u_A = s/√n; u_c = √(u_A² + u_B²); u_c(y) = √(Σ (∂f/∂xᵢ)² u²(xᵢ))",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/primers/PR03_测量不确定度与诚实图表入门.md",
+      "domain": "primer",
+      "enables": [
+        "M05-02",
+        "M11-02",
+        "M11-03"
+      ],
+      "label_en": "Measurement Basics, Uncertainty & Honest Data Visualization",
+      "label_zh": "科学测量基础、不确定度与诚实图表",
+      "module_id": "PR03",
+      "node_id": "PR03",
+      "one_liner": "区分准确度与精密度、GUM A/B 类不确定度合成与独立变量误差传播，建立注明样本量、量纲与误差棒统计定义（SD/SEM/CI）的诚实图表规范。",
+      "pitfall": "误以为增大重复测量次数 n 可消除零点漂移等系统偏差，或绘制误差棒时不标明代表 SD、SEM 还是 95% CI。",
+      "quiz_ids": [
+        "Q41",
+        "Q42"
+      ],
+      "tier": "L0"
+    },
+    {
+      "applicability": "适用于实验设计、探索性数据分析、统计显著性解读与可追溯计算/实验工作流的透明归档核验。",
+      "core_formula": "P(data | H₀) ≠ P(H₀ | data); FPRP = (1−π)α / [π(1−β)+(1−π)α]; FWER = 1 − (1−α)^m; r_XY ≠ 0 ⇏ X → Y",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/primers/PR04_科学可复现性与统计直觉防坑.md",
+      "domain": "primer",
+      "enables": [
+        "M05-01",
+        "M05-03",
+        "M11-01",
+        "M11-04"
+      ],
+      "label_en": "Scientific Reproducibility & Statistical Intuition Pitfalls",
+      "label_zh": "科学可复现性与统计直觉防坑",
+      "module_id": "PR04",
+      "node_id": "PR04",
+      "one_liner": "厘清重复性与复现性边界、贝叶斯基率与假阳性风险 FPRP、大样本微效应陷阱、多重检验 FWER 膨胀、辛普森悖论及可复现计算最低清单。",
+      "pitfall": "将统计显著性（p < 0.05）误作原假设为假的概率或实际重要性，事后挑选显著项（p-hacking/HARKing），或忽略混杂分层引发辛普森悖论。",
+      "quiz_ids": [
+        "Q43",
+        "Q44"
+      ],
+      "tier": "L0"
+    }
+  ],
+  "primers": [
+    {
+      "bridges_to": [
+        "M01",
+        "M02",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "doc_path": "textbook/primers/PR01_量纲尺度与数量级思维.md",
+      "domain": "primer",
+      "id": "PR01",
+      "quiz_ids": [
+        "Q37",
+        "Q38"
+      ],
+      "read_minutes": 10,
+      "tier": "L0",
+      "title": "量纲、尺度与数量级思维",
+      "title_en": "Dimensional Analysis, Scaling Laws & Order-of-Magnitude Thinking"
+    },
+    {
+      "bridges_to": [
+        "M02",
+        "M03",
+        "M04",
+        "M06",
+        "M07",
+        "M12"
+      ],
+      "doc_path": "textbook/primers/PR02_数值误差与离散采样入门.md",
+      "domain": "primer",
+      "id": "PR02",
+      "quiz_ids": [
+        "Q39",
+        "Q40"
+      ],
+      "read_minutes": 12,
+      "tier": "L0",
+      "title": "数值误差与离散采样入门",
+      "title_en": "Numerical Error, Quadrature & Discrete Sampling Primer"
+    },
+    {
+      "bridges_to": [
+        "M05",
+        "M11"
+      ],
+      "doc_path": "textbook/primers/PR03_测量不确定度与诚实图表入门.md",
+      "domain": "primer",
+      "id": "PR03",
+      "quiz_ids": [
+        "Q41",
+        "Q42"
+      ],
+      "read_minutes": 12,
+      "tier": "L0",
+      "title": "测量不确定度与诚实图表入门",
+      "title_en": "Measurement Uncertainty & Honest Charting Primer"
+    },
+    {
+      "bridges_to": [
+        "M05",
+        "M11"
+      ],
+      "doc_path": "textbook/primers/PR04_科学可复现性与统计直觉防坑.md",
+      "domain": "primer",
+      "id": "PR04",
+      "quiz_ids": [
+        "Q43",
+        "Q44"
+      ],
+      "read_minutes": 12,
+      "tier": "L0",
+      "title": "科学可复现性与统计直觉防坑",
+      "title_en": "Scientific Reproducibility & Statistical Intuition Safeguards"
+    }
+  ],
+  "quizzes_spoiler_free": [
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M01",
+      "options": [
+        {
+          "letter": "A",
+          "text": "S 仅有单一特征值 λ = 1 且线性无关特征向量仅 1 个，因此既不可对角化也不存在奇异值分解。"
+        },
+        {
+          "letter": "B",
+          "text": "S 不可对角化但存在 SVD，最大奇异值 σ₁ = (√5 + 1)/2 严格大于谱半径 ρ(S) = 1。"
+        },
+        {
+          "letter": "C",
+          "text": "S 虽不可对角化但存在 SVD，且因 det(S) = 1、特征值全为 1，故两奇异值必然均等于 1。"
+        },
+        {
+          "letter": "D",
+          "text": "S 的全部特征值均为实数且行列式非零，故必存在二维正交矩阵 Q 使其完成正交对角化 QΛQᵀ。"
+        }
+      ],
+      "question": "考虑二维单位剪切矩阵 S = [[1, 1], [0, 1]]。关于 S 的特征分解与奇异值分解（SVD），下列哪项陈述完全正确？",
+      "quiz_id": "Q01",
+      "remediation_nodes": [
+        "M01-01",
+        "M01-02"
+      ],
+      "target_nodes": [
+        "M01-02",
+        "M01-03"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M01",
+      "options": [
+        {
+          "letter": "A",
+          "text": "ω₁ = √2 rad/s 对应反相模 (1, −1)ᵀ/√2；ω₂ = 2√2 rad/s 对应同相模 (1, 1)ᵀ/√2"
+        },
+        {
+          "letter": "B",
+          "text": "ω₁ = √5 rad/s 对应单质点独立振动 (1, 0)ᵀ；ω₂ = √5 rad/s 对应 (0, 1)ᵀ"
+        },
+        {
+          "letter": "C",
+          "text": "ω₁ = √2 rad/s 对应同相模 (1, 1)ᵀ/√2；ω₂ = 2√2 rad/s 对应反相模 (1, −1)ᵀ/√2"
+        },
+        {
+          "letter": "D",
+          "text": "ω₁ = √3 rad/s 对应同相模 (1, 1)ᵀ/√2；ω₂ = √11 rad/s 对应反相模 (1, −1)ᵀ/√2"
+        }
+      ],
+      "question": "两个质量均为 m = 1 kg 的质点由两端刚度 k = 2 N/m、中间耦合刚度 k_c = 3 N/m 的三根弹簧串联固定于两刚性墙之间，刚度矩阵 K = [[5, −3], [−3, 5]]。该耦合系统的两个简正角频率 (ω₁, ω₂) 及对应振型方向为：",
+      "quiz_id": "Q02",
+      "remediation_nodes": [
+        "M01-01",
+        "M01-02"
+      ],
+      "target_nodes": [
+        "M01-02"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M01",
+      "options": [
+        {
+          "letter": "A",
+          "text": "因 det(A₁) = 10⁻⁸ 远小于 det(A₂) = 2×10⁻⁴，A₁ 更接近奇异矩阵，求解误差放大也远比 A₂ 严重。"
+        },
+        {
+          "letter": "B",
+          "text": "虽 det(A₁) ≪ det(A₂)，但 κ₂(A₁) = 1 而 κ₂(A₂) ≈ 2.00×10⁴，给出最坏相对误差放大上界。"
+        },
+        {
+          "letter": "C",
+          "text": "A₁ 与 A₂ 的条件数均处于 10⁴ 量级，且对任意非零右端扰动 δb，解的相对误差都精确放大 κ₂ 倍。"
+        },
+        {
+          "letter": "D",
+          "text": "只要在双精度浮点下使用列主元高斯消元，κ₂(A₂) ≈ 2×10⁴ 就不会放大右端数据 b 自带的测量噪声。"
+        }
+      ],
+      "question": "比较两个 2×2 可逆线性系统的系数矩阵：A₁ = 10⁻⁴ I₂ 与 A₂ = [[1, 1], [1, 1.0002]]。关于二者的行列式、2-范数条件数 κ₂ 与右端相对扰动敏感度，下列判断正确的是：",
+      "quiz_id": "Q03",
+      "remediation_nodes": [
+        "M01-03",
+        "M01-04"
+      ],
+      "target_nodes": [
+        "M01-04"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M02",
+      "options": [
+        {
+          "letter": "A",
+          "text": "U 在原点海森特征值为 {−1, 1} 属非退化鞍点；V 在原点海森为零矩阵，须借三阶项判定为高阶鞍点。"
+        },
+        {
+          "letter": "B",
+          "text": "U 与 V 在原点处均满足 det(H) ≤ 0 且二阶混合偏导为零，因此由二阶海森矩阵即可直接判为局部极小值。"
+        },
+        {
+          "letter": "C",
+          "text": "U 在原点处处于势能局部极小阱底，而 V 在原点处因所有二阶偏导全为零故构成平坦的局部极小值点。"
+        },
+        {
+          "letter": "D",
+          "text": "U 在原点处海森特征值为 {1, 2} 属严格局部极小阱，仅在对称点 (±1, 0) 处因特征值异号而呈鞍点结构。"
+        }
+      ],
+      "question": "考察两个二维势能面在原点 (0,0) 处的驻点性质：U(x,y) = ¼x⁴ − ½x² + ½y² 与猴鞍面 V(x,y) = x³ − 3xy²。利用海森矩阵判定的正确结论是：",
+      "quiz_id": "Q04",
+      "remediation_nodes": [
+        "M02-01",
+        "M02-02"
+      ],
+      "target_nodes": [
+        "M02-02"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M02",
+      "options": [
+        {
+          "letter": "A",
+          "text": "目标函数 f(x,y) = x 为一次线性函数，而拉格朗日乘子法仅适用于严格凸的二次及以上光滑目标函数。"
+        },
+        {
+          "letter": "B",
+          "text": "约束方程 g(x,y) = y² − x³ = 0 在尖点 (0,0) 处存在几何折角，导致函数 g 在原点的偏导数根本不存在。"
+        },
+        {
+          "letter": "C",
+          "text": "约束梯度 ∇g(0,0) = (0,0)ᵀ 退化为零，破坏 LICQ 规范，使 ∇f = (1,0)ᵀ 无法表示为 λ∇g。"
+        },
+        {
+          "letter": "D",
+          "text": "原点处增广拉格朗日函数的二阶海森矩阵行列式为零，这种高阶退化直接阻断了一阶乘子方程的求解。"
+        }
+      ],
+      "question": "在等式约束 g(x,y) = y² − x³ = 0 下求目标函数 f(x,y) = x 的最小值。实际最小值在 (0,0) 处取得，但拉格朗日乘子方程 ∇f = λ∇g 在该点无解。其根本原因是：",
+      "quiz_id": "Q05",
+      "remediation_nodes": [
+        "M02-01",
+        "M02-03"
+      ],
+      "target_nodes": [
+        "M02-03"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M02",
+      "options": [
+        {
+          "letter": "A",
+          "text": "df*/dc = 2，对应矩阵 A 的最小特征值 λ_min 兼约束松弛边际灵敏度"
+        },
+        {
+          "letter": "B",
+          "text": "df*/dc = 8，对应矩阵 A 的最大特征值 λ_max 兼约束松弛边际灵敏度"
+        },
+        {
+          "letter": "C",
+          "text": "df*/dc = 10，对应矩阵 A 的迹 tr(A) 兼两特征值灵敏度之和"
+        },
+        {
+          "letter": "D",
+          "text": "df*/dc = 16，对应矩阵 A 的行列式 det(A) 兼二维面积缩放比"
+        }
+      ],
+      "question": "在圆约束 x² + y² = c（c > 0）下最大化二次型 f(x,y) = 5x² + 6xy + 5y²，记最优值为 f*(c)。根据拉格朗日乘子法与包络定理，灵敏度导数 df*/dc 等于多少，且对应矩阵 A = [[5, 3], [3, 5]] 的何种不变量？",
+      "quiz_id": "Q06",
+      "remediation_nodes": [
+        "M01-02",
+        "M02-03"
+      ],
+      "target_nodes": [
+        "M02-03",
+        "M01-02"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M03",
+      "options": [
+        {
+          "letter": "A",
+          "text": "∇·(∇×A) ≡ 0 恒成立，故由高斯散度定理，旋度场 ∇×A 穿过任意闭曲面的净通量必为零。"
+        },
+        {
+          "letter": "B",
+          "text": "只要在某开区域 D 上处处满足 ∇×F = 0，无论 D 是否存在空洞，F 必可写成全局梯度 ∇Φ。"
+        },
+        {
+          "letter": "C",
+          "text": "∇×(∇×A) ≡ 0 恒成立，故任意光滑向量场的二次旋度场必为无旋保守场且闭路环量为零。"
+        },
+        {
+          "letter": "D",
+          "text": "若光滑向量场 E 在挖去原点的 ℝ³ ∖ {0} 上处处无散，则 E 穿过包围原点的闭球面通量必为零。"
+        }
+      ],
+      "question": "设 Φ 为 ℝ³ 中处处 C² 光滑标量场，A 为 ℝ³ 中处处 C² 光滑向量场。下列关于微分算子恒等式与积分定理的陈述中，哪一项恒成立？",
+      "quiz_id": "Q07",
+      "remediation_nodes": [
+        "M03-01",
+        "M03-03"
+      ],
+      "target_nodes": [
+        "M03-01",
+        "M03-02"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M03",
+      "options": [
+        {
+          "letter": "A",
+          "text": "0"
+        },
+        {
+          "letter": "B",
+          "text": "9π"
+        },
+        {
+          "letter": "C",
+          "text": "18π"
+        },
+        {
+          "letter": "D",
+          "text": "36π"
+        }
+      ],
+      "question": "设三维向量场 F(x,y,z) = (−y, x, z²)，Σ 为半径 R = 3 的上开放半球面 x² + y² + z² = 9（z ≥ 0），法向取朝外上方，边界赤道圆 C 取逆时针方向。则旋度通量 ∬_Σ (∇×F)·dS 等于：",
+      "quiz_id": "Q08",
+      "remediation_nodes": [
+        "M03-01",
+        "M03-02"
+      ],
+      "target_nodes": [
+        "M03-02"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M03",
+      "options": [
+        {
+          "letter": "A",
+          "text": "(0, 0, 0)"
+        },
+        {
+          "letter": "B",
+          "text": "(2π, 2π, 2π)"
+        },
+        {
+          "letter": "C",
+          "text": "(2π, −24π, 0)"
+        },
+        {
+          "letter": "D",
+          "text": "(2π, −2π, 0)"
+        }
+      ],
+      "question": "二维向量场 F(x,y) = (−y/(x²+y²), x/(x²+y²)) 定义于带孔平面 D = ℝ² ∖ {(0,0)}，在 D 内处处满足 ∂Q/∂x − ∂P/∂y = 0。令 C₁ 为逆时针单位圆 x²+y² = 1，C₂ 为顺时针椭圆 x²/9 + y²/16 = 1，C₃ 为以 (4,0) 为圆心、半径为 1 的逆时针圆。则三条闭曲线上的环量 (∮_C₁, ∮_C₂, ∮_C₃) 依次为：",
+      "quiz_id": "Q09",
+      "remediation_nodes": [
+        "M03-02",
+        "M03-03"
+      ],
+      "target_nodes": [
+        "M03-03"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M04",
+      "options": [
+        {
+          "letter": "A",
+          "text": "因实部 u = x² + y² 与虚部 v = 0 均无穷次可微，故 f(z) 在整个复平面上处处解析。"
+        },
+        {
+          "letter": "B",
+          "text": "f(z) 仅在原点 z = 0 处满足柯西-黎曼方程且复可微，但在复平面上处处不解析。"
+        },
+        {
+          "letter": "C",
+          "text": "f(z) 在复平面上处处不满足柯西-黎曼方程，因此在含原点在内的任意点都不可复微。"
+        },
+        {
+          "letter": "D",
+          "text": "f(z) 在原点 z = 0 处满足柯西-黎曼方程且复可微，因此它在原点处局部解析（全纯）。"
+        }
+      ],
+      "question": "考察复变函数 f(z) = |z|² = x² + y²（z = x + iy）。关于它在复平面上的复可微性与解析性（全纯性），以下哪项陈述完全正确？",
+      "quiz_id": "Q10",
+      "remediation_nodes": [
+        "M04-01",
+        "M04-03"
+      ],
+      "target_nodes": [
+        "M04-03"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M04",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1.5 W"
+        },
+        {
+          "letter": "B",
+          "text": "3.0 W"
+        },
+        {
+          "letter": "C",
+          "text": "6.0 W"
+        },
+        {
+          "letter": "D",
+          "text": "0.0 W"
+        }
+      ],
+      "question": "某线性时不变交流负载两端施加正弦电压 v(t) = 12 cos(ωt) V，测得稳态瞬时电流为 I(t) = 0.5 cos(ωt − π/3) A。该负载消耗的平均有功功率 P_avg 为多少？",
+      "quiz_id": "Q11",
+      "remediation_nodes": [
+        "M04-01",
+        "M04-02"
+      ],
+      "target_nodes": [
+        "M04-02"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M04",
+      "options": [
+        {
+          "letter": "A",
+          "text": "π / 9"
+        },
+        {
+          "letter": "B",
+          "text": "π / 27"
+        },
+        {
+          "letter": "C",
+          "text": "π / 54"
+        },
+        {
+          "letter": "D",
+          "text": "π / 108"
+        }
+      ],
+      "question": "利用复平面上半圆围道与留数定理，计算实轴广义积分 I = ∫_(-∞)^∞ dx / (x² + 9)² 的精确结果为：",
+      "quiz_id": "Q12",
+      "remediation_nodes": [
+        "M04-03",
+        "M04-04"
+      ],
+      "target_nodes": [
+        "M04-04"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M05",
+      "options": [
+        {
+          "letter": "A",
+          "text": "95.00%（19/20）"
+        },
+        {
+          "letter": "B",
+          "text": "16.67%（1/6）"
+        },
+        {
+          "letter": "C",
+          "text": "9.90%（99/1000）"
+        },
+        {
+          "letter": "D",
+          "text": "50.00%（1/2）"
+        }
+      ],
+      "question": "某罕见疾病在总体中的基础率（先验概率）为 P(D) = 1%。某筛查试剂的灵敏度 P(+|D) = 99%，假阳性率 P(+|¬D) = 5%。当首次检测呈阳性（+）时，实际患病的后验概率 P(D|+) 精确等于：",
+      "quiz_id": "Q13",
+      "remediation_nodes": [
+        "M05-01"
+      ],
+      "target_nodes": [
+        "M05-01"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M05",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Cov(X, Y) > 0，因 Y 随 |X| 增大而升高，二者呈显著正相关且不独立。"
+        },
+        {
+          "letter": "B",
+          "text": "Cov(X, Y) = 0，因对称区间奇函数积分为零，故 X 与 Y 必然统计独立。"
+        },
+        {
+          "letter": "C",
+          "text": "Cov(X, Y) = 4/3，因 E[X²] = 4/3 决定了二者的线性耦合强度，统计不独立。"
+        },
+        {
+          "letter": "D",
+          "text": "Cov(X, Y) = 0，二者线性不相关，但存在确定性非线性函数依赖故不独立。"
+        }
+      ],
+      "question": "设连续随机变量 X 服从对称均匀分布 U(−2, 2)，定义随机变量 Y = X²。关于 X 与 Y 的协方差及统计独立性，以下哪项正确？",
+      "quiz_id": "Q14",
+      "remediation_nodes": [
+        "M05-01",
+        "M05-02"
+      ],
+      "target_nodes": [
+        "M05-02"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M05",
+      "options": [
+        {
+          "letter": "A",
+          "text": "依据中心极限定理，X̄ₙ 渐近服从正态分布 N(0, 1/n)，四分位距按 1/√n 严格收缩。"
+        },
+        {
+          "letter": "B",
+          "text": "因密度关于原点对称，X̄ₙ 依概率收敛至 0（满足大数定律），但极限分布非正态。"
+        },
+        {
+          "letter": "C",
+          "text": "X̄ₙ 始终与单次观测同分布（仍为标准柯西分布），四分位距恒为 2，大数定律与 CLT 均失效。"
+        },
+        {
+          "letter": "D",
+          "text": "X̄ₙ 的总体方差仍按 1/n 逐步衰减，但受重尾离群点影响其分布偏度始终保持非零。"
+        }
+      ],
+      "question": "设 X₁, …, Xₙ 独立同服从标准柯西分布 Cauchy(0, 1)（密度 p(x) = 1/[π(1+x²)]，特征函数 φ_X(t) = e^(−|t|)）。若把样本量 n 从 10 增大至 10,000，样本均值 X̄ₙ 的分布将如何演变？",
+      "quiz_id": "Q15",
+      "remediation_nodes": [
+        "M05-02",
+        "M05-03"
+      ],
+      "target_nodes": [
+        "M05-03"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M06",
+      "options": [
+        {
+          "letter": "A",
+          "text": "过冲高度恒趋总跳变约 8.95% 而峰宽按 O(1/N) 收缩，故 S_N 在 L² 收敛而在 L^∞ 不收敛。"
+        },
+        {
+          "letter": "B",
+          "text": "只要截断次数 N 足够大，过冲高度与峰宽均按 O(1/N) 趋于零，S_N 在 L^∞ 范数下一致收敛。"
+        },
+        {
+          "letter": "C",
+          "text": "间断点处过冲高度恒占总跳变高度的 50%，导致部分和 S_N 在 L² 均方意义下同样发散不收敛。"
+        },
+        {
+          "letter": "D",
+          "text": "吉布斯现象完全源于有限采样率的离散混叠与频谱泄漏，在连续解析傅里叶级数中根本不存在。"
+        }
+      ],
+      "question": "用最高谐波次数为 N 的傅里叶级数部分和 S_N(t) 逼近带跳跃间断点的周期方波，令 N → ∞，关于吉布斯（Gibbs）现象，哪项描述准确？",
+      "quiz_id": "Q16",
+      "remediation_nodes": [
+        "M06-01",
+        "M06-02"
+      ],
+      "target_nodes": [
+        "M06-02"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M06",
+      "options": [
+        {
+          "letter": "A",
+          "text": "4 / π"
+        },
+        {
+          "letter": "B",
+          "text": "2π"
+        },
+        {
+          "letter": "C",
+          "text": "8π"
+        },
+        {
+          "letter": "D",
+          "text": "4π"
+        }
+      ],
+      "question": "已知频域矩形函数 g(ω) = 1_[−4, 4](ω) 对应的时域傅里叶逆变换为 f(t) = (1/(2π))∫_(-4)^4 e^(iωt) dω = sin(4t)/(πt)。利用帕塞瓦尔-普朗歇尔能量守恒定理，实积分 ∫_(-∞)^∞ [sin(4t)/t]² dt 精确等于：",
+      "quiz_id": "Q17",
+      "remediation_nodes": [
+        "M06-01",
+        "M06-03"
+      ],
+      "target_nodes": [
+        "M06-03"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M06",
+      "options": [
+        {
+          "letter": "A",
+          "text": "1 / 2"
+        },
+        {
+          "letter": "B",
+          "text": "3 / 2"
+        },
+        {
+          "letter": "C",
+          "text": "√2"
+        },
+        {
+          "letter": "D",
+          "text": "3"
+        }
+      ],
+      "question": "考虑带二次相位调制的线性啁啾高斯波包 ψ(t) = exp(−(1 + 2√2 i)t² / (2σ²))（σ > 0）。以能量密度 |ψ(t)|² 与 |ψ̂(ω)|²/(2π) 分别定义时频均方根宽度 Δt 与 Δω，则乘积 Δt · Δω 精确等于：",
+      "quiz_id": "Q18",
+      "remediation_nodes": [
+        "M06-03",
+        "M06-04"
+      ],
+      "target_nodes": [
+        "M06-04"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M07",
+      "options": [
+        {
+          "letter": "A",
+          "text": "只要系统欠阻尼（0 < ζ < 1），必存在非零位移共振峰，且峰顶恒位于固有频率 ω_r = ω₀。"
+        },
+        {
+          "letter": "B",
+          "text": "只要处于欠阻尼区（0 < ζ < 1），位移共振峰即存在且严格等于自由阻尼频率 ω_d = ω₀√(1 − ζ²)。"
+        },
+        {
+          "letter": "C",
+          "text": "仅当 0 < ζ < 1/√2 时存在位移共振峰，峰频位于 ω_r = ω₀√(1 − 2ζ²) < ω₀。"
+        },
+        {
+          "letter": "D",
+          "text": "在任意正阻尼比 ζ > 0 下，驱动频率 ω = ω₀ 处位移振幅恒取极大值且稳态相位滞后为零。"
+        }
+      ],
+      "question": "对受迫阻尼谐振子 ẍ + 2ζω₀ẋ + ω₀²x = f₀ cos(ωt)（ω₀ > 0, ζ > 0），关于稳态位移幅频共振峰的存在条件与峰值角频率 ω_r，以下哪项正确？",
+      "quiz_id": "Q19",
+      "remediation_nodes": [
+        "M04-02",
+        "M07-02"
+      ],
+      "target_nodes": [
+        "M07-02"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M07",
+      "options": [
+        {
+          "letter": "A",
+          "text": "8 rad/s"
+        },
+        {
+          "letter": "B",
+          "text": "4 rad/s"
+        },
+        {
+          "letter": "C",
+          "text": "4√2 rad/s"
+        },
+        {
+          "letter": "D",
+          "text": "16 rad/s"
+        }
+      ],
+      "question": "无阻尼非线性单摆方程 θ̈ + ω₀² sinθ = 0（取 ω₀ = 4 rad/s）从最低平衡点 θ(0) = 0 出发。若要使单摆恰好跨越相平面分界线（separatrix）从往复摆动转入整周旋转，所需的临界初角速度 |θ̇(0)|_c 等于：",
+      "quiz_id": "Q20",
+      "remediation_nodes": [
+        "M07-01",
+        "M07-03"
+      ],
+      "target_nodes": [
+        "M07-03",
+        "M08-01"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M07",
+      "options": [
+        {
+          "letter": "A",
+          "text": "高精度稳定收敛，因精确解 y(t) = cos t 极其平滑且四阶 RK4 局部截断误差仅 O(h⁵) ≈ 10⁻¹⁰。"
+        },
+        {
+          "letter": "B",
+          "text": "全程数值稳定但全局收敛阶由 O(h⁴) 退化为 O(h²)，因强刚性衰减项压低了显式格式的阶数。"
+        },
+        {
+          "letter": "C",
+          "text": "误差保持有界小幅振荡而不发散，因四阶 RK4 的绝对稳定域完整覆盖了整个左半复平面（A-稳定）。"
+        },
+        {
+          "letter": "D",
+          "text": "迅速指数发散爆破，因 |hλ| = 10 远超显式 RK4 负实轴绝对稳定边界（≈ 2.785），须改用隐式法。"
+        }
+      ],
+      "question": "考察刚性初值问题 ẏ = −1000(y − cos t) − sin t，y(0) = 1（精确解为平滑的 y(t) = cos t）。若采用固定步长 h = 0.01 的四阶显式龙格-库塔法（RK4）向前积分，数值结果及原因是什么？",
+      "quiz_id": "Q21",
+      "remediation_nodes": [
+        "PR02",
+        "M07-03"
+      ],
+      "target_nodes": [
+        "M07-03"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M08",
+      "options": [
+        {
+          "letter": "A",
+          "text": "因系统无任何摩擦且重力保守，故总机械能 E = T + V 严格守恒并恒等于哈密顿量 H。"
+        },
+        {
+          "letter": "B",
+          "text": "旋转约束显含时间使 H ≠ T + V，但 ∂L/∂t = 0 使 H 守恒而 T + V 不守恒。"
+        },
+        {
+          "letter": "C",
+          "text": "因圆环旋转约束显含时间，拉格朗日量必满足 ∂L/∂t ≠ 0，导致 H 与机械能 T + V 均不守恒。"
+        },
+        {
+          "letter": "D",
+          "text": "因无摩擦且重力势能不显含时间，机械能 T + V 保持守恒，而旋转广义坐标下 H 不守恒。"
+        }
+      ],
+      "question": "一光滑珠子穿在绕竖直直径以恒定角速度 ω 旋转的半径 R 光滑圆环上（重力场中，无任何摩擦）。关于拉格朗日量 L、哈密顿量 H 与机械能 E = T + V，下列哪项严格正确？",
+      "quiz_id": "Q22",
+      "remediation_nodes": [
+        "M02-04",
+        "M08-01",
+        "M08-02"
+      ],
+      "target_nodes": [
+        "M08-01",
+        "M08-02"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M08",
+      "options": [
+        {
+          "letter": "A",
+          "text": "e = 3/4，r_max/r_min = 7"
+        },
+        {
+          "letter": "B",
+          "text": "e = √7/4，r_max/r_min = (23 + 8√7)/9"
+        },
+        {
+          "letter": "C",
+          "text": "e = 9/16，r_max/r_min = 25/7"
+        },
+        {
+          "letter": "D",
+          "text": "e = 7/16，r_max/r_min = 23/9"
+        }
+      ],
+      "question": "粒子在吸引平方反比中心力场 V(r) = −k/r 中运动，给定非零角动量 L 对应的有效势最低能量为 E_min = −μk²/(2L²) < 0。若该粒子总能量为 E = (7/16) E_min，则其轨道离心率 e 及远近心距之比 r_max/r_min 分别为：",
+      "quiz_id": "Q23",
+      "remediation_nodes": [
+        "M08-02",
+        "M08-03"
+      ],
+      "target_nodes": [
+        "M08-03"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M08",
+      "options": [
+        {
+          "letter": "A",
+          "text": "绕中间轴 I₂ 的线性扰动满足 λ² < 0，刚体只在平衡方向附近作有界小幅周期进动而不翻转。"
+        },
+        {
+          "letter": "B",
+          "text": "绕中间轴 I₂ 发生周期翻转的过程中，刚体转动动能 T 与角动量模平方 |L|² 均随姿态剧烈振荡。"
+        },
+        {
+          "letter": "C",
+          "text": "一旦引入内部结构耗散阻尼，最小惯量轴 I₁ 与最大惯量轴 I₃ 将在固定角动量下同时保持长期稳定。"
+        },
+        {
+          "letter": "D",
+          "text": "绕 I₂ 扰动特征值 λ² > 0 引发指数失稳与周期性翻转，且全程转动动能 T 与角动量模平方 |L|² 严格守恒。"
+        }
+      ],
+      "question": "无外力矩（τ = 0）理想非对称刚体的主转动惯量满足 I₁ < I₂ < I₃。若初始近乎纯绕中间轴 I₂ 以角速度 Ω 旋转并受微小扰动，其动力学演化符合下列哪一项？",
+      "quiz_id": "Q24",
+      "remediation_nodes": [
+        "M07-01",
+        "M08-04"
+      ],
+      "target_nodes": [
+        "M08-04"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M09",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Q = 0，W = 0，ΔS_sys = 0，ΔS_univ = 0（可逆等熵膨胀）"
+        },
+        {
+          "letter": "B",
+          "text": "Q = 0，W = RT ln 2，ΔS_sys = R ln 2，ΔS_univ = 0（绝热做功膨胀）"
+        },
+        {
+          "letter": "C",
+          "text": "Q = 0，W = 0，ΔS_sys = R ln 2，ΔS_univ = R ln 2（不可逆产熵膨胀）"
+        },
+        {
+          "letter": "D",
+          "text": "Q = RT ln 2，W = RT ln 2，ΔS_sys = R ln 2，ΔS_univ = 0（可逆等温膨胀）"
+        }
+      ],
+      "question": "1.0 mol 理想气体在绝热刚性密闭容器内从体积 V 向真空自由膨胀至 2V（焦耳自由膨胀）。关于吸热 Q、对外做功 W、系统熵变 ΔS_sys 与宇宙总熵变 ΔS_univ，下列哪项精确成立？",
+      "quiz_id": "Q25",
+      "remediation_nodes": [
+        "M09-01",
+        "M09-02"
+      ],
+      "target_nodes": [
+        "M09-02"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M09",
+      "options": [
+        {
+          "letter": "A",
+          "text": "效率仍为 75%，每循环净功 W = 1800 J、放热 600 J，与工质无关。"
+        },
+        {
+          "letter": "B",
+          "text": "真实气体分子间引力会降低绝热膨胀对外做功，使最高可逆循环效率略低于 75%。"
+        },
+        {
+          "letter": "C",
+          "text": "若改用转动与振动自由度更多的多原子工质（γ 减小），可逆卡诺效率可高于 75%。"
+        },
+        {
+          "letter": "D",
+          "text": "只要维持两热库温度不变并增大等温膨胀体积比 V₂/V₁，就能使循环效率突破 75%。"
+        }
+      ],
+      "question": "可逆卡诺热机工作在 T_H = 800 K 与 T_C = 200 K 两恒温热库间，每循环吸热 Q_H = 2400 J。若将单原子理想气体工质换为真实范德瓦尔斯气体并保持可逆卡诺循环，下列哪项正确？",
+      "quiz_id": "Q26",
+      "remediation_nodes": [
+        "M09-01",
+        "M09-02"
+      ],
+      "target_nodes": [
+        "M09-02"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M09",
+      "options": [
+        {
+          "letter": "A",
+          "text": "三速比恒为 1 : √(4/π) : √(3/2)，且正则能量方差 Var(E) = k_B T² C_V。"
+        },
+        {
+          "letter": "B",
+          "text": "三维速度分布峰位偏右使 v_p > v̄ > v_rms，且能量方差由 −∂(ln Z_N)/∂β 给出。"
+        },
+        {
+          "letter": "C",
+          "text": "三特征速率的无量纲比例随分子质量 m 改变，且宏观相对能量涨落 σ_E/⟨E⟩ 与粒子数 N 无关。"
+        },
+        {
+          "letter": "D",
+          "text": "计算 N 粒子配分函数时省略吉布斯全同修正 1/N! 仍保持熵严格广延，且定容热容为 5Nk_B/2。"
+        }
+      ],
+      "question": "关于三维经典单原子理想气体的麦克斯韦-玻尔兹曼速率分布与正则配分函数 Z_N(β)（β = 1/(k_B T)），下列组合表述中完全正确的一项是？",
+      "quiz_id": "Q27",
+      "remediation_nodes": [
+        "M05-02",
+        "M09-03"
+      ],
+      "target_nodes": [
+        "M09-03"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M10",
+      "options": [
+        {
+          "letter": "A",
+          "text": "概率密度以 ω₂₁ = 3π²ħ/(2mL²) 周期振荡，⟨x(t)⟩ 以振幅 16L/(9π²) 随余弦摆动。"
+        },
+        {
+          "letter": "B",
+          "text": "因 ψ₁ 与 ψ₂ 各自均为定态，其线性叠加态的概率密度 |Ψ(x,t)|² 同样不随时间变化，⟨x(t)⟩ 恒为 L/2。"
+        },
+        {
+          "letter": "C",
+          "text": "该叠加态的能量期望值为 (E₁ + E₂)/2，因此对单个粒子单次测量能量必然精确得到 (E₁ + E₂)/2。"
+        },
+        {
+          "letter": "D",
+          "text": "因存在非零偶极跃迁矩阵元 ⟨ψ₁|x|ψ₂⟩，孤立体系总能量期望值 ⟨Ĥ⟩ 将随时间按 cos(ω₂₁ t) 周期振荡。"
+        }
+      ],
+      "question": "质量为 m 的粒子在一维无限深势阱 [0, L] 中，t = 0 时制备于前两能级等权叠加态 Ψ(x,0) = [ψ₁(x) + ψ₂(x)] / √2。关于其含时演化，下列陈述哪一项准确无误？",
+      "quiz_id": "Q28",
+      "remediation_nodes": [
+        "M10-01",
+        "M10-03"
+      ],
+      "target_nodes": [
+        "M10-01",
+        "M10-03"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M10",
+      "options": [
+        {
+          "letter": "A",
+          "text": "两者的基态均为能量最低态，因此都精确饱和海森堡最小不确定度下界 σ_x σ_p = ħ/2。"
+        },
+        {
+          "letter": "B",
+          "text": "不确定度下界源于单次探测光子的经典反冲扰动，改用弱测量可同时将 σ_x σ_p 压至低于 ħ/2。"
+        },
+        {
+          "letter": "C",
+          "text": "谐振子高斯基态饱和 σ_x σ_p = ħ/2；势阱截断正弦基态约 0.5679 ħ > ħ/2。"
+        },
+        {
+          "letter": "D",
+          "text": "无限深势阱基态内粒子的动量具有确定大小 πħ/L，因此动量标准差 σ_p = 0 而仅 σ_x 有限。"
+        }
+      ],
+      "question": "比较一维量子谐振子基态与一维无限深势阱基态的不确定度积 σ_x σ_p，下列哪一项在物理诠释与定量结果上均严格正确？",
+      "quiz_id": "Q29",
+      "remediation_nodes": [
+        "M06-04",
+        "M10-02"
+      ],
+      "target_nodes": [
+        "M10-02",
+        "M10-03"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M10",
+      "options": [
+        {
+          "letter": "A",
+          "text": "透射率在临界点 E = V₀ 处发生阶跃跳变，从欠垒区的小于 1 直接不连续跃升至超垒区的 1。"
+        },
+        {
+          "letter": "B",
+          "text": "一旦入射能量满足 E > V₀，势垒不再对波函数形成阻抗失配，透射率在整个超垒区恒为 T = 1。"
+        },
+        {
+          "letter": "C",
+          "text": "在欠垒区 E < V₀，精确透射率严格等于纯指数衰减因子 exp(−2κa)，与势垒高度比 E/V₀ 无关。"
+        },
+        {
+          "letter": "D",
+          "text": "T(E) 在 E = V₀ 处连续且小于 1；超垒区仍存在量子反射，仅在满足 k₂a = nπ 的离散共振点达 T = 1。"
+        }
+      ],
+      "question": "能量为 E 的自由粒子入射高度 V₀、宽度 a 的一维矩形势垒。关于透射率 T(E) 在欠垒、垒顶（E = V₀）与超垒全能区的行为，下列哪项正确？",
+      "quiz_id": "Q30",
+      "remediation_nodes": [
+        "M10-03",
+        "M10-04"
+      ],
+      "target_nodes": [
+        "M10-04"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M11",
+      "options": [
+        {
+          "letter": "A",
+          "text": "大数定律将同步压低随机计时噪声与大角非线性偏差，使推算出的 g 稳定收敛于真实重力加速度。"
+        },
+        {
+          "letter": "B",
+          "text": "随机标准误缩至 1/10，约 −7.54% 系统低估丝毫不减，须改做多角度残差诊断方能暴露失配。"
+        },
+        {
+          "letter": "C",
+          "text": "由于 θ₀ = 45° 尚未超过 60°，小角近似仅略微高估 g 约 +3.9%，增大 N 可借助 t 分布自由度加以补偿。"
+        },
+        {
+          "letter": "D",
+          "text": "只要对 1000 次计时数据按 3σ 准则剔除极端离群值，即可确保最终扩展不确定度区间可靠覆盖真实 g。"
+        }
+      ],
+      "question": "某实验用摆长 L = 1.0000 m 的单摆固定在初始摆角 θ₀ = 45°（0.7854 rad）下测周期，直接套用小角公式 g = 4π²L/T² 推算重力加速度。若将固定 45° 下的独立重复测量次数由 N = 10 增至 N = 1000，结果将如何变化？",
+      "quiz_id": "Q31",
+      "remediation_nodes": [
+        "PR03",
+        "M11-01"
+      ],
+      "target_nodes": [
+        "M11-01"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M11",
+      "options": [
+        {
+          "letter": "A",
+          "text": "独立假设同时低估两量，错把真实（u_d = 1.039 mm，u_S = 1.039 mm）报成 0.849 mm。"
+        },
+        {
+          "letter": "B",
+          "text": "独立假设同时高估两量，错把真实（u_d = 0.600 mm，u_S = 0.600 mm）报成 0.849 mm。"
+        },
+        {
+          "letter": "C",
+          "text": "独立假设高估差值且低估和值，真实为（u_d = 0.600 mm，u_S = 1.039 mm）。"
+        },
+        {
+          "letter": "D",
+          "text": "两输入不确定度相等致相关项相消，真实仍为（u_d = 0.849 mm，u_S = 0.849 mm）。"
+        }
+      ],
+      "question": "使用同一把存在共模系统偏移的量具测量两长度 x = 100.0 mm、y = 98.0 mm，已知合成标准不确定度 u_x = u_y = 0.60 mm（含共模系统分量），两读数正相关（ρ = +0.50）。若按独立（ρ = 0）计算差值 d = x − y 与和值 S = x + y 的不确定度（独立均得 0.849 mm），有何后果？",
+      "quiz_id": "Q32",
+      "remediation_nodes": [
+        "M05-02",
+        "PR03",
+        "M11-02"
+      ],
+      "target_nodes": [
+        "M11-02"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M11",
+      "options": [
+        {
+          "letter": "A",
+          "text": "直接采纳 100.113 ± 0.063 作为最终共识值，因五家逆方差加权已压低随机噪声且自由度足够。"
+        },
+        {
+          "letter": "B",
+          "text": "直接剔除读数最高与最低的两家实验室作为离群异常值，再对其余三家重算固定效应加权均值。"
+        },
+        {
+          "letter": "C",
+          "text": "维持原固定效应加权均值与权重不变，只需将包含因子由 k = 1 改为 k = 2 即可消除统计过离散。"
+        },
+        {
+          "letter": "D",
+          "text": "拒绝固定效应假设，识别显著组间暗不确定度 τ，改用随机效应模型扩大共识不确定度并溯源系统偏差。"
+        }
+      ],
+      "question": "五个独立实验室测量同一物理参考量，各自报告标准不确定度 u_i ≈ 0.15，汇总算得固定效应逆方差加权均值为 100.113 ± 0.063，但一致性检验给出 Cochran Q = 59.43（df = 4，p < 10⁻¹¹）且 Birge 比 R_B = 3.85。遵循 IUPAC 与 NIST 测量可比性原则，最合理的诊断与处理是？",
+      "quiz_id": "Q33",
+      "remediation_nodes": [
+        "M11-01",
+        "M11-04"
+      ],
+      "target_nodes": [
+        "M11-04"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M12",
+      "options": [
+        {
+          "letter": "A",
+          "text": "三者仅在最低阶基频 n = 1 处渐近吻合，高阶激发态的空间正交本征基函数彼此截然不同。"
+        },
+        {
+          "letter": "B",
+          "text": "三者共享自伴算子 −d²/dx² 与正弦本征基，仅时间算子不同导致频率与能谱色散各异。"
+        },
+        {
+          "letter": "C",
+          "text": "连续极限下离散振子链仍保留有限高频截止 ω_max = 2c/L，因此无法与无穷多能级量子势阱同构。"
+        },
+        {
+          "letter": "D",
+          "text": "连续极限下三者虽共享同一正弦本征基，但仅量子无限深势阱在狄利克雷边界下保持模态正交性。"
+        }
+      ],
+      "question": "两端固定的 N 体等质量弹簧振子链，在保持总长 L = (N+1)a 与波速 c = a√(k/m) 不变下取连续极限 N → ∞，离散特征模 ωₙ = 2√(k/m)·sin[nπ/(2(N+1))] 如何与一维弦波动及一维量子无限深势阱建立同构？",
+      "quiz_id": "Q34",
+      "remediation_nodes": [
+        "M01-02",
+        "M10-03",
+        "M12-01"
+      ],
+      "target_nodes": [
+        "M12-01"
+      ],
+      "tier": "L1"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M12",
+      "options": [
+        {
+          "letter": "A",
+          "text": "时域卷积等价于频域 X(ω) = H(ω)F(ω)，但在 ω = 8 rad/s 处 |H(8)| = 1/36 ≈ 0.02778 m/N（阻尼项仅改相位）。"
+        },
+        {
+          "letter": "B",
+          "text": "由于存在耗散阻尼 ζ = 0.30，时域卷积不再对应频域乘法，仅无阻尼时满足 |H(8)| = 1/36 ≈ 0.02778 m/N。"
+        },
+        {
+          "letter": "C",
+          "text": "时域卷积等价于频域乘法 X(ω) = H(ω)F(ω)，且 |H(8)| = 1/(36 + 48) = 1/84 ≈ 0.01190 m/N 为稳态增益。"
+        },
+        {
+          "letter": "D",
+          "text": "时域卷积等价于频域乘法 X(ω) = H(ω)F(ω)，且 |H(8)| = 1/√(36² + 48²) = 1/60 ≈ 0.01667 m/N 刻画稳态增益。"
+        }
+      ],
+      "question": "考虑单位质量（m = 1 kg）欠阻尼线性时不变振子 m ẍ + 2mζω₀ẋ + mω₀²x = f(t)，取 ω₀ = 10 rad/s、ζ = 0.30，其因果冲激响应（格林函数）G(t) 的傅里叶变换给出有量纲传递函数 H(ω) = 1 / [m(ω₀² − ω² + 2iζω₀ω)]（SI 单位 m/N）。关于时频域响应同构及 ω = 8 rad/s 处的幅值 |H(8)|，下列哪项正确？",
+      "quiz_id": "Q35",
+      "remediation_nodes": [
+        "M04-02",
+        "M06-03",
+        "M12-02"
+      ],
+      "target_nodes": [
+        "M12-02"
+      ],
+      "tier": "L2"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "M12",
+      "options": [
+        {
+          "letter": "A",
+          "text": "E_trial/E₁ = 8/π² ≈ 0.8106，说明低阶光滑试探函数有时会从下方逼近并低于精确基态能量 E₁。"
+        },
+        {
+          "letter": "B",
+          "text": "E_trial/E₁ = 12/π² ≈ 1.2159，且能量相对误差 21.6% 直接等于试探波函数本身的最大逐点相对误差。"
+        },
+        {
+          "letter": "C",
+          "text": "仅当试探波函数为偶对称且无内部节点时才保证 E[ψ] ≥ E₁，一般满足边界的函数可能下穿基态。"
+        },
+        {
+          "letter": "D",
+          "text": "E_trial/E₁ = 10/π² ≈ 1.0132（偏高 1.32%），任意合法试探态按本征基展开恒有 E[ψ] ≥ E₁。"
+        }
+      ],
+      "question": "利用瑞利-里兹变分原理估算一维无限深势阱 [0, L] 基态能量 E_gs = E₁，若选用满足边界条件 ψ(0) = ψ(L) = 0 的抛物线试探函数 ψ_trial(x) = x(L − x)，其结果与理论意义是？",
+      "quiz_id": "Q36",
+      "remediation_nodes": [
+        "M02-04",
+        "M10-03",
+        "M12-03"
+      ],
+      "target_nodes": [
+        "M12-03"
+      ],
+      "tier": "L3"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "PR01",
+      "options": [
+        {
+          "letter": "A",
+          "text": "周期变为 3 倍且与质量 m 无关，但量纲分析无法单独确定无量纲常数 2π。"
+        },
+        {
+          "letter": "B",
+          "text": "周期变为 6 倍（随 √(L·m) 增长），且量纲分析可直接算出精确系数 2π。"
+        },
+        {
+          "letter": "C",
+          "text": "周期变为 9 倍且与质量 m 无关，因单摆长度量纲 [L] 与时间周期呈线性正比。"
+        },
+        {
+          "letter": "D",
+          "text": "周期变为 3/2 倍（随 √(L/m) 变化），因更重的摆球惯性增大从而拖慢摆动。"
+        }
+      ],
+      "question": "小摆角无阻尼单摆的周期 T 仅可能与摆长 L、摆球质量 m 和重力加速度 g 有关。仅凭量纲齐次性与白金汉 Π 定理，将摆长增大为原来的 9 倍、摆球质量换为原来的 4 倍时，周期与定理能力如何？",
+      "quiz_id": "Q37",
+      "remediation_nodes": [
+        "PR01"
+      ],
+      "target_nodes": [
+        "PR01"
+      ],
+      "tier": "L0"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "PR01",
+      "options": [
+        {
+          "letter": "A",
+          "text": "S/V 降至 1/9；表面换热受限与内部传导受限的冷却时间均同步放大为原来的 9 倍。"
+        },
+        {
+          "letter": "B",
+          "text": "S/V 降至 1/3；表面换热受限下冷却时间放大 9 倍，而内部传导受限下仅放大 3 倍。"
+        },
+        {
+          "letter": "C",
+          "text": "S/V 降至 1/3；表面换热受限下冷却时间放大 3 倍，而内部传导受限下放大 9 倍。"
+        },
+        {
+          "letter": "D",
+          "text": "S/V 保持不变；只要材质热扩散率 α 相同，冷却时间便与球体尺寸 R 毫无关系。"
+        }
+      ],
+      "question": "将同一材质的均质热球体半径由 R 放大至 3R（初始温差相同）。关于比表面积 S/V 变化，以及“表面换热受限（Bi ≪ 1）”与“内部热传导受限（Bi ≫ 1）”两种机制下冷却特征时间 τ 的标度变化，哪项正确？",
+      "quiz_id": "Q38",
+      "remediation_nodes": [
+        "PR01"
+      ],
+      "target_nodes": [
+        "PR01"
+      ],
+      "tier": "L0"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "PR02",
+      "options": [
+        {
+          "letter": "A",
+          "text": "把步长 h 从 10⁻⁶ 继续缩小至 10⁻¹⁵ 可持续逼近极限，且直接算 1 − cos(10⁻⁸) 仍有 16 位精度。"
+        },
+        {
+          "letter": "B",
+          "text": "h 低于 ~6×10⁻⁶ 后舍入误差按 ε_mach/h 飙升；1 − cos x 须改写为 2 sin²(x/2) 防坍塌。"
+        },
+        {
+          "letter": "C",
+          "text": "中心差分最优步长在 h ≈ 10⁻⁸ 且总误差单调递减，只需改写运算顺序为 −cos x + 1 即可消除抵消。"
+        },
+        {
+          "letter": "D",
+          "text": "截断误差按 O(1/h) 发散而舍入误差按 O(h²) 收缩，故步长应取 h ≈ 0.5 才能彻底避开浮点舍入噪声。"
+        }
+      ],
+      "question": "在 IEEE 754 双精度浮点（机器精度 ε_mach ≈ 2.22×10⁻¹⁶）下，用中心差分 [f(x₀+h) − f(x₀−h)] / (2h) 数值求导并计算小角 1 − cos(10⁻⁸)。下列判断与改进措施哪项正确？",
+      "quiz_id": "Q39",
+      "remediation_nodes": [
+        "PR02"
+      ],
+      "target_nodes": [
+        "PR02"
+      ],
+      "tier": "L0"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "PR02",
+      "options": [
+        {
+          "letter": "A",
+          "text": "因采样率 f_s = 12 Hz 已高于信号频率 11 Hz 不会发生混叠，且只要满足 f_s ≥ 2 f₀ 即可保真还原。"
+        },
+        {
+          "letter": "B",
+          "text": "该 11 Hz 信号虽会混叠为 6 Hz，但只要在采样后套用理想数字低通滤波器即可完全恢复原始 11 Hz 成分。"
+        },
+        {
+          "letter": "C",
+          "text": "信号频率高于奈奎斯特频率 6 Hz，混叠后呈现 5 Hz 正弦波，且临界采样 f_s = 2 f₀ 在任意相位均可重建。"
+        },
+        {
+          "letter": "D",
+          "text": "信号不可逆混叠为反相 1 Hz；且奈奎斯特要求严格 f_s > 2 f_max，临界 2 f₀ 亦可全零失效。"
+        }
+      ],
+      "question": "以采样率 f_s = 12 Hz 对频率 f₀ = 11 Hz 的连续正弦信号 sin(2π·11t) 进行等距离散采样，同时讨论临界采样 f_s = 2 f₀ 是否足够无失真还原信号。以下哪项完全正确？",
+      "quiz_id": "Q40",
+      "remediation_nodes": [
+        "PR02"
+      ],
+      "target_nodes": [
+        "PR02"
+      ],
+      "tier": "L0"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "PR03",
+      "options": [
+        {
+          "letter": "A",
+          "text": "数据 SD 仍约 0.40，u_A 从 0.10 缩至 0.01，但 u_c 受仪器 B 类地板限制仅降至约 0.0306。"
+        },
+        {
+          "letter": "B",
+          "text": "数据 SD 与 u_A 同步缩小 10 倍，且 u_c 按 1/√N 趋近于 0.0040，几乎彻底消除仪器误差。"
+        },
+        {
+          "letter": "C",
+          "text": "数据 SD 仍约 0.40，u_A 从 0.10 缩至 0.001，同时仪器 B 类不确定度 u_B 也随平均缩至 1/10。"
+        },
+        {
+          "letter": "D",
+          "text": "数据 SD 增大至约 4.00，但 u_A 与 u_B 直接线性相加使合成不确定度 u_c 恒定保持为 0.1289。"
+        }
+      ],
+      "question": "某传感器单次测量随机标准差 s ≈ 0.40 单位，校准证书给出仪器最大允许误差 ±0.05 单位（按矩形分布评定 B 类标准不确定度 u_B = 0.05/√3 ≈ 0.0289）。若将独立重复测量次数从 N = 16 增至 N = 1600，SD、u_A 与合成不确定度 u_c 如何演变？",
+      "quiz_id": "Q41",
+      "remediation_nodes": [
+        "PR03"
+      ],
+      "target_nodes": [
+        "PR03"
+      ],
+      "tier": "L0"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "PR03",
+      "options": [
+        {
+          "letter": "A",
+          "text": "截断纵轴能让 1 mV 差异更清晰可见，只要正文提过数值就符合规范，且任意样本量下 k = 2 均严格对应 95%。"
+        },
+        {
+          "letter": "B",
+          "text": "误差棒长度越短说明实验数据质量越高，无需在图注中区分 SD、SEM 还是 95% CI，只需补上纵轴单位 mV 即可。"
+        },
+        {
+          "letter": "C",
+          "text": "截断纵轴只影响散点图而不影响柱状图视觉比例，且 N = 4 次重复时应把包含因子 k 缩小至 1.0 以防高估误差。"
+        },
+        {
+          "letter": "D",
+          "text": "截断柱图纵轴制造 1:2 夸大假象，误差棒须明示类型与 n，小样本须按 Welch–Satterthwaite 取 t 因子。"
+        }
+      ],
+      "question": "某论文用柱状图比较两组实验均值 98.0 与 99.0（单位 mV），将纵轴起点截断在 97.0 mV，仅给每根柱子画上极短误差棒却未注明定义与样本量 n，并在仅 N = 4 次重复下直接用 k = 2 报告 95% 扩展不确定度。按诚实图表与 GUM 规范，下列哪项批判最准确？",
+      "quiz_id": "Q42",
+      "remediation_nodes": [
+        "PR03"
+      ],
+      "target_nodes": [
+        "PR03"
+      ],
+      "tier": "L0"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "PR04",
+      "options": [
+        {
+          "letter": "A",
+          "text": "5.00%（与显著性阈值 α 相同）"
+        },
+        {
+          "letter": "B",
+          "text": "54.29%（即 19/35）"
+        },
+        {
+          "letter": "C",
+          "text": "20.00%（等于第二类错误率 β）"
+        },
+        {
+          "letter": "D",
+          "text": "4.75%（等于无条件假阳性占比 0.95×0.05）"
+        }
+      ],
+      "question": "在一项候选机制筛选中，真实有效假设的先验基率为 π = 5%，统计检验采用显著性阈值 α = 0.05（第一类错误率 FPR）且统计检验力 1 − β = 80%。若某条假设达到统计显著（p ≤ α），其假阳性报告概率 FPRP = P(H₀ | 显著) 精确等于：",
+      "quiz_id": "Q43",
+      "remediation_nodes": [
+        "PR04"
+      ],
+      "target_nodes": [
+        "PR04"
+      ],
+      "tier": "L0"
+    },
+    {
+      "available_hint_tiers": [
+        1,
+        2,
+        3
+      ],
+      "module_id": "PR04",
+      "options": [
+        {
+          "letter": "A",
+          "text": "每次检验均控制在 α = 0.05，故 10 次中至少出现 1 次假显著的概率仍为 5%，且合并总表总比分层结果可靠。"
+        },
+        {
+          "letter": "B",
+          "text": "10 次独立空检验的家族错误率 FWER 线性叠加为 50.0%，且只要各分组总样本量足够大就不会出现辛普森悖论。"
+        },
+        {
+          "letter": "C",
+          "text": "10 次空检验 FWER = 1 − 0.95¹⁰ ≈ 40.13%；忽略混淆分层权重可触发辛普森悖论使结论反转。"
+        },
+        {
+          "letter": "D",
+          "text": "Bonferroni 校正应将单次阈值放宽至 10α = 0.50 以保护检验力，而辛普森悖论仅由数据录入错误导致。"
+        }
+      ],
+      "question": "某团队对 10 个彼此独立且均无真实效应的候选指标逐一在 α = 0.05 下做检验，仅挑出显著项发表；同时在另一项对比中忽略任务难易分层直接合并两方案成功率。关于这两类统计陷阱，下列哪项准确？",
+      "quiz_id": "Q44",
+      "remediation_nodes": [
+        "PR04"
+      ],
+      "target_nodes": [
+        "PR04"
+      ],
+      "tier": "L0"
+    }
+  ],
+  "references": [
+    {
+      "access_type": "Open Access Web & PDF",
+      "authors_or_org": "Gilbert Strang, Edwin \"Jed\" Herman (OpenStax, Rice University)",
+      "covered_modules": "PR01;PR02;M02;M03;M07",
+      "license": "CC BY-NC-SA 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R01",
+      "title": "Calculus Volume 1–3",
+      "url_or_doi": "https://openstax.org/details/books/calculus-volume-1",
+      "why_recommended": "由MIT荣休教授Strang领衔编著的同行评审开放微积分三卷本，卷一至卷三系统涵盖局部线性化、数值积分与一阶ODE（Vol 2 Ch. 3–6）、二阶ODE与多元矢量微积分（Vol 3 Ch. 4–7），习题完备且永久免费。",
+      "year_or_edition": "2016 (1st ed.)"
+    },
+    {
+      "access_type": "Open Courseware (Videos, Notes & Solutions)",
+      "authors_or_org": "Prof. Denis Auroux (MIT OpenCourseWare)",
+      "covered_modules": "M02;M03",
+      "license": "CC BY-NC-SA 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R02",
+      "title": "MIT 18.02SC: Multivariable Calculus",
+      "url_or_doi": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/",
+      "why_recommended": "面向自学的MIT开放精品课程，几何直觉极强，系统讲授雅可比矩阵、二阶极值与拉格朗日乘子、散度旋度、保守场拓扑及格林/高斯/斯托克斯三大定理。",
+      "year_or_edition": "Fall 2010 (OCW Scholar)"
+    },
+    {
+      "access_type": "Open Courseware (Videos, Notes & Exams)",
+      "authors_or_org": "Prof. Gilbert Strang (MIT OpenCourseWare)",
+      "covered_modules": "M01;M12",
+      "license": "CC BY-NC-SA 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R03",
+      "title": "MIT 18.06: Linear Algebra",
+      "url_or_doi": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "why_recommended": "全球最经典的线性代数应用导向公开课，以线性变换、四个基本子空间、正交投影、对称矩阵谱分解与SVD为主线，直接衔接耦合简正模与科学计算。",
+      "year_or_edition": "Spring 2010"
+    },
+    {
+      "access_type": "Open Access Textbook (Springer DOI & Author PDF)",
+      "authors_or_org": "Sheldon Axler (Springer Undergraduate Texts in Mathematics)",
+      "covered_modules": "M01;M10;M12",
+      "license": "CC BY-NC 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R04",
+      "title": "Linear Algebra Done Right",
+      "url_or_doi": "https://doi.org/10.1007/978-3-031-41026-0",
+      "why_recommended": "第4版起正式开放获取，从抽象向量空间、线性算子与内积空间出发严谨建立复/实谱定理与SVD，是贯通量子力学态空间与跨学科本征谱同构的理想桥梁。",
+      "year_or_edition": "4th ed., 2024 (Open Access)"
+    },
+    {
+      "access_type": "Open Courseware (Videos, Notes & Exercises)",
+      "authors_or_org": "Prof. Haynes Miller, Prof. Arthur Mattuck (MIT OpenCourseWare)",
+      "covered_modules": "M04;M06;M07;M12",
+      "license": "CC BY-NC-SA 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R05",
+      "title": "MIT 18.03: Differential Equations",
+      "url_or_doi": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/",
+      "why_recommended": "兼顾复指数相量法、二维相平面与平衡点稳定性、受迫阻尼共振、傅里叶级数以及冲激响应/格林函数与传递函数卷积，直接支撑动力系统建模。",
+      "year_or_edition": "Spring 2010"
+    },
+    {
+      "access_type": "Open Access Lecture Notes (PDF)",
+      "authors_or_org": "Prof. Brad Osgood (Stanford University)",
+      "covered_modules": "PR02;M04;M06;M12",
+      "license": "Free Official Online / Publisher Terms",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R06",
+      "title": "EE 261: The Fourier Transform and its Applications (Lecture Notes)",
+      "url_or_doi": "https://see.stanford.edu/materials/lsoftaee261/book-fall-07.pdf",
+      "why_recommended": "斯坦福经典傅里叶分析公开讲义，以清晰严密的方式贯通复指数基、傅里叶级数与吉布斯现象、连续变换、离散采样与DFT混叠、帕塞瓦尔定理、卷积与LTI传递函数及不确定性对偶。",
+      "year_or_edition": "Fall 2007 Lecture Notes"
+    },
+    {
+      "access_type": "Free Official Online Book & Course",
+      "authors_or_org": "Joseph K. Blitzstein, Jessica Hwang (Harvard University / Chapman & Hall/CRC)",
+      "covered_modules": "PR04;M05;M09;M11",
+      "license": "Free Official Online / Publisher Terms",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R07",
+      "title": "Introduction to Probability (2nd ed.) & Harvard Stat 110",
+      "url_or_doi": "https://stat110.hsites.harvard.edu/",
+      "why_recommended": "官方免费在线第2版教材与哈佛公开课，重视条件概率、贝叶斯更新、基础率直觉、期望与协方差结构、典型分布族以及大数定律和中心极限定理的直觉与适用条件。",
+      "year_or_edition": "2nd ed., 2019"
+    },
+    {
+      "access_type": "Public Federal Reference Database",
+      "authors_or_org": "F. W. J. Olver, A. B. Olde Daalhuis, D. W. Lozier et al. (NIST)",
+      "covered_modules": "PR02;M02;M04;M06;M07;M08;M10;M11",
+      "license": "Public Domain (US Federal Work)",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R08",
+      "title": "NIST Digital Library of Mathematical Functions (DLMF)",
+      "url_or_doi": "https://dlmf.nist.gov/",
+      "why_recommended": "美国国家标准与技术研究院维护的权威数学函数参考库，精确给出泰勒渐近展开、数值截断与逼近方法、复变解析与留数恒等式、傅里叶积分变换、Ch. 19（§19.2.4）椭圆积分参数约定 K(m) 及量子特殊函数标准公式。",
+      "year_or_edition": "Continuously Maintained Official Reference (NIST)"
+    },
+    {
+      "access_type": "Open Access Web & PDF",
+      "authors_or_org": "William Moebs, Samuel J. Ling, Jeff Sanny (OpenStax, Rice University)",
+      "covered_modules": "PR01;PR03;M08;M09;M10;M11",
+      "license": "CC BY 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R09",
+      "title": "University Physics Volume 1–3",
+      "url_or_doi": "https://openstax.org/details/books/university-physics-volume-1",
+      "why_recommended": "基于微积分的三卷本大学物理开放教材：卷一覆盖单位量纲/数量级估算/测量不确定度/经典力学/刚体与中心力轨道，卷二覆盖热力学定律/熵与卡诺循环，卷三覆盖波动光学与量子势阱隧穿。",
+      "year_or_edition": "2016 (1st ed.)"
+    },
+    {
+      "access_type": "Free Official Online Edition",
+      "authors_or_org": "Richard P. Feynman, Robert B. Leighton, Matthew Sands (Caltech)",
+      "covered_modules": "M03;M04;M07;M08;M09;M10;M12",
+      "license": "Free Official Online / Publisher Terms",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R10",
+      "title": "The Feynman Lectures on Physics, Vol. I–III (Online Edition)",
+      "url_or_doi": "https://www.feynmanlectures.caltech.edu/",
+      "why_recommended": "加州理工官方免费在线版三卷本物理经典，以高度统一的物理洞察贯通复数代数、矢量微积分、受迫振子、最小作用量原理、统计热力学、量子振幅与三大跨学科桥梁。",
+      "year_or_edition": "Definitive Edition (Caltech Online Edition, 2013–)"
+    },
+    {
+      "access_type": "Open Courseware (Videos, Notes & Problems)",
+      "authors_or_org": "Prof. Deepto Chakrabarty, Dr. Peter Dourmashkin, Dr. Michelle Tomasik, Prof. Anna Frebel, Prof. Vladan Vuletic (MIT OpenCourseWare)",
+      "covered_modules": "M08",
+      "license": "CC BY-NC-SA 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R11",
+      "title": "MIT 8.01SC: Classical Mechanics",
+      "url_or_doi": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
+      "why_recommended": "系统训练牛顿力学建模、动量/角动量与机械能守恒、开普勒中心力轨道以及刚体转动动力学，配套完整公开讲义与习题。",
+      "year_or_edition": "Fall 2016 (OCW Scholar)"
+    },
+    {
+      "access_type": "Open Courseware (Videos & Notes)",
+      "authors_or_org": "Prof. Yen-Jie Lee (MIT OpenCourseWare)",
+      "covered_modules": "M04;M06;M07;M12",
+      "license": "CC BY-NC-SA 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R12",
+      "title": "MIT 8.03SC: Physics III: Vibrations and Waves",
+      "url_or_doi": "https://ocw.mit.edu/courses/8-03sc-physics-iii-vibrations-and-waves-fall-2016/",
+      "why_recommended": "专为连接力学、复相量、微分方程与傅里叶分析设计的波动专题课程，深入讲解受迫阻尼共振、耦合简正模、连续极限色散及本征谱同构。",
+      "year_or_edition": "Fall 2016 (OCW Scholar)"
+    },
+    {
+      "access_type": "Free Official Lecture Notes (HTML & PDF)",
+      "authors_or_org": "Prof. David Tong (DAMTP, University of Cambridge)",
+      "covered_modules": "M02;M03;M08;M09;M10;M12",
+      "license": "Free Official Online / Publisher Terms",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R13",
+      "title": "Cambridge Lecture Notes on Theoretical Physics (Classical Dynamics, Electromagnetism, Statistical Physics, Quantum Mechanics)",
+      "url_or_doi": "https://www.damtp.cam.ac.uk/user/dt281/teaching.html",
+      "why_recommended": "剑桥应用数学与理论物理系广受赞誉的免费系列讲义，以现代变分、对称性与系综视角精炼推导拉格朗日力学、诺特定理、开普勒有效势、刚体中间轴、统计物理与量子力学。",
+      "year_or_edition": "2004–2024 (Continuously Maintained Online)"
+    },
+    {
+      "access_type": "Open Courseware (Videos, Lecture Notes & Assignments)",
+      "authors_or_org": "Prof. Barton Zwiebach (MIT OpenCourseWare)",
+      "covered_modules": "M10;M12",
+      "license": "CC BY-NC-SA 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R14",
+      "title": "MIT 8.04: Quantum Physics I",
+      "url_or_doi": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/",
+      "why_recommended": "系统严谨的量子力学入门公开课，从态空间线性叠加与玻恩诠释出发，详述对易关系、薛定谔方程、一维势阱、量子谐振子与势垒隧穿。",
+      "year_or_edition": "Spring 2016"
+    },
+    {
+      "access_type": "Open Access Reference Paper & NIST Database",
+      "authors_or_org": "Peter J. Mohr, David B. Newell, Barry N. Taylor et al. (CODATA TGFC / NIST)",
+      "covered_modules": "PR01;M09;M10;M11",
+      "license": "Free Official Online / Publisher Terms",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R15",
+      "title": "CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+      "url_or_doi": "https://doi.org/10.1103/RevModPhys.97.025002",
+      "why_recommended": "国际科技数据委员会最新2022基本物理常数平差推荐值，给出2019修订SI定义常数、量纲基准及多实验不一致数据平差与不确定度处理范式。",
+      "year_or_edition": "2022 Adjustment (Rev. Mod. Phys. 97, 025002, 2025)"
+    },
+    {
+      "access_type": "Free Official International Standard (PDF & DOI)",
+      "authors_or_org": "Joint Committee for Guides in Metrology (BIPM / JCGM)",
+      "covered_modules": "PR03;M11",
+      "license": "Free Official Online / Publisher Terms",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R16",
+      "title": "JCGM 100:2008 (GUM): Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement",
+      "url_or_doi": "https://www.bipm.org/en/doi/10.59161/jcgm100-2008e",
+      "why_recommended": "国际计量界测量不确定度评定与表达的母标准，规范定义A/B类不确定度、灵敏度系数、独立与相关输入协方差传播律、有效自由度与包含因子k（BIPM JCGM 官网亦免费提供 JCGM 101:2008 与 JCGM GUM-1:2023）。",
+      "year_or_edition": "2008 (GUM 1995 with minor corrections)"
+    },
+    {
+      "access_type": "Free Official International Standard (PDF & DOI)",
+      "authors_or_org": "Joint Committee for Guides in Metrology (BIPM / JCGM)",
+      "covered_modules": "PR03;PR04;M11",
+      "license": "Free Official Online / Publisher Terms",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R17",
+      "title": "JCGM 200:2012 (VIM): International Vocabulary of Metrology — Basic and General Concepts and Associated Terms",
+      "url_or_doi": "https://www.bipm.org/en/doi/10.59161/jcgm200-2012",
+      "why_recommended": "国际计量学通用基本术语标准，严格区分准确度、正确度、精密度、重复性、复现性、校准、分辨力与计量溯源性，奠定测量模型与可比性语言。",
+      "year_or_edition": "3rd ed., 2012 (2008 version with minor corrections)"
+    },
+    {
+      "access_type": "Open Access Technical Report (PDF & DOI)",
+      "authors_or_org": "Antonio Possolo (National Institute of Standards and Technology, NIST)",
+      "covered_modules": "PR03;PR04;M05;M11",
+      "license": "Public Domain (US Federal Work)",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R18",
+      "title": "Simple Guide for Evaluating and Expressing the Uncertainty of NIST Measurement Results (NIST Technical Note 1900)",
+      "url_or_doi": "https://doi.org/10.6028/NIST.TN.1900",
+      "why_recommended": "由NIST统计工程专家Possolo撰写的现代测量不确定度实务指南，以清晰统计模型、蒙特卡洛仿真、暗不确定度与测量可比性视角衔接GUM与科研数据分析。",
+      "year_or_edition": "2015"
+    },
+    {
+      "access_type": "Open Courseware (Lecture Notes, Recitations & Problem Sets)",
+      "authors_or_org": "Dr. Jeremy Orloff (MIT OpenCourseWare)",
+      "covered_modules": "M04;M06;M07",
+      "license": "CC BY-NC-SA 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R19",
+      "title": "MIT 18.04: Complex Variables with Applications",
+      "url_or_doi": "https://ocw.mit.edu/courses/18-04-complex-variables-with-applications-spring-2018/",
+      "why_recommended": "MIT面向理工科的经典复分析应用公开课，完整讲义系统覆盖复平面欧拉旋转、柯西-黎曼方程、柯西积分定理、洛朗级数与留数定理，并直接用于实轴广义积分、傅里叶/拉普拉斯变换与二维势流。",
+      "year_or_edition": "Spring 2018"
+    },
+    {
+      "access_type": "Open Access Technical Report (DOI & NRC Archive PDF)",
+      "authors_or_org": "Antonio Possolo, David Brynn Hibbert, Jürgen Stohner, Juris Meija et al. (IUPAC / Pure and Applied Chemistry)",
+      "covered_modules": "PR03;PR04;M05;M11",
+      "license": "CC BY 4.0",
+      "redistribution_status": "External bibliographic link only (not redistributed)",
+      "ref_id": "R20",
+      "title": "A Brief Guide to Measurement Uncertainty (IUPAC Technical Report)",
+      "url_or_doi": "https://doi.org/10.1515/pac-2022-1203",
+      "why_recommended": "国际纯粹与应用化学联合会2024年发布的技术报告，结合经典与贝叶斯统计模型、高斯传播律、蒙特卡洛方法与实验室间比对暗不确定度案例，并附可复现计算代码。",
+      "year_or_edition": "2024 (Pure Appl. Chem. 96, 113–134)"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "title": "数学物理知识图谱与交互教材",
+  "title_en": "Math & Physics Knowledge Atlas",
+  "version": "1.0.0-rc.4"
+}
