@@ -12,7 +12,7 @@ Every topic relies exclusively on timeless academic classroom prototypes (couple
 
 ## 30-Second Offline Quickstart (Choose Your Track)
 
-Download the complete release archive from the Releases assets and extract it to use the textbook and Agent interface. The repository source tree is being synchronized.
+Download the original ZIP from the [complete archive](https://github.com/Kralie/Math-Physics-Atlas/releases/tag/v1.0.0-rc.4-archive) assets, or the source from the [rc.4 release](https://github.com/Kralie/Math-Physics-Atlas/releases/tag/v1.0.0-rc.4). Extract it to use the textbook and Agent interface.
 
 No Node.js, no frontend bundler, no internet connection, and zero telemetry:
 

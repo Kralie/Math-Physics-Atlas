@@ -10,18 +10,18 @@
 
 ## 30 秒离线快速上手（按读者与 Agent 角色直达）
 
-首发归档可在 Releases 的 Assets 中下载，解压后即可使用完整教材和 Agent 接口；仓库源码目录正同步。
+可从 [rc.4 完整归档](https://github.com/Kralie/Math-Physics-Atlas/releases/tag/v1.0.0-rc.4-archive) 的 Assets 下载原始 ZIP，或从 [rc.4 正常版本](https://github.com/Kralie/Math-Physics-Atlas/releases/tag/v1.0.0-rc.4) 下载源码；解压后即可使用完整教材和 Agent 接口。
 
 无需安装 Node.js、无需构建工具链、无需联网、无任何追踪脚本：
 
 | 角色 | 推荐零门槛入口 | 建议起点 |
 | :--- | :--- | :--- |
-| **好奇的公众 / 跨学科读者** | 从 GitHub Releases 下载并解压最新 `math-physics-atlas-v1.0.0-rc.4.zip`，直接双击打开 `dist/index.html`（无需 `git` 或命令行） | 选择 **`P0` 公众直觉导览**（`PR01 → PR02 → PR03 → PR04` + 4 个核心模块直觉导览），开启离线内置章节阅读器与 `L0` 公众自测 |
+| **好奇的公众 / 跨学科读者** | 从 [完整归档](https://github.com/Kralie/Math-Physics-Atlas/releases/tag/v1.0.0-rc.4-archive) 下载并解压 `math-physics-atlas-v1.0.0-rc.4.zip`，直接双击打开 `dist/index.html`（无需 `git` 或命令行） | 选择 **`P0` 公众直觉导览**（`PR01 → PR02 → PR03 → PR04` + 4 个核心模块直觉导览），开启离线内置章节阅读器与 `L0` 公众自测 |
 | **理工科本科生 / 研究生 / 教师** | 克隆仓库后运行 `python3 scripts/serve.py --port 8000` 或直接打开 `dist/index.html`，配合 `examples/` 课堂脚本与 `tests/` 核验套件 | 按 **`P1 → P2/P3/P4`** 顺序精读核心推导，完成 36 道 `L1`–`L3` 诊断题并复现 Python 数值算例 |
 | **AI 教学 Agent / 陪学客户端** | 通过零依赖 CLI（`python3 scripts/atlas_cli.py`）、本地 MCP stdio 服务（`python3 scripts/atlas_mcp.py`）、可移植 Skill（`skills/math-physics-tutor/SKILL.md`）或无剧透目录（`dist/agent_catalog.json`、`dist/llms.txt`）直接接入 | 遵循 [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md) 与 [`skills/math-physics-tutor/SKILL.md`](skills/math-physics-tutor/SKILL.md)，执行先修图谱定位、苏格拉底 3 级分层提示与干扰项误区诊断（**绝不代替学习者解题**） |
 
 ### 方式 A：下载压缩包直接双击打开（零命令，适合所有人类读者）
-从 GitHub Releases 下载并解压 `math-physics-atlas-v1.0.0-rc.4.zip` 后，直接用任意现代浏览器（Chrome / Firefox / Safari / Edge）打开编译好的单文件离线应用：
+从 [完整归档](https://github.com/Kralie/Math-Physics-Atlas/releases/tag/v1.0.0-rc.4-archive) 下载并解压 `math-physics-atlas-v1.0.0-rc.4.zip` 后，直接用任意现代浏览器（Chrome / Firefox / Safari / Edge）打开编译好的单文件离线应用：
 
 ```text
 dist/index.html
