@@ -11,6 +11,7 @@ This focused pedagogical interaction release (`Kralie/Math-Physics-Atlas`, maint
 ### Independent pre-release correction (Windows / Edge)
 
 - Restricted study-mode synchronization and event listeners to the actual segmented buttons, rather than the surrounding lesson article. This fixes the explicit single-unit prediction-skip action being immediately reset by event bubbling and avoids placing a button-state ARIA attribute on the article.
+- Emit CLI JSON/Markdown as UTF-8 even when redirected on Windows; test/demo subprocesses now explicitly decode UTF-8 instead of the active system code page. The Python 3.9 CI matrix uses Ubuntu 24.04 because Ubuntu 26.04 has no official setup-python 3.9 build.
 - Preserve original bytes of attributed third-party SVG files during Git checkout, so their manifest hashes and offline build remain reproducible on Windows, macOS and Linux.
 - The original Lab candidate archive is preserved separately; release assets are rebuilt from the corrected source. Independent offline Edge checks cover all 16 strict/free/relock modes, M06 visible pre-prediction spoiler removal, answer/skip unlock, numerical presets, and four viewport widths. No actual learner study is claimed.
 

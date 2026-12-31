@@ -566,6 +566,9 @@ def dispatch(engine: AtlasEngine, args: argparse.Namespace) -> Dict[str, Any]:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    # CLI JSON and Markdown are UTF-8 even when Windows redirects stdout.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

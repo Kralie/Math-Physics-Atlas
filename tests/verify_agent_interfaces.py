@@ -102,6 +102,7 @@ def run_cli(*args: str, expected_rc: int = 0) -> Tuple[int, str, str]:
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=30,
         check=False,
     )
@@ -727,6 +728,7 @@ def verify_mcp_stdio_e2e() -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        encoding="utf-8",
     )
     assert proc.stdin is not None and proc.stdout is not None
 
@@ -1165,6 +1167,7 @@ def verify_skill_guide_and_demo() -> None:
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=60,
         check=False,
     )
@@ -1176,6 +1179,9 @@ def verify_skill_guide_and_demo() -> None:
 
 
 def main() -> int:
+    # Emit readable UTF-8 test/demo output when stdout is a Windows pipe.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     print("=" * 72)
     print("Math-Physics Atlas — Agent-Native Tutoring Interfaces Suite (v2.0.0-rc.4)")
     print("=" * 72)
