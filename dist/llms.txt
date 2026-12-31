@@ -1,39 +1,53 @@
-# Math-Physics Atlas (v1.0.0-rc.4)
+# Math-Physics Atlas (v2.0.0-rc.4)
 
-> Standalone, offline-first, public source-available noncommercial (PolyForm-Noncommercial-1.0.0 software + CC-BY-NC-SA-4.0 educational content; NOT OSI Open Source) interactive knowledge atlas, textbook, and Socratic AI-tutoring resource for foundational mathematics, classical/quantum physics, and scientific measurement — maintained by Kralie (https://github.com/Kralie/Math-Physics-Atlas).
+> Standalone, offline-first, public source-available noncommercial (PolyForm-Noncommercial-1.0.0 software + CC-BY-NC-SA-4.0 educational content; NOT OSI Open Source) interactive knowledge atlas, textbook, high-school bridge curriculum, zero-skip lesson guides with POE interactive labs, and Socratic AI-tutoring resource for foundational mathematics, classical/quantum physics, and scientific measurement — maintained by Kralie (https://github.com/Kralie/Math-Physics-Atlas).
 
 ## Pedagogical Integrity Rule (Mandatory for Tutoring Agents)
 
-- Never solve graded homework or spoil quiz answers before the learner makes a genuine attempt.
-- Use the prerequisite DAG (`prereqs` / `get_prerequisites`) to diagnose knowledge boundaries before lecturing.
-- Present intuition (`public_hook` + `intuition`) before derivations, matching tiers L0 -> L1 -> L2 -> L3.
+- Never solve graded homework or spoil quiz, bridge self-check, or POE lab answers before the learner makes a genuine attempt.
+- Use the prerequisite DAG (`prereqs` / `get_prerequisites`) to diagnose knowledge boundaries and route high-school math/physics gaps to built-in bridge micro-courses (`B01`–`B06`) before lecturing.
+- Present intuition (`public_hook`, `hsEntryStory`, `symbolGlossary`, and `intuition`) before zero-skip derivations, matching tiers L0 -> L1 -> L2 -> L3.
+- Coach interactive POE labs (`Predict -> Operate -> Observe -> Explain`) with `predictAnswerIndex`/`checkAnswerIndex`, `explainSynthesis`, and `presets[].hint` hidden by default, and reference verified figures with their `observation_points_zh`.
 - Administer quizzes via anti-spoiler endpoints (`quiz` / `get_quiz_item`), grade learner choices (`check` / `evaluate_learner_attempt`), and escalate hints gradually (`hint --tier 1` -> `2` -> `3`).
-- Do NOT read internal engine files (`data/atlas_content.json`, `data/tutor_hints.json`, or raw `textbook/08_分层题库与全解解析.md` / `dist/textbook_compiled.md` solution appendix) during active tutoring sessions; use the CLI or MCP interfaces which enforce anti-spoiler boundaries automatically.
+- Do NOT read internal engine files (`data/atlas_content.json`, `data/tutor_hints.json`, `data/bridge_courses.json`, `data/lesson_guides.json`, or raw `textbook/08_分层题库与全解解析.md` / `textbook/bridges/B01..B06` / `dist/textbook_compiled.md` solutions) during active tutoring sessions; use the CLI or MCP interfaces which enforce anti-spoiler boundaries automatically.
 
 ## Agent Interfaces (Zero External Dependencies — Python 3.9+ stdlib)
 
 - [Agent Usage Guide](../docs/AGENT_GUIDE.md): Setup recipes for CLI, Agent Skill, MCP stdio server, and static JSON.
 - [Socratic Tutor Skill](../skills/math-physics-tutor/SKILL.md): Portable Agent Skill instructions and tutoring loop.
-- [Spoiler-Free Agent Catalog](./agent_catalog.json): Machine-readable index of 48 nodes, 108 edges, 4 primers, 12 modules, 5 paths, 44 spoiler-free quizzes, and 20 verified open references.
-- [Compiled Textbook](./textbook_compiled.md): Full 14-chapter offline Markdown textbook for human self-study (tutoring agents should read chapters via CLI `chapter` or MCP `get_textbook_chapter`, which redact Chapter 08 solutions by default).
-- [Human Interactive Offline SPA](./index.html): Zero-CDN interactive graph, 16 visual micro-labs, and self-test UI.
+- [Spoiler-Free Agent Catalog](./agent_catalog.json): Machine-readable index of 54 nodes, 149 edges, 6 high-school bridge micro-courses (`B01`–`B06`), 4 primers (`PR01`–`PR04`), 12 modules (`M01`–`M12`), 16 zero-skip lesson guides with POE interactive labs, 6 learning paths (`P0`–`P5`), 44 spoiler-free quizzes, 51 verified visual assets, and 20 verified open references.
+- [Compiled Textbook](./textbook_compiled.md): Full 20-chapter offline Markdown textbook (including 4 primers and 6 high-school bridges) for human self-study (tutoring agents should read chapters via CLI `chapter` or MCP `get_textbook_chapter`, which redact Chapter 08 solutions and `B01`–`B06` bridge self-check `<details>` answers by default).
+- [Human Interactive Offline SPA](./index.html): Zero-CDN self-contained interactive graph (54 nodes, 149 edges), 6 bridge micro-courses, 16 zero-skip lesson guides & POE visual micro-labs, 51 embedded visual assets, and self-test UI.
 
 ## Quick CLI Commands
 
 - `python3 scripts/atlas_cli.py catalog`
+- `python3 scripts/atlas_cli.py bridges`
+- `python3 scripts/atlas_cli.py bridge B01`
+- `python3 scripts/atlas_cli.py media --unit M10`
 - `python3 scripts/atlas_cli.py search "量子隧穿"`
 - `python3 scripts/atlas_cli.py prereqs M10-04 --mastered PR01,M01-01`
-- `python3 scripts/atlas_cli.py lesson M10 --section intuition`
+- `python3 scripts/atlas_cli.py lesson M10 --section summary`
 - `python3 scripts/atlas_cli.py plan M10-04 --max-minutes 90`
 - `python3 scripts/atlas_cli.py quiz Q30`
 - `python3 scripts/atlas_cli.py check Q30 --choice B --attempt 1`
 - `python3 scripts/atlas_cli.py hint Q30 --tier 1`
+- Full reference: All 16 CLI subcommands and 16 MCP tools (including `refs`, `bridges`, `bridge`, `media`, plus `unit` alias) are documented in `docs/AGENT_GUIDE.md` and `skills/math-physics-tutor/references/tool_reference.md`.
 
 ## MCP Stdio Server
 
-- Command: `python3 scripts/atlas_mcp.py` (JSON-RPC 2.0 over stdio; 13 tools, 5 static resources, 3 resource templates, and 3 Socratic prompts).
+- Command: `python3 scripts/atlas_mcp.py` (JSON-RPC 2.0 over stdio; 16 read-only tools including `atlas_list_bridges`, `atlas_get_bridge`, and `atlas_list_media`, 27 static resources `atlas://catalog`, `atlas://llms.txt`, `atlas://paths`, `atlas://bridges`, `atlas://media` + 22 unit summaries, 3 resource templates, and 3 Socratic prompts).
 
-## Modules & Primers Overview
+## High-School Bridge Micro-Courses (B01–B06)
+
+- `B01` (L0, 12 min, unlocks M01, M02, M03, M07, M08, M10, M11, M12): 向量点积与矩阵乘法入门 — `textbook/bridges/B01_向量点积与矩阵乘法入门.md`
+- `B02` (L0, 15 min, unlocks PR02, PR03, M02, M03, M04, M05, M07, M08, M09, M10, M11, M12): 极限、导数、定积分与偏导数入门 — `textbook/bridges/B02_极限导数定积分与偏导数入门.md`
+- `B03` (L0, 12 min, unlocks M04, M05, M06, M07, M10, M12): 虚数、复平面与欧拉公式入门 — `textbook/bridges/B03_虚数复平面与欧拉公式入门.md`
+- `B04` (L0, 14 min, unlocks PR03, PR04, M05, M09, M11): 随机变量、期望、方差与贝叶斯入门 — `textbook/bridges/B04_随机变量期望方差与贝叶斯入门.md`
+- `B05` (L0, 14 min, unlocks M07, M08, M09, M10, M12): 常微分方程与解曲线入门 — `textbook/bridges/B05_常微分方程与解曲线入门.md`
+- `B06` (L0, 15 min, unlocks M03, M06, M08, M10, M12): 简谐波、相量、势能与场入门 — `textbook/bridges/B06_简谐波相量势能与场入门.md`
+
+## Modules & Primers Overview (PR01–PR04, M01–M12)
 
 - `PR01` (L0, 10 min): 量纲、尺度与数量级思维 — `textbook/primers/PR01_量纲尺度与数量级思维.md`
 - `PR02` (L0, 12 min): 数值误差与离散采样入门 — `textbook/primers/PR02_数值误差与离散采样入门.md`

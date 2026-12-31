@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="320" viewBox="0 0 920 320" role="img" aria-label="跨学科厄米谱分解大统一同构图">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="920" height="320" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" fill="#0f172a">
+
+    <text x="460" y="30" text-anchor="middle" font-size="17" font-weight="700">四大领域，同一数学骨架：厄米/对称算符的正交本征展开  L ψₙ = λₙ ψₙ</text>
+
+    <rect x="24" y="48" width="206" height="206" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+    <text x="127" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">M01 线性代数</text>
+    <text x="127" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">A vₙ = λₙ vₙ</text>
+    <text x="38" y="132" font-size="12" fill="#334155">• 空间：ℝⁿ / ℂⁿ</text>
+    <text x="38" y="155" font-size="12" fill="#334155">• 算符：实对称矩阵 A</text>
+    <text x="38" y="178" font-size="12" fill="#334155">• 正交基：特征向量</text>
+    <text x="38" y="201" font-size="12" fill="#334155">• 本征值：主轴拉伸率</text>
+    <text x="127" y="232" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d4ed8">x = Σ (vₙᵀx) vₙ</text>
+
+    <rect x="246" y="48" width="206" height="206" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+    <text x="349" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#047857">M06 傅里叶分析</text>
+    <text x="349" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">−d²/dx² e<tspan dy="-4" font-size="75%">ikx</tspan><tspan dy="4"> = k² e</tspan><tspan dy="-4" font-size="75%">ikx</tspan></text>
+    <text x="260" y="132" font-size="12" fill="#334155">• 空间：L² 平方可积函数</text>
+    <text x="260" y="155" font-size="12" fill="#334155">• 算符：拉普拉斯算符</text>
+    <text x="260" y="178" font-size="12" fill="#334155">• 正交基：纯正弦/指数波</text>
+    <text x="260" y="201" font-size="12" fill="#334155">• 本征值：波数平方 k²</text>
+    <text x="349" y="232" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">f(x) = Σ cₙ e<tspan dy="-4" font-size="75%">ikₙx</tspan></text>
+
+    <rect x="468" y="48" width="206" height="206" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+    <text x="571" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">M07/M08 经典振动</text>
+    <text x="571" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">K qₙ = ωₙ² M qₙ</text>
+    <text x="482" y="132" font-size="12" fill="#334155">• 空间：广义位移空间</text>
+    <text x="482" y="155" font-size="12" fill="#334155">• 算符：刚度/质量矩阵</text>
+    <text x="482" y="178" font-size="12" fill="#334155">• 正交基：简正模态</text>
+    <text x="482" y="201" font-size="12" fill="#334155">• 本征值：固有频率²</text>
+    <text x="571" y="232" text-anchor="middle" font-size="11.5" font-weight="600" fill="#9a3412">解耦成独立简谐振子</text>
+
+    <rect x="690" y="48" width="206" height="206" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+    <text x="793" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">M10 量子力学</text>
+    <text x="793" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Ĥ |ψₙ⟩ = Eₙ |ψₙ⟩</text>
+    <text x="704" y="132" font-size="12" fill="#334155">• 空间：希尔伯特空间</text>
+    <text x="704" y="155" font-size="12" fill="#334155">• 算符：厄米哈密顿量 Ĥ</text>
+    <text x="704" y="178" font-size="12" fill="#334155">• 正交基：能量定态</text>
+    <text x="704" y="201" font-size="12" fill="#334155">• 本征值：分立能级 Eₙ</text>
+    <text x="793" y="232" text-anchor="middle" font-size="11" font-weight="600" fill="#5b21b6">|ψ(t)⟩ = Σ cₙ e<tspan dy="-4" font-size="75%">−iEₙt/ℏ</tspan><tspan dy="4">|ψₙ⟩</tspan></text>
+
+    <text x="460" y="280" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">能量守恒 / 帕塞瓦尔定理 / 量子概率归一化 = 同一条广义勾股定理 ‖x‖² = Σ |cₙ|²</text>
+    <text x="460" y="302" text-anchor="middle" font-size="11" fill="#64748b">注：有限维对称/厄米阵及有界区域配齐次边界条件的自伴算符具离散正交本征基；无界自由空间对应连续谱积分展开</text>
+
+  </g>
+</svg>

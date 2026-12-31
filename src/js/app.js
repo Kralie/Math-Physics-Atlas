@@ -1,13 +1,15 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* ============================================================================
- * Math-Physics Atlas
- * Module 2: Accessible Offline SPA Controller
+ * Math-Physics Atlas (v2.0.0-rc.4)
+ * Module 2: Modern Editorial Offline SPA Controller
  * - Zero network, localStorage key: mpa_oss_state_v1 (with graceful fallback)
- * - Dual Reading Depth Mode: public (直觉导读) vs graduate (完整推导)
- * - Built-in Primers (PR01-PR04) + 12 Core Modules (M01-M12) + 5 Paths (P0-P4)
- * - Keyboard & Screen-Reader Accessible 48-Node SVG Knowledge Graph
- * - Zero-Dead-End Offline Markdown Chapter Reader Modal Drawer
- * - URL Hash Routing, Bookmarks, Multi-Token Search & Offline Export/Backup
+ * - Dual Reading Depth Mode: public (高中入门) vs graduate (完整推导)
+ * - 6 High-School Bridge Micro-Courses (B01-B06) + 4 Primers (PR01-PR04)
+ *   + 12 Core Illustrated Lessons (M01-M12) + 51 Offline Figures & Lightbox
+ * - 16 POE Guided Interactive Labs (anti-spoiler gated before Predict) wrapping kernels.js
+ * - Keyboard & Screen-Reader Accessible 54-Node SVG Knowledge Graph
+ * - Offline Markdown Chapter Reader Modal with Embedded Image Resolution
+ * - URL Hash Routing, Bookmarks, Learned Progress, Multi-Token Search & Backup
  * ============================================================================ */
 
 const STORAGE_KEY = 'mpa_oss_state_v1';
@@ -19,16 +21,21 @@ function getAppVersion() {
   if (typeof ATLAS_DATA !== 'undefined' && ATLAS_DATA && ATLAS_DATA.buildVersion) {
     return String(ATLAS_DATA.buildVersion);
   }
-  return 'v1.0.0-rc.4';
+  return 'v2.0.0-rc.4';
 }
 
 function loadState() {
   const defaults = {
     checkedSteps: {},
+    completedUnits: {},
     quizAnswers: {},
+    bridgeQuizAnswers: {},
+    poeAnswers: {},
+    poeSkipped: {},
     bookmarks: [],
     theme: 'auto',
-    readingMode: 'public'
+    readingMode: 'public',
+    strictPredictMode: true
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -42,11 +49,41 @@ function loadState() {
             }
           });
         }
+        if (parsed.completedUnits && typeof parsed.completedUnits === 'object') {
+          Object.keys(parsed.completedUnits).forEach(k => {
+            if (!FORBIDDEN_KEYS.has(k) && typeof parsed.completedUnits[k] === 'boolean') {
+              defaults.completedUnits[k] = parsed.completedUnits[k];
+            }
+          });
+        }
         if (parsed.quizAnswers && typeof parsed.quizAnswers === 'object') {
           Object.keys(parsed.quizAnswers).forEach(k => {
             const v = parsed.quizAnswers[k];
             if (!FORBIDDEN_KEYS.has(k) && Number.isInteger(v) && v >= 0 && v <= 3) {
               defaults.quizAnswers[k] = v;
+            }
+          });
+        }
+        if (parsed.bridgeQuizAnswers && typeof parsed.bridgeQuizAnswers === 'object') {
+          Object.keys(parsed.bridgeQuizAnswers).forEach(k => {
+            const v = parsed.bridgeQuizAnswers[k];
+            if (!FORBIDDEN_KEYS.has(k) && Number.isInteger(v) && v >= 0 && v <= 3) {
+              defaults.bridgeQuizAnswers[k] = v;
+            }
+          });
+        }
+        if (parsed.poeAnswers && typeof parsed.poeAnswers === 'object') {
+          Object.keys(parsed.poeAnswers).forEach(k => {
+            const v = parsed.poeAnswers[k];
+            if (!FORBIDDEN_KEYS.has(k) && Number.isInteger(v) && v >= 0 && v <= 3) {
+              defaults.poeAnswers[k] = v;
+            }
+          });
+        }
+        if (parsed.poeSkipped && typeof parsed.poeSkipped === 'object') {
+          Object.keys(parsed.poeSkipped).forEach(k => {
+            if (!FORBIDDEN_KEYS.has(k) && typeof parsed.poeSkipped[k] === 'boolean') {
+              defaults.poeSkipped[k] = parsed.poeSkipped[k];
             }
           });
         }
@@ -65,6 +102,9 @@ function loadState() {
         if (parsed.readingMode === 'public' || parsed.readingMode === 'graduate') {
           defaults.readingMode = parsed.readingMode;
         }
+        if (typeof parsed.strictPredictMode === 'boolean') {
+          defaults.strictPredictMode = parsed.strictPredictMode;
+        }
       }
     }
   } catch (e) {
@@ -81,7 +121,7 @@ function renderStorageNotice() {
     return;
   }
   host.innerHTML = `<div class="storage-banner" role="status" aria-live="polite">
-    <div><strong>本地存储当前受限（如无痕模式或禁用 localStorage）：</strong>本次会话的打卡、书签与答题进度仅保存在内存中，关闭页面前请使用「备份进度 (JSON)」导出保存。</div>
+    <div><strong>本地存储当前受限（如无痕模式或禁用 localStorage）：</strong>本次会话的已学标记、打卡、书签与答题进度仅保存在内存中，关闭页面前请在底部展开「备份进度 (JSON)」导出保存。</div>
     <button type="button" class="btn-outlined btn-sm" id="btn-dismiss-storage-notice">知道了</button>
   </div>`;
   const dismissBtn = document.getElementById('btn-dismiss-storage-notice');
@@ -107,12 +147,20 @@ function saveState() {
 const APP_STATE = loadState();
 
 const DOMAIN_META = {
-  primer:      { label: '前导热身',      badge: 'badge-primer',      colorVar: '--dom-primer',      row: 0 },
-  math:        { label: '数学基础',      badge: 'badge-math',        colorVar: '--dom-math',        row: 1 },
-  physics:     { label: '经典与量子物理', badge: 'badge-physics',     colorVar: '--dom-physics',     row: 2 },
-  measurement: { label: '科学测量进阶',  badge: 'badge-measurement', colorVar: '--dom-measurement', row: 3 },
-  bridge:      { label: '跨学科大统一',  badge: 'badge-bridge',      colorVar: '--dom-bridge',      row: 4 }
+  hs_bridge:   { label: '高中桥接短课',   badge: 'badge-bridge',      colorVar: '--dom-bridge',      row: 0 },
+  primer:      { label: '前导热身',      badge: 'badge-primer',      colorVar: '--dom-primer',      row: 1 },
+  math:        { label: '数学基础',      badge: 'badge-math',        colorVar: '--dom-math',        row: 2 },
+  physics:     { label: '经典与量子物理', badge: 'badge-physics',     colorVar: '--dom-physics',     row: 3 },
+  measurement: { label: '科学测量进阶',  badge: 'badge-measurement', colorVar: '--dom-measurement', row: 4 },
+  bridge:      { label: '跨学科大统一',  badge: 'badge-bridge',      colorVar: '--dom-bridge',      row: 5 }
 };
+
+function normalizeDomainKey(rawDomain) {
+  const s = String(rawDomain || '').trim();
+  if (s === '桥接短课' || s === 'hs_bridge') return 'hs_bridge';
+  if (DOMAIN_META[s]) return s;
+  return 'math';
+}
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -132,9 +180,6 @@ function cssEscape(s) {
 
 /**
  * XSS-safe mathematical superscript/subscript formatter.
- * Always HTML-escapes the raw string first, then formats brace/parenthesized
- * math scripts and unambiguous single-symbol math subscripts without mangling
- * file paths, URLs, or snake_case identifiers.
  */
 function replaceBalancedMathScript(str, marker, tag) {
   let out = '';
@@ -168,61 +213,267 @@ function replaceBalancedMathScript(str, marker, tag) {
   return out;
 }
 
-function unwrapLatexCommand(str, cmdRegex, mapper) {
+function replaceBalancedBraceCommand(str, cmdNames, argCount, mapper) {
   let out = str;
-  for (let pass = 0; pass < 4; pass++) {
+  const nameSet = new Set(cmdNames);
+  for (let pass = 0; pass < 6; pass++) {
     let changed = false;
-    out = out.replace(cmdRegex, (...args) => {
-      changed = true;
-      return mapper(...args);
-    });
+    let res = '';
+    let i = 0;
+    while (i < out.length) {
+      if (out[i] === '\\') {
+        let j = i + 1;
+        while (j < out.length && /[A-Za-z]/.test(out[j])) j++;
+        const cmd = out.slice(i + 1, j);
+        if (nameSet.has(cmd)) {
+          let cursor = j;
+          // Optional bracketed argument like \sqrt[n]{x}
+          let optArg = null;
+          if (cmd === 'sqrt' && out[cursor] === '[') {
+            let bEnd = cursor + 1;
+            while (bEnd < out.length && out[bEnd] !== ']') bEnd++;
+            if (bEnd < out.length) {
+              optArg = out.slice(cursor + 1, bEnd);
+              cursor = bEnd + 1;
+            }
+          }
+          const args = [];
+          let ok = true;
+          for (let a = 0; a < argCount; a++) {
+            while (cursor < out.length && out[cursor] === ' ') cursor++;
+            if (out[cursor] !== '{') { ok = false; break; }
+            let depth = 1;
+            let k = cursor + 1;
+            while (k < out.length && depth > 0) {
+              if (out[k] === '\\' && k + 1 < out.length) { k += 2; continue; }
+              if (out[k] === '{') depth++;
+              else if (out[k] === '}') depth--;
+              k++;
+            }
+            if (depth !== 0) { ok = false; break; }
+            args.push(out.slice(cursor + 1, k - 1));
+            cursor = k;
+          }
+          if (ok) {
+            res += mapper(cmd, args, optArg);
+            i = cursor;
+            changed = true;
+            continue;
+          }
+        }
+      }
+      res += out[i];
+      i++;
+    }
+    out = res;
     if (!changed) break;
   }
   return out;
 }
 
+function replaceBalancedParenScript(str, opChar, tagName) {
+  let out = '';
+  let i = 0;
+  while (i < str.length) {
+    if (str[i] === opChar && str[i + 1] === '(' && i > 0) {
+      const prevCh = str[i - 1];
+      const validBase = /[0-9A-Za-z\u0370-\u03ff√∫)\]‖|₀-₉\u0300-\u036f\u20d7]/.test(prevCh) ||
+        (prevCh === '>' && (out.endsWith('</sub>') || out.endsWith('</sup>')));
+      if (validBase) {
+        let depth = 1;
+        let j = i + 2;
+        while (j < str.length && depth > 0) {
+          if (str[j] === '(') depth++;
+          else if (str[j] === ')') depth--;
+          j++;
+        }
+        if (depth === 0) {
+          const inner = str.slice(i + 2, j - 1);
+          out += `<${tagName}>${inner}</${tagName}>`;
+          i = j;
+          continue;
+        }
+      }
+    }
+    out += str[i];
+    i++;
+  }
+  return out;
+}
+
+function applyMathAccent(inner, combiningMark) {
+  const s = String(inner || '').trim();
+  if (!s) return '';
+  if (s.length === 1) return s + combiningMark;
+  if (/^[A-Za-z\u0370-\u03ff](?:[_^<]|$)/.test(s)) {
+    return s[0] + combiningMark + s.slice(1);
+  }
+  return s + combiningMark;
+}
+
+const MATH_SYM_MAP = {
+  // Trigonometric, hyperbolic, logarithmic & algebraic operators
+  sin: 'sin', cos: 'cos', tan: 'tan', cot: 'cot', sec: 'sec', csc: 'csc',
+  sinh: 'sinh', cosh: 'cosh', tanh: 'tanh', arcsin: 'arcsin', arccos: 'arccos', arctan: 'arctan',
+  ln: 'ln', log: 'log', exp: 'exp', det: 'det', tr: 'tr', Tr: 'Tr',
+  max: 'max', min: 'min', sup: 'sup', inf: 'inf', lim: 'lim', limsup: 'limsup', liminf: 'liminf',
+  arg: 'arg', argmax: 'argmax', argmin: 'argmin', Re: 'Re', Im: 'Im',
+  Var: 'Var', Cov: 'Cov', Std: 'Std', Pr: 'Pr',
+  rank: 'rank', diag: 'diag', span: 'span', ker: 'ker',
+  mod: 'mod', bmod: 'mod', gcd: 'gcd', lcm: 'lcm', sgn: 'sgn', sinc: 'sinc', erf: 'erf', erfc: 'erfc',
+  // Delimiters & ellipsis
+  langle: '⟨', rangle: '⟩', mid: '|', vert: '|', Vert: '‖',
+  lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉',
+  dots: '…', ldots: '…', cdots: '⋯', vdots: '⋮', ddots: '⋱',
+  // Arrows
+  implies: '⇒', impliedby: '⇐', iff: '⇔',
+  longrightarrow: '⟶', longleftarrow: '⟵', longleftrightarrow: '⟷',
+  Longrightarrow: '⟹', Longleftarrow: '⟸', Longleftrightarrow: '⟺',
+  leftrightarrow: '↔', Leftrightarrow: '⇔', Rightarrow: '⇒', Leftarrow: '⇐',
+  mapsto: '↦', to: '→', rightarrow: '→', leftarrow: '←',
+  uparrow: '↑', downarrow: '↓', updownarrow: '↕',
+  // Calculus, sets, logic & relations
+  sum: '∑', prod: '∏', int: '∫', oint: '∮', iint: '∬', iiint: '∭',
+  nabla: '∇', partial: '∂', infty: '∞', propto: '∝',
+  dagger: '†', circ: '∘', ll: '≪', gg: '≫',
+  oplus: '⊕', otimes: '⊗', setminus: '∖', neg: '¬',
+  cap: '∩', cup: '∪', subset: '⊂', subseteq: '⊆', supset: '⊃', supseteq: '⊇',
+  in: '∈', notin: '∉', forall: '∀', exists: '∃', emptyset: '∅', varnothing: '∅',
+  land: '∧', lor: '∨', wedge: '∧', vee: '∨', perp: '⊥', parallel: '∥',
+  approx: '≈', equiv: '≡', sim: '∼', simeq: '≃', cong: '≅',
+  neq: '≠', ne: '≠', le: '≤', leq: '≤', ge: '≥', geq: '≥',
+  gtrsim: '≳', lesssim: '≲',
+  pm: '±', mp: '∓', times: '×', cdot: '·', div: '÷', star: '⋆', ast: '∗', bullet: '•',
+  hbar: 'ℏ', ell: 'ℓ', aleph: 'ℵ', prime: '′', angle: '∠', triangle: '△', degree: '°', colon: ':',
+  // Layout & sizing no-ops
+  displaystyle: '', textstyle: '', scriptstyle: '',
+  big: '', Big: '', bigg: '', Bigg: '', left: '', right: '',
+  limits: '', nolimits: '', nonumber: '', notag: '',
+  // Lowercase & uppercase Greek
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ',
+  epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η',
+  theta: 'θ', vartheta: 'ϑ', iota: 'ι', kappa: 'κ',
+  lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', omicron: 'ο',
+  pi: 'π', varpi: 'ϖ', rho: 'ρ', varrho: 'ϱ',
+  sigma: 'σ', varsigma: 'ς', tau: 'τ', upsilon: 'υ',
+  phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω',
+  Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ',
+  Pi: 'Π', Sigma: 'Σ', Upsilon: 'Υ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω'
+};
+
+const MATH_ACCENT_MARKS = {
+  hat: '\u0302', widehat: '\u0302',
+  bar: '\u0304', overline: '\u0304',
+  tilde: '\u0303', widetilde: '\u0303',
+  vec: '\u20d7',
+  dot: '\u0307',
+  ddot: '\u0308'
+};
+
 function formatMathHtml(str) {
   let out = esc(str);
-  // 0) Clean common LaTeX formatting macros & operators inside math text
-  out = out.replace(/\\(?:left|right)\b/g, '');
-  out = out.replace(/\\(?:,|;|!|quad|qquad)\b/g, ' ');
-  out = unwrapLatexCommand(
-    out,
-    /\\(?:text|mathrm|textrm|mathbf|boldsymbol|operatorname|mathcal|mathbb|hat|bar|vec|tilde)\{([^{}]+)\}/g,
-    (_m, inner) => inner
-  );
-  out = unwrapLatexCommand(out, /\\sqrt\{([^{}]+)\}/g, (_m, inner) => `√(${inner})`);
-  out = unwrapLatexCommand(out, /\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_m, num, den) => `(${num})/(${den})`);
-  const symMap = {
-    times: '×', cdot: '·', le: '≤', leq: '≤', ge: '≥', geq: '≥',
-    neq: '≠', ne: '≠', approx: '≈', pm: '±', mp: '∓', infty: '∞',
-    to: '→', rightarrow: '→', Rightarrow: '⇒', iff: '⇔', Leftrightarrow: '⇔',
-    partial: '∂', nabla: '∇', sum: '∑', int: '∫', prod: '∏', propto: '∝',
-    sim: '∼', equiv: '≡', in: '∈', notin: '∉', subset: '⊂', forall: '∀', exists: '∃',
-    hbar: 'ℏ', ell: 'ℓ', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ',
-    epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ',
-    kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ',
-    sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω',
-    Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π',
-    Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω'
+
+  // Protect URLs, file paths, and 3+-part snake_case technical identifiers from script rules
+  const protectedTokens = [];
+  const stashProt = (m) => {
+    const idx = protectedTokens.length;
+    protectedTokens.push(m);
+    return `\u0001MPROT${idx}\u0001`;
   };
-  out = out.replace(/\\([A-Za-z]+)\b/g, (m, name) => (Object.prototype.hasOwnProperty.call(symMap, name) ? symMap[name] : m));
-  // 1) Balanced braced subscripts & superscripts: _{...}, ^{...}
+  out = out.replace(/https?:\/\/[^\s<>"')]+/g, stashProt);
+  out = out.replace(/(?:\.\.?\/|(?:src|data|textbook|assets|dist|tests|scripts)\/)[A-Za-z0-9_./-]+/g, stashProt);
+  out = out.replace(/(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_-]+\.(?:svg|png|jpg|jpeg|gif|webp|md|json|csv|tsv|html|css|js|py|pdf|txt|tmpl)\b/gi, stashProt);
+  out = out.replace(/\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+){2,}\b/g, stashProt);
+
+  // 1) Matrix environments -> bracketed [row1; row2]
+  out = out.replace(/\\begin\{([pbvBV]?matrix)\}([\s\S]*?)\\end\{\1\}/g, (_m, env, body) => {
+    const rows = body.trim().split(/\\\\(?:\s*\[[^\]]*\])?/).map(r =>
+      r.trim().split(/\s*&amp;\s*/).map(c => c.trim()).filter(Boolean).join(', ')
+    ).filter(Boolean);
+    const openB = env === 'vmatrix' ? '|' : (env === 'Vmatrix' ? '‖' : '[');
+    const closeB = env === 'vmatrix' ? '|' : (env === 'Vmatrix' ? '‖' : ']');
+    return `${openB}${rows.join('; ')}${closeB}`;
+  });
+
+  // 2) Spacing commands (\, \; \! \quad \qquad \ )
+  out = out.replace(/\\[,;!]/g, '\u2009');
+  out = out.replace(/\\(?:quad|qquad)(?![A-Za-z])/g, ' ');
+  out = out.replace(/\\ /g, ' ');
+
+  // 3) Expand symbols & operators BEFORE stripping \text/\mathbf/\boldsymbol so \cdot\text{s} never glues
+  out = out.replace(/\\([A-Za-z]+)(?![A-Za-z])/g, (m, name) => (
+    Object.prototype.hasOwnProperty.call(MATH_SYM_MAP, name) ? MATH_SYM_MAP[name] : m
+  ));
+
+  // 4) Strip font/text wrappers with balanced braces so \hat{\mathbf{n}} & \dot{\boldsymbol{\xi}} simplify cleanly
+  out = replaceBalancedBraceCommand(
+    out,
+    ['text', 'mathrm', 'textrm', 'mathbf', 'boldsymbol', 'operatorname', 'mathcal', 'mathbb', 'mathsf', 'mathit', 'mbox', 'boxed'],
+    1,
+    (_cmd, args) => args[0]
+  );
+
+  // 5) Preserve math accents (braced & unbraced single-char)
+  out = replaceBalancedBraceCommand(
+    out,
+    ['hat', 'widehat', 'bar', 'overline', 'tilde', 'widetilde', 'vec', 'dot', 'ddot'],
+    1,
+    (cmd, args) => applyMathAccent(args[0], MATH_ACCENT_MARKS[cmd] || '')
+  );
+  out = out.replace(/\\(hat|bar|tilde|vec|dot|ddot)(?![A-Za-z])\s+([A-Za-z\u0370-\u03ff])/g, (_m, cmd, ch) => (
+    ch + (MATH_ACCENT_MARKS[cmd] || '')
+  ));
+
+  // 6) Structural commands: \underbrace{a}_{b}, \xrightarrow{x}, \sqrt, \d?frac{n}{d}
+  out = replaceBalancedBraceCommand(out, ['underbrace'], 1, (_cmd, args) => `\u0002UBR${args[0]}\u0003`);
+  out = out.replace(/\u0002UBR([\s\S]*?)\u0003_\{([^{}]*)\}/g, '$1 ($2)');
+  out = out.replace(/\u0002UBR([\s\S]*?)\u0003/g, '$1');
+
+  out = replaceBalancedBraceCommand(out, ['xrightarrow'], 1, (_cmd, args) => {
+    const lbl = (args[0] || '').trim();
+    return lbl ? `→<sup>${lbl}</sup>` : '→';
+  });
+  out = replaceBalancedBraceCommand(out, ['sqrt'], 1, (_cmd, args, optArg) => (
+    optArg ? `<sup>${optArg}</sup>√(${args[0]})` : `√(${args[0]})`
+  ));
+  out = replaceBalancedBraceCommand(out, ['frac', 'dfrac', 'tfrac'], 2, (_cmd, args) => `(${args[0]})/(${args[1]})`);
+
+  // 7) Escaped math punctuation before brace script scanning
+  out = out.replace(/\\%/g, '%');
+  out = out.replace(/\\\|/g, '‖');
+  out = out.replace(/\\\{/g, '\u0002LBR\u0003').replace(/\\\}/g, '\u0002RBR\u0003');
+  out = out.replace(/\\\\/g, '; ');
+
+  // 8) Balanced braced subscripts and superscripts
   out = replaceBalancedMathScript(out, '_', 'sub');
   out = replaceBalancedMathScript(out, '^', 'sup');
-  // 2) Integral bounds like ∫₀^(2π) or ∫_0^(2π)
+  out = out.replace(/\u0002LBR\u0003/g, '{').replace(/\u0002RBR\u0003/g, '}');
+
+  // 9) Balanced parenthesized scripts: t_(1/2), x^(n+1), e^(i(ωt+φ)), ∫_(-∞)^∞
+  out = replaceBalancedParenScript(out, '_', 'sub');
+  out = replaceBalancedParenScript(out, '^', 'sup');
+
+  // 10) Special Unicode integral lower limit ∫₀^L, ∫₀^π, ∫₀^∞
+  out = out.replace(/∫₀\^([−\-+]?(?:[0-9]+(?:\.[0-9]+)?|[A-Za-z\u0370-\u03ff∞]+))/g, '∫<sub>0</sub><sup>$1</sup>');
   out = out.replace(/∫₀\^\(([^)]+)\)/g, '∫<sub>0</sub><sup>$1</sup>');
-  out = out.replace(/∫_0\^\(([^)]+)\)/g, '∫<sub>0</sub><sup>$1</sup>');
-  // 3) Parenthesized exponents: 10^(-6), ε_mach^(1/3), (x)^(n)
-  out = out.replace(/(\d+)\^\(([^)]+)\)/g, '$1<sup>$2</sup>');
-  out = out.replace(/([A-Za-zα-ωΑ-ΩεωθσλΔΠ√∫)\]])\^\(([^)]+)\)/g, '$1<sup>$2</sup>');
-  // 4) Compact exponents after digit, symbol, or closing delimiter: 10^-6, (1 − α)^m, x^2, h^2
-  out = out.replace(/([0-9A-Za-zα-ωΑ-ΩεωθσλΔΠ√∫)\]])\^([−\-+]?[0-9a-zA-Z]+)/g, '$1<sup>$2</sup>');
-  // 5) Unambiguous single-symbol math subscripts (avoids snake_case like tool_for or filenames)
+
+  // 11) Bare ASCII superscripts & subscripts (running tag-aware passes so HTML tags are never touched)
   out = out.replace(
-    /(^|[^A-Za-z0-9_/-])([A-Za-zα-ωΑ-ΩεωθσλΔΠ])_([0-9]+|max|min|sig|Nyq|alias|mach|cen|fwd|opt|eff|orb|naive|ref|crit|rms|eq|tot|th|in|out|d|s|c|p|v|x|y|z|n|m|k|i|j|V|R|E|M|L|T|B|F)(?![A-Za-z0-9_/-])/g,
-    '$1$2<sub>$3</sub>'
+    /((?:[0-9A-Za-z\u0370-\u03ff√∫)\]‖|\u2080-\u209c\u1d62-\u1d65\u2c7c\u0300-\u036f\u20d7]|<\/sub>))\^([−\-+]?(?:[0-9]+(?:\.[0-9]+)?|[A-Za-z\u0370-\u03ff∞†∗]+))/g,
+    '$1<sup>$2</sup>'
   );
+  out = out.replace(
+    /((?:[A-Za-z\u0370-\u03ffℏℓ‖|∫\u0300-\u036f\u20d7]|<\/sup>))_([+−\-±]|[0-9]+|[A-Za-z\u0370-\u03ff][A-Za-z0-9\u0370-\u03ff]{0,7})(?![A-Za-z0-9_])/g,
+    '$1<sub>$2</sub>'
+  );
+  // Second superscript pass in case subscript created </sub>^... (e.g. ∫_a^b, x_i^2)
+  out = out.replace(
+    /(<\/sub>)\^([−\-+]?(?:[0-9]+(?:\.[0-9]+)?|[A-Za-z\u0370-\u03ff∞†∗]+))/g,
+    '$1<sup>$2</sup>'
+  );
+
+  // Restore protected URLs, file paths, and identifiers
+  out = out.replace(/\u0001MPROT(\d+)\u0001/g, (_m, idx) => protectedTokens[Number(idx)] ?? '');
   return out;
 }
 
@@ -292,7 +543,95 @@ function showToast(message, tone = 'ok') {
   }, 4200);
 }
 
-/* ---------------- BUILT-IN FALLBACK METADATA FOR PRIMERS & TEXTBOOK INDEX ---------------- */
+/* ---------------- DATA ACCESSORS: BRIDGES, GUIDES, PRIMERS, MODULES, MEDIA ---------------- */
+function getBridges() {
+  if (typeof ATLAS_DATA !== 'undefined' && ATLAS_DATA && ATLAS_DATA.bridges) {
+    if (Array.isArray(ATLAS_DATA.bridges)) return ATLAS_DATA.bridges;
+    if (Array.isArray(ATLAS_DATA.bridges.bridges)) return ATLAS_DATA.bridges.bridges;
+  }
+  return [];
+}
+
+function getLessonGuide(unitId) {
+  if (typeof ATLAS_DATA !== 'undefined' && ATLAS_DATA && ATLAS_DATA.lessonGuides) {
+    if (ATLAS_DATA.lessonGuides[unitId]) return ATLAS_DATA.lessonGuides[unitId];
+    if (ATLAS_DATA.lessonGuides.units && ATLAS_DATA.lessonGuides.units[unitId]) {
+      return ATLAS_DATA.lessonGuides.units[unitId];
+    }
+  }
+  return null;
+}
+
+function getMediaList() {
+  if (typeof ATLAS_DATA !== 'undefined' && ATLAS_DATA && ATLAS_DATA.media) {
+    if (Array.isArray(ATLAS_DATA.media)) return ATLAS_DATA.media;
+    if (Array.isArray(ATLAS_DATA.media.items)) return ATLAS_DATA.media.items;
+  }
+  return [];
+}
+
+function getMediaMap() {
+  const map = {};
+  getMediaList().forEach(it => {
+    if (it && it.id) map[it.id] = it;
+    if (it && it.local_path) map[normalizeDocPath(it.local_path)] = it;
+  });
+  return map;
+}
+
+function normalizeAssetPath(rawSrc) {
+  let s = String(rawSrc || '').trim();
+  try { s = decodeURIComponent(s); } catch (e) {}
+  s = s.replace(/\\/g, '/');
+  const idx = s.indexOf('assets/');
+  if (idx >= 0) return s.slice(idx);
+  return s.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '');
+}
+
+function getMediaDataUri(idOrPath) {
+  if (!idOrPath || typeof ATLAS_DATA === 'undefined' || !ATLAS_DATA) return '';
+  const uris = ATLAS_DATA.mediaDataUris || {};
+  if (uris[idOrPath]) return uris[idOrPath];
+  const norm = normalizeAssetPath(idOrPath);
+  if (uris[norm]) return uris[norm];
+  const list = getMediaList();
+  const baseName = norm.split('/').pop();
+  const found = list.find(it =>
+    it.id === idOrPath ||
+    normalizeDocPath(it.local_path) === norm ||
+    (baseName && normalizeDocPath(it.local_path).endsWith('/' + baseName))
+  );
+  if (found) {
+    return uris[found.id] || uris[found.local_path] || uris[normalizeDocPath(found.local_path)] || '';
+  }
+  return '';
+}
+
+function getMediaMeta(idOrPath) {
+  if (!idOrPath) return null;
+  const norm = normalizeAssetPath(idOrPath);
+  const baseName = norm.split('/').pop();
+  return getMediaList().find(it =>
+    it.id === idOrPath ||
+    normalizeDocPath(it.local_path) === norm ||
+    (baseName && normalizeDocPath(it.local_path).endsWith('/' + baseName))
+  ) || null;
+}
+
+function pickLeadFigureId(unitId, figureIds) {
+  const fids = Array.isArray(figureIds) ? figureIds : [];
+  if (!fids.length) {
+    const fallback = getMediaList().find(it => Array.isArray(it.units) && it.units.includes(unitId));
+    return fallback ? fallback.id : '';
+  }
+  const lowId = String(unitId || '').toLowerCase();
+  const exactOwn = fids.find(fid => fid.includes(lowId) && fid !== 'diag_hs_to_grad_roadmap');
+  if (exactOwn && getMediaDataUri(exactOwn)) return exactOwn;
+  const nonGeneric = fids.find(fid => fid !== 'diag_hs_to_grad_roadmap' && getMediaDataUri(fid));
+  if (nonGeneric) return nonGeneric;
+  return fids.find(fid => getMediaDataUri(fid)) || fids[0];
+}
+
 const FALLBACK_PRIMERS = [
   {
     id: 'PR01',
@@ -307,30 +646,10 @@ const FALLBACK_PRIMERS = [
       { label: '单摆无量纲群', expr: 'Π = T · √(g / L) = 2π  ⇒  T = 2π√(L / g)', meaning: '摆锤质量因量纲独立自动消去，周期只由 L/g 的平方根决定。' },
       { label: '三角恒等防抵消改写', expr: '1 − cos(x) = 2 sin²(x / 2)', meaning: '避免 x ≪ 1 时 cos(x) ≈ 1 导致的双精度有效数字灾难性丢失。' }
     ],
-    derivationSteps: [
-      '列出控制变量 (T, L, m, g) 的量纲矩阵 [T], [L], [M]，发现质量 M 仅出现一次，故周期必与质量无关。',
-      '令 T ∝ Lᵃ gᵇ 解得 a = 1/2, b = −1/2，无量纲系数 2π 由小角简谐运动确定。',
-      '对 x = 10⁻⁸，cos(x) ≈ 1 − 5×10⁻¹⁷，小于双精度机器精度 ε_mach/2 ≈ 1.11×10⁻¹⁶，故 1 − cos(x) 精确舍入为 0，相对误差 100%；而 2 sin²(x/2) 保持近 16 位精度。'
-    ],
-    workedExamples: [
-      {
-        id: 'PR01-E1',
-        title: '月球单摆周期与小角浮点误差验算',
-        setup: '设 L = 1.0 m，地球 g = 9.80665 m/s²，月球 g_M = 1.62 m/s²；并比较 x = 10⁻⁷ rad 时 1−cos(x) 与 2sin²(x/2)。',
-        steps: [
-          '地球周期 T_E = 2π√(1/9.80665) ≈ 2.006 s；月球周期 T_M = T_E × √(9.80665/1.62) ≈ 4.937 s（慢约 2.46 倍）。',
-          'x = 10⁻⁷ 时真值 ≈ 5.000×10⁻¹⁵；双精度计算 1−cos(10⁻⁷) 产生约 10⁻² 量级相对误差，而 2sin²(5×10⁻⁸) 相对误差 < 10⁻¹⁵。'
-        ],
-        result: '量纲标度迅速给出跨星球周期比；恒等变形彻底消除小角数值抵消。'
-      }
-    ],
-    applicability: [
-      '量纲分析能锁定幂律指数，但无量纲常数（如 2π）和大角非谐修正须依赖动力学方程（见 M11）。',
-      'IEEE 754 双精度约有 53 bit 尾数（~15.95 位十进制数字），任何相近数相减都应检查有效数字损失。'
-    ],
-    pitfalls: [
-      { myth: '双精度浮点数有 16 位精度，日常小角公式直接写 1 − cos x 不会出问题。', truth: '当 x ≈ 10⁻⁸ 时，cos x 在双精度下已被舍入为严格的 1.0，导致 1 − cos x 直接返回 0（100% 相对误差）。', counterexample: '在本微实验中拖动 log₁₀(x) 到 −8，橙色曲线相对误差直接触顶 100%。' }
-    ],
+    derivationSteps: [],
+    workedExamples: [],
+    applicability: [],
+    pitfalls: [],
     connections: { prereqs: ['基础初等函数'], next: ['M01', 'M02', 'M11'] },
     textbookFile: 'textbook/primers/PR01_量纲尺度与数量级思维.md'
   },
@@ -342,35 +661,12 @@ const FALLBACK_PRIMERS = [
     tier: 'L0',
     readMinutes: 10,
     publicHook: '为什么电影里高速旋转的车轮有时看起来在“倒转”？为什么算导数时把步长 h 缩到 10⁻¹⁴ 反而误差爆炸？',
-    intuition: '离散世界有两条不可逾越的硬边界：数值求导受“截断误差 vs 浮点舍入”U 型谷底约束，而离散采样受严格奈奎斯特不等式 f_s > 2 f_max 约束，高频欠采样会不可逆地伪装成低频假信号。',
-    coreEquations: [
-      { label: '中心差分误差权衡', expr: 'ε_cen(h) ≈ (h²/6)|f‴(x)| + ε_mach |f(x)| / h', meaning: '一般尺度 h* ~ ε_mach^(1/3) ≈ 6.06×10⁻⁶；sin(x) 在 x₀=1 处最优步长 h*_cen ≈ 1.01×10⁻⁵。' },
-      { label: '奈奎斯特采样定理', expr: 'f_s > 2 f_max,  f_alias = |f_sig − round(f_sig / f_s)·f_s|', meaning: '高于 f_s/2 的频率将折叠进基带 [0, f_s/2] 产生混叠假频率；临界 f_s = 2 f_sig 时正弦波可能全落零点。' }
-    ],
-    derivationSteps: [
-      '由泰勒展开 sin(x±h) 得前向差分截断误差 O(h)，中心差分对称抵消偶次项得 O(h²)。',
-      '计入函数值浮点舍入 ε_mach，除 h 产生 O(ε_mach / h) 误差，对 h 求导令其为零即得最优步长谷底。',
-      '由于 cos(2π(f_sig − k f_s)·n/f_s) ≡ cos(2π f_sig·n/f_s) 对所有整数样本 n 严格相等，采样后无法区分真频与折叠频。'
-    ],
-    workedExamples: [
-      {
-        id: 'PR02-E1',
-        title: '10 Hz 采样 7 Hz 正弦波的混叠折叠',
-        setup: '真实信号 f_sig = 7 Hz，采样率 f_s = 10 Hz（奈奎斯特上限 5 Hz）。',
-        steps: [
-          '计算最近折叠整数 k = round(7 / 10) = 1。',
-          '表观混叠频率 f_alias = |7 − 1×10| = 3 Hz。'
-        ],
-        result: '所有 10 Hz 离散采样点精确落在 3 Hz 假正弦波上，必须采样前加硬件抗混叠低通滤波。'
-      }
-    ],
-    applicability: [
-      '奈奎斯特判据适用于带限连续信号，严格不等式 f_s > 2 f_max 不可放宽为等号；采样前抗混叠滤波无法由事后数字滤波替代。',
-      '需要超高精度导数且解析式已知时，应优先使用自动微分（AD）或复步长差分而非极小实步长。'
-    ],
-    pitfalls: [
-      { myth: '只要数值差分步长 h 越接近 0，求导结果就越精确。', truth: '在有限精度浮点下，h 小于最优谷底后分子发生相近数抵消，误差按 1/h 急剧发散。', counterexample: '对 sin(x) 在 x=1 处取 h=10⁻¹⁴，中心差分误差退化至 ~10⁻²。' }
-    ],
+    intuition: '离散世界有两条不可逾越的硬边界：数值求导受“截断误差 vs 浮点舍入”U 型谷底约束，而离散采样受严格奈奎斯特不等式 f_s > 2 f_max 约束。',
+    coreEquations: [],
+    derivationSteps: [],
+    workedExamples: [],
+    applicability: [],
+    pitfalls: [],
     connections: { prereqs: ['PR01'], next: ['M06', 'M07'] },
     textbookFile: 'textbook/primers/PR02_数值误差与离散采样入门.md'
   },
@@ -382,36 +678,12 @@ const FALLBACK_PRIMERS = [
     tier: 'L0',
     readMinutes: 10,
     publicHook: '论文图里一根误差棒到底代表样本离散度还是均值精度？多测 100 次能把仪器校准偏差消灭吗？',
-    intuition: '独立输入的不确定度按灵敏度平方加权求和（GUM）；SD 刻画个体数据的自然离散（不随样本量缩小），SEM 与 95% CI 刻画样本均值估计精度（按 1/√N 收缩）。',
-    coreEquations: [
-      { label: '功率 P = V²/R 独立合成不确定度', expr: 'u_c(P)/P = √[ (2 u_V / V)² + (u_R / R)² ]', meaning: '二次方指数使电压相对不确定度的方差权重放大为 4 倍。' },
-      { label: 'SD、SEM 与 95% CI', expr: 'SEM = SD / √N,  CI_{95} = x̄ ± t_{0.975, N−1} · SEM', meaning: '三者物理含义截然不同，绘图必须显式标注类型与样本量 N。' }
-    ],
-    derivationSteps: [
-      '对 P = V²/R 求偏导得灵敏度系数 c_V = 2V/R、c_R = −V²/R²。',
-      '在独立输入假设下合成方差 u_c²(P) = (c_V u_V)² + (c_R u_R)²，两边除以 P² 得相对形式。',
-      '由独立同分布样本均值方差 Var(x̄) = σ²/N 导出 SEM = SD/√N，并结合 Student-t 分位数构造 95% 置信区间。'
-    ],
-    workedExamples: [
-      {
-        id: 'PR03-E1',
-        title: 'V = 12.0 ± 0.12 V、R = 100 ± 1 Ω 的功率误差预算',
-        setup: '两者相对不确定度均为 1.0%，求功率 P 及各输入方差占比。',
-        steps: [
-          '名义功率 P = 144 / 100 = 1.440 W。',
-          '相对合成不确定度 u_c/P = √(4×1%² + 1%²) = √5 % ≈ 2.236%，即 u_c(P) ≈ 0.0322 W。',
-          '电压项占总方差 4/5 = 80%，电阻项仅占 20%。'
-        ],
-        result: 'P = 1.440 ± 0.064 W (k=2, ~95%)；改进电压表精度收益远高于换更贵电阻。'
-      }
-    ],
-    applicability: [
-      '本独立合成公式假设输入量不相关（ρ = 0）；当存在共同校准源或模型失配时，必须进入 M11 计入协方差项。',
-      'Student-t 置信区间假定抽样独立且误差近似正态（大样本依赖有限方差下的 CLT）。'
-    ],
-    pitfalls: [
-      { myth: '为了图表看起来“更漂亮”，把 SD 误差棒偷偷换成 SEM 误差棒且不说明。', truth: 'SEM 随 √N 人为缩小，不标注类型会严重误导读者低估数据本身的自然波动。', counterexample: 'N=100 时 SEM 仅为 SD 的 1/10，即使两组数据高度重叠，SEM 棒也可能毫无交集。' }
-    ],
+    intuition: '独立输入的不确定度按灵敏度平方加权求和（GUM）；SD 刻画个体数据的自然离散，SEM 与 95% CI 刻画样本均值估计精度。',
+    coreEquations: [],
+    derivationSteps: [],
+    workedExamples: [],
+    applicability: [],
+    pitfalls: [],
     connections: { prereqs: ['PR01'], next: ['M05', 'M11'] },
     textbookFile: 'textbook/primers/PR03_测量不确定度与诚实图表入门.md'
   },
@@ -423,35 +695,12 @@ const FALLBACK_PRIMERS = [
     tier: 'L0',
     readMinutes: 10,
     publicHook: '如果同时检验 20 种毫无效果的假设，哪怕全部是纯噪音，出现至少一个“p < 0.05 显著结果”的概率竟然高达 64%！',
-    intuition: 'p 值是在“原假设为真”条件下看到极端数据的概率，而不是“原假设为真的概率”；在低先验探索与多重检验中，忽略基础率与校正会导致大量假阳性发现。',
-    coreEquations: [
-      { label: '族误率膨胀（FWER）', expr: 'P(至少 1 次假阳性 | 全 H₀) = 1 − (1 − α)^m', meaning: 'α=0.05 下做 m=20 次独立检验，假阳性风险飙升至 64.2%。' },
-      { label: '阳性预测值（PPV）与假阳性报告概率（FPRP）', expr: 'PPV = [π(1−β)] / [π(1−β) + (1−π)α],  FPRP = 1 − PPV', meaning: '显著结果的真实可靠性强烈依赖真效应先验 π = P(H₁) 与统计功效 1−β。' }
-    ],
-    derivationSteps: [
-      '在全部 m 个独立原假设均为真时，全部不犯第一类错误的概率为 (1−α)^m，其补集即 FWER。',
-      'Bonferroni 校正令单次阈值 α′ = α/m，由 Boole 不等式保证 FWER ≤ m·(α/m) = α。',
-      '由贝叶斯公式计算显著事件中真阳性的占比 PPV，可见当先验 π 很低时，即使 p < 0.05，假阳性报告概率 FPRP = 1−PPV 仍可能过半。'
-    ],
-    workedExamples: [
-      {
-        id: 'PR04-E1',
-        title: '探索性筛查（π=10%, Power=80%, α=0.05）的 PPV',
-        setup: '候选假设中仅 10% 为真效应，单次检验 α=0.05、功效 80%。',
-        steps: [
-          '真阳性率 = 0.10 × 0.80 = 0.080；假阳性率 = 0.90 × 0.05 = 0.045。',
-          'PPV = 0.080 / (0.080 + 0.045) = 64.0%，即假阳性报告概率 FPRP = 36.0%。'
-        ],
-        result: '探索研究必须预注册、做多重检验校正并在独立样本中复现。'
-      }
-    ],
-    applicability: [
-      'FWER = 1−(1−α)^m 假定 m 次检验相互独立；检验相关时可用 Holm-Bonferroni 或 Benjamini-Hochberg (FDR) 控制。',
-      'PPV / FPRP 属于固定功效假设下的贝叶斯后验评估，须结合效应量与置信区间综合判断。'
-    ],
-    pitfalls: [
-      { myth: 'p = 0.04 说明这个发现有 96% 的概率是真的。', truth: 'p 值是 P(数据≥极端 | H₀)，绝不等于 P(H₀ | 数据)；在低先验筛查中 p < 0.05 的 FPRP 可超过 35%–80%。', counterexample: '在微实验中将先验设为 5%、α=0.05、功效 80%，此时 PPV 仅 45.7%（过半显著为假！）。' }
-    ],
+    intuition: 'p 值是在“原假设为真”条件下看到极端数据的概率，而不是“原假设为真的概率”；在低先验探索与多重检验中必须结合基础率与校正判断。',
+    coreEquations: [],
+    derivationSteps: [],
+    workedExamples: [],
+    applicability: [],
+    pitfalls: [],
     connections: { prereqs: ['PR03'], next: ['M05', 'M11'] },
     textbookFile: 'textbook/primers/PR04_科学可复现性与统计直觉防坑.md'
   }
@@ -459,6 +708,12 @@ const FALLBACK_PRIMERS = [
 
 const FALLBACK_TEXTBOOK_FILES = [
   { ch: '00', title: '前言与全书符号、SI 单位及阅读深度导航约定', path: 'textbook/00_前言与全书符号约定.md', mods: '全局约定' },
+  { ch: 'B01', title: '高中桥接 B01：向量点积与矩阵乘法入门', path: 'textbook/bridges/B01_向量点积与矩阵乘法入门.md', mods: 'B01' },
+  { ch: 'B02', title: '高中桥接 B02：极限、导数、定积分与偏导数入门', path: 'textbook/bridges/B02_极限导数定积分与偏导数入门.md', mods: 'B02' },
+  { ch: 'B03', title: '高中桥接 B03：虚数、复平面与欧拉公式入门', path: 'textbook/bridges/B03_虚数复平面与欧拉公式入门.md', mods: 'B03' },
+  { ch: 'B04', title: '高中桥接 B04：随机变量、期望、方差与贝叶斯入门', path: 'textbook/bridges/B04_随机变量期望方差与贝叶斯入门.md', mods: 'B04' },
+  { ch: 'B05', title: '高中桥接 B05：常微分方程与解曲线入门', path: 'textbook/bridges/B05_常微分方程与解曲线入门.md', mods: 'B05' },
+  { ch: 'B06', title: '高中桥接 B06：简谐波、相量、势能与场入门', path: 'textbook/bridges/B06_简谐波相量势能与场入门.md', mods: 'B06' },
   { ch: 'PR01', title: '前导热身 01：量纲、尺度与数量级思维', path: 'textbook/primers/PR01_量纲尺度与数量级思维.md', mods: 'PR01' },
   { ch: 'PR02', title: '前导热身 02：数值误差与离散采样入门', path: 'textbook/primers/PR02_数值误差与离散采样入门.md', mods: 'PR02' },
   { ch: 'PR03', title: '前导热身 03：测量不确定度与诚实图表入门', path: 'textbook/primers/PR03_测量不确定度与诚实图表入门.md', mods: 'PR03' },
@@ -534,6 +789,10 @@ function getAllStudioItems() {
   return [...primers, ...mods];
 }
 
+function getAllReadableItems() {
+  return [...getBridges(), ...getAllStudioItems()];
+}
+
 function getTextbookFiles() {
   if (ATLAS_DATA && Array.isArray(ATLAS_DATA.textbookFiles) && ATLAS_DATA.textbookFiles.length) {
     return ATLAS_DATA.textbookFiles;
@@ -541,7 +800,7 @@ function getTextbookFiles() {
   return FALLBACK_TEXTBOOK_FILES;
 }
 
-/* ---------------- BOOKMARKS ---------------- */
+/* ---------------- BOOKMARKS & LEARNED STATE ---------------- */
 function isBookmarked(id) {
   return Array.isArray(APP_STATE.bookmarks) && APP_STATE.bookmarks.includes(id);
 }
@@ -558,7 +817,7 @@ function toggleBookmark(id, restoreFocusSelector = null) {
     added = true;
   }
   saveState();
-  renderHub();
+  if (currentView === 'hub') renderHub();
   if (currentView === 'graph') renderGraphInspector();
   if (currentView === 'modules') renderModuleWorkspace();
   showToast(added ? `已收藏书签：${id}` : `已取消收藏：${id}`);
@@ -569,10 +828,35 @@ function toggleBookmark(id, restoreFocusSelector = null) {
 }
 window.toggleBookmark = toggleBookmark;
 
+function isUnitCompleted(id) {
+  return !!(APP_STATE.completedUnits && APP_STATE.completedUnits[id]);
+}
+
+function toggleUnitCompleted(id, restoreFocusSelector = null) {
+  if (!id || FORBIDDEN_KEYS.has(id)) return;
+  if (!APP_STATE.completedUnits) APP_STATE.completedUnits = {};
+  const next = !APP_STATE.completedUnits[id];
+  APP_STATE.completedUnits[id] = next;
+  saveState();
+  if (currentView === 'modules') renderModuleWorkspace();
+  if (currentView === 'hub') renderHub();
+  showToast(next ? `已标记 ${id} 为已学 ✓` : `已取消 ${id} 的已学标记`);
+  if (restoreFocusSelector) {
+    const el = document.querySelector(restoreFocusSelector);
+    if (el) el.focus();
+  }
+}
+window.toggleUnitCompleted = toggleUnitCompleted;
+
 function openBookmarkedTarget(id) {
+  const bridge = getBridges().find(b => b.id === id);
+  if (bridge) {
+    openBridge(bridge.id);
+    return;
+  }
   const studio = getAllStudioItems().find(x => x.id === id);
   if (studio) {
-    openModule(studio.id, 'lab');
+    openModule(studio.id);
     return;
   }
   const node = (ATLAS_DATA.nodes || []).find(n => n.node_id === id);
@@ -584,6 +868,159 @@ function openBookmarkedTarget(id) {
   showToast(`未找到对应书签目标：${id}`, 'err');
 }
 window.openBookmarkedTarget = openBookmarkedTarget;
+
+/* ---------------- ACCESSIBLE FIGURE LIGHTBOX ---------------- */
+let lastLightboxTrigger = null;
+const LIGHTBOX_ZOOM_STEPS = [100, 150, 200, 250];
+let lightboxZoomPct = 100;
+
+function setLightboxZoom(pct) {
+  const clamped = LIGHTBOX_ZOOM_STEPS.reduce((best, step) => (
+    Math.abs(step - pct) < Math.abs(best - pct) ? step : best
+  ), 100);
+  lightboxZoomPct = clamped;
+  const imgEl = document.getElementById('lightbox-img');
+  const matEl = document.getElementById('lightbox-img-mat');
+  const resetBtn = document.getElementById('btn-lightbox-zoom-reset');
+  const outBtn = document.getElementById('btn-lightbox-zoom-out');
+  const inBtn = document.getElementById('btn-lightbox-zoom-in');
+  if (imgEl) {
+    if (clamped === 100) {
+      imgEl.style.width = '';
+      imgEl.style.maxWidth = '';
+      imgEl.style.maxHeight = '';
+    } else {
+      imgEl.style.width = `${clamped}%`;
+      imgEl.style.maxWidth = 'none';
+      imgEl.style.maxHeight = 'none';
+    }
+  }
+  if (matEl) {
+    matEl.classList.toggle('is-zoomed', clamped > 100);
+    if (clamped === 100) {
+      matEl.scrollLeft = 0;
+      matEl.scrollTop = 0;
+    }
+  }
+  if (resetBtn) {
+    resetBtn.textContent = `${clamped}%`;
+    resetBtn.setAttribute('aria-label', `当前缩放 ${clamped}%，点击重置为 100%`);
+  }
+  if (outBtn) outBtn.disabled = clamped <= LIGHTBOX_ZOOM_STEPS[0];
+  if (inBtn) inBtn.disabled = clamped >= LIGHTBOX_ZOOM_STEPS[LIGHTBOX_ZOOM_STEPS.length - 1];
+}
+
+function stepLightboxZoom(delta) {
+  const idx = LIGHTBOX_ZOOM_STEPS.indexOf(lightboxZoomPct);
+  const nextIdx = Math.max(0, Math.min(LIGHTBOX_ZOOM_STEPS.length - 1, (idx < 0 ? 0 : idx) + delta));
+  setLightboxZoom(LIGHTBOX_ZOOM_STEPS[nextIdx]);
+}
+
+function openFigureLightbox(idOrPath, fallbackAlt = '', triggerEl = null) {
+  const backdrop = document.getElementById('figure-lightbox-backdrop');
+  const dialog = document.getElementById('figure-lightbox');
+  const imgEl = document.getElementById('lightbox-img');
+  const titleEl = document.getElementById('lightbox-title');
+  const capEl = document.getElementById('lightbox-caption');
+  const ptsEl = document.getElementById('lightbox-points');
+  const metaEl = document.getElementById('lightbox-meta');
+  if (!backdrop || !dialog || !imgEl) return;
+
+  const uri = getMediaDataUri(idOrPath);
+  if (!uri) {
+    showToast('当前图片资源未内嵌，无法放大预览。', 'err');
+    return;
+  }
+  const meta = getMediaMeta(idOrPath);
+  if (backdrop.hidden) {
+    lastLightboxTrigger = triggerEl || document.activeElement;
+  }
+
+  imgEl.src = uri;
+  imgEl.alt = (meta && meta.caption_zh) ? meta.caption_zh : (fallbackAlt || String(idOrPath));
+  setLightboxZoom(100);
+  titleEl.textContent = meta ? `图示放大 · ${meta.id}` : '图示放大查看';
+  capEl.innerHTML = meta && meta.caption_zh ? formatMathHtml(meta.caption_zh) : esc(fallbackAlt || '');
+
+  if (meta && Array.isArray(meta.observation_points_zh) && meta.observation_points_zh.length) {
+    ptsEl.innerHTML = `<strong>看图要点：</strong><ul>${meta.observation_points_zh.map(p => `<li>${formatMathHtml(p)}</li>`).join('')}</ul>`;
+  } else {
+    ptsEl.innerHTML = '';
+  }
+
+  if (meta) {
+    const isOrig = meta.source_type === 'original_svg' || meta.source_type === 'original_diagram';
+    const srcLabel = isOrig ? '原创教学图示' : 'Wikimedia Commons 公开科学素材';
+    const licHtml = meta.license_url
+      ? `<a href="${esc(meta.license_url)}" target="_blank" rel="noopener noreferrer">${esc(meta.license)}</a>`
+      : esc(meta.license || '');
+    const pageHtml = meta.source_url
+      ? ` · <a href="${esc(meta.source_url)}" target="_blank" rel="noopener noreferrer">查看原始页面 ↗</a>`
+      : '';
+    metaEl.innerHTML = `${srcLabel} · 作者：${esc(meta.author || 'Math-Physics Atlas')} · 许可：${licHtml}${pageHtml}`;
+  } else {
+    metaEl.innerHTML = '';
+  }
+
+  backdrop.hidden = false;
+  document.body.style.overflow = 'hidden';
+  const closeBtn = document.getElementById('btn-lightbox-close');
+  if (closeBtn) closeBtn.focus();
+  else dialog.focus();
+}
+window.openFigureLightbox = openFigureLightbox;
+
+function closeFigureLightbox() {
+  const backdrop = document.getElementById('figure-lightbox-backdrop');
+  if (!backdrop || backdrop.hidden) return;
+  backdrop.hidden = true;
+  const imgEl = document.getElementById('lightbox-img');
+  if (imgEl) imgEl.removeAttribute('src');
+  setLightboxZoom(100);
+  const chBackdrop = document.getElementById('chapter-modal-backdrop');
+  if (!chBackdrop || chBackdrop.hidden) {
+    document.body.style.overflow = '';
+  }
+  if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === 'function' && document.contains(lastLightboxTrigger)) {
+    lastLightboxTrigger.focus();
+  }
+  lastLightboxTrigger = null;
+}
+window.closeFigureLightbox = closeFigureLightbox;
+
+function renderFigureCard(figId) {
+  const uri = getMediaDataUri(figId);
+  const meta = getMediaMeta(figId);
+  if (!uri || !meta) return '';
+  const isOrig = meta.source_type === 'original_svg' || meta.source_type === 'original_diagram';
+  const srcLabel = isOrig ? '原创图示' : 'Wikimedia Commons';
+  const licHtml = meta.license_url
+    ? `<a href="${esc(meta.license_url)}" target="_blank" rel="noopener noreferrer">${esc(meta.license)}</a>`
+    : esc(meta.license || '');
+  const srcLink = meta.source_url
+    ? `<a href="${esc(meta.source_url)}" target="_blank" rel="noopener noreferrer">源页面 ↗</a>`
+    : '';
+  const obsPoints = Array.isArray(meta.observation_points_zh) ? meta.observation_points_zh : [];
+  return `<figure class="atlas-figure">
+    <div class="atlas-figure-stage" data-lightbox-id="${esc(meta.id)}" role="button" tabindex="0" aria-label="点击放大查看图示：${esc(meta.caption_zh || meta.id)}">
+      <img src="${uri}" alt="${esc(meta.caption_zh || meta.id)}" loading="lazy">
+      <button type="button" class="figure-zoom-btn" data-lightbox-id="${esc(meta.id)}" aria-label="放大查看 ${esc(meta.id)}">放大看图 ⤢</button>
+    </div>
+    <figcaption class="atlas-figure-caption">
+      <div class="figure-cap-text">${formatMathHtml(meta.caption_zh || meta.id)}</div>
+      ${obsPoints.length ? `<div class="figure-obs-box">
+        <div class="figure-obs-title">看图要点</div>
+        <ul>${obsPoints.map(pt => `<li>${formatMathHtml(pt)}</li>`).join('')}</ul>
+      </div>` : ''}
+      <div class="figure-attr">
+        <span class="badge">${esc(srcLabel)}</span>
+        <span>作者：${esc(meta.author || 'Math-Physics Atlas')}</span>
+        <span>许可：${licHtml}</span>
+        ${srcLink}
+      </div>
+    </figcaption>
+  </figure>`;
+}
 
 /* ---------------- OFFLINE MARKDOWN CHAPTER READER MODAL ---------------- */
 let lastChapterTrigger = null;
@@ -619,6 +1056,22 @@ function isLikelyMarkdownHref(href) {
   return false;
 }
 
+function renderMarkdownImageBlock(altText, rawSrc) {
+  const uri = getMediaDataUri(rawSrc);
+  const meta = getMediaMeta(rawSrc);
+  const caption = altText || (meta && meta.caption_zh) || rawSrc;
+  if (!uri) {
+    return `<p style="font-size:12.5px;color:var(--color-text-muted);">[图示：${esc(caption)}（<code>${esc(rawSrc)}</code>）]</p>`;
+  }
+  const lid = meta ? meta.id : normalizeAssetPath(rawSrc);
+  return `<figure class="md-reader-figure">
+    <div class="md-reader-figure-stage" data-lightbox-id="${esc(lid)}" data-lightbox-alt="${esc(caption)}" role="button" tabindex="0" aria-label="点击放大查看：${esc(caption)}">
+      <img src="${uri}" alt="${esc(caption)}" loading="lazy">
+    </div>
+    <figcaption>${formatMathHtml(caption)}</figcaption>
+  </figure>`;
+}
+
 function renderInlineMarkdown(rawText, currentDocPath) {
   const tokens = [];
   const stash = (html) => {
@@ -635,9 +1088,19 @@ function renderInlineMarkdown(rawText, currentDocPath) {
   };
 
   let s = String(rawText || '');
-  // 1) Inline code spans first (kept literal, XSS-escaped)
+  // 1) Inline code spans first
   s = s.replace(/`([^`]+)`/g, (_m, code) => stash(`<code>${esc(code)}</code>`));
-  // 2) Inline math $...$ protected via lookbehind-free scanner (Safari 15/16 safe; protects conjugate * and intervals)
+  // 2) Inline Markdown images ![alt](src) resolved against ATLAS_DATA.mediaDataUris
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, alt, src) => {
+    const uri = getMediaDataUri(src);
+    if (uri) {
+      const meta = getMediaMeta(src);
+      const lid = meta ? meta.id : normalizeAssetPath(src);
+      return stash(`<span class="md-reader-figure-stage" style="display:inline-block;padding:8px;border-radius:8px;margin:4px 0;" data-lightbox-id="${esc(lid)}" data-lightbox-alt="${esc(alt)}" role="button" tabindex="0" aria-label="点击放大查看：${esc(alt || lid)}"><img src="${uri}" alt="${esc(alt)}" style="max-height:260px;"></span>`);
+    }
+    return stash(`<span>[图：${esc(alt || src)}]</span>`);
+  });
+  // 3) Inline math $...$ (Safari 15/16 lookbehind-free scanner)
   s = (() => {
     let out = '';
     let idx = 0;
@@ -665,14 +1128,14 @@ function renderInlineMarkdown(rawText, currentDocPath) {
     }
     return out;
   })();
-  // 3) Allowlisted inline <br> line break tags only
+  // 4) Allowlisted <br>
   s = s.replace(/<br\s*\/?>/gi, () => stash('<br>'));
-  // 4) Inline links [label](href) — only when href is a real URL, embedded chapter, or file path
+  // 5) Inline links [label](href)
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (fullMatch, label, href) => {
     const chapterTarget = resolveRelativeChapterPath(currentDocPath, href);
     const renderedLabel = restoreTokens(formatMathHtml(label));
     if (chapterTarget) {
-      return stash(`<button type="button" class="btn-outlined btn-sm" style="padding:1px 7px;font-size:12px;" data-open-chapter="${esc(chapterTarget)}">${renderedLabel}</button>`);
+      return stash(`<button type="button" class="btn-outlined btn-sm btn-inline-chip" data-open-chapter="${esc(chapterTarget)}">${renderedLabel}</button>`);
     }
     if (/^(?:https?:|mailto:)/i.test(href)) {
       return stash(`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${renderedLabel}</a>`);
@@ -680,18 +1143,16 @@ function renderInlineMarkdown(rawText, currentDocPath) {
     if (isLikelyMarkdownHref(href)) {
       return stash(`<span>${renderedLabel}</span>`);
     }
-    // Non-link mathematical bracket notation such as 1_[−4, 4](ω): preserve verbatim
     return fullMatch;
   });
-  // 5) Math & XSS escape on remaining plain text
+  // 6) Math & XSS escape on remaining plain text
   s = formatMathHtml(s);
-  // 6) Bold and italic (avoid treating stray math conjugate * as italic)
+  // 7) Bold and italic
   s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*A-Za-z0-9_])\*([^*\n]+?)\*(?![*A-Za-z0-9_])/g, (_m, pre, body) => {
     if (/^\s|\s$/.test(body)) return _m;
     return `${pre}<em>${body}</em>`;
   });
-  // 7) Multi-pass restore for nested stashed HTML tokens (e.g., [`code`](url))
   return restoreTokens(s);
 }
 
@@ -707,24 +1168,13 @@ function splitMarkdownTableRow(line) {
     const ch = trimmed[idx];
     if (ch === '\\' && idx + 1 < trimmed.length) {
       const nxt = trimmed[idx + 1];
-      if (nxt === '|' && !inCode && !inMath) {
-        cur += '|';
-      } else {
-        cur += ch + nxt;
-      }
+      if (nxt === '|' && !inCode && !inMath) cur += '|';
+      else cur += ch + nxt;
       idx++;
       continue;
     }
-    if (ch === '`' && !inMath) {
-      inCode = !inCode;
-      cur += ch;
-      continue;
-    }
-    if (ch === '$' && !inCode) {
-      inMath = !inMath;
-      cur += ch;
-      continue;
-    }
+    if (ch === '`' && !inMath) { inCode = !inCode; cur += ch; continue; }
+    if (ch === '$' && !inCode) { inMath = !inMath; cur += ch; continue; }
     if (ch === '|' && !inCode && !inMath) {
       cells.push(cur.trim());
       cur = '';
@@ -745,19 +1195,23 @@ function renderMarkdownToHtml(mdText, currentDocPath) {
   const isTableSep = (line) => /^\s*\|?(\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$/.test(line);
   const splitTableRow = splitMarkdownTableRow;
   const isBlockBoundary = (trimmedLine) => {
-    return /^(#{1,4}\s+|```|\$\$|>|[-*+]\s+|\d+\.\s+|(-{3,}|\*{3,}|_{3,})$|<details(?:\s+open)?>|<\/details>|<summary>)/i.test(trimmedLine);
+    return /^(#{1,4}\s+|```|\$\$|>|[-*+]\s+|\d+\.\s+|!\[[^\]]*\]\([^)\s]+\)$|(-{3,}|\*{3,}|_{3,})$|<details(?:\s+open)?>|<\/details>|<summary>)/i.test(trimmedLine);
   };
 
   while (i < n) {
     const line = lines[i];
     const trimmed = line.trim();
 
-    if (!trimmed) {
+    if (!trimmed) { i++; continue; }
+
+    // Standalone Markdown image block ![alt](path)
+    const imgLineMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (imgLineMatch) {
+      html.push(renderMarkdownImageBlock(imgLineMatch[1], imgLineMatch[2]));
       i++;
       continue;
     }
 
-    // Allowlisted collapsible <details> / </details> / <summary>...</summary> blocks
     const detailsOpenMatch = trimmed.match(/^<details(\s+open)?>$/i);
     if (detailsOpenMatch) {
       html.push(detailsOpenMatch[1] ? '<details class="md-details" open>' : '<details class="md-details">');
@@ -777,7 +1231,6 @@ function renderMarkdownToHtml(mdText, currentDocPath) {
       continue;
     }
 
-    // Fenced code blocks
     if (/^```/.test(trimmed)) {
       const codeLines = [];
       i++;
@@ -790,7 +1243,6 @@ function renderMarkdownToHtml(mdText, currentDocPath) {
       continue;
     }
 
-    // Display math blocks $$ ... $$
     if (/^\$\$/.test(trimmed)) {
       const mathLines = [];
       if (trimmed.length > 2 && trimmed.endsWith('$$') && trimmed !== '$$') {
@@ -813,7 +1265,6 @@ function renderMarkdownToHtml(mdText, currentDocPath) {
       continue;
     }
 
-    // Headings
     const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
     if (hMatch) {
       const lvl = hMatch[1].length;
@@ -822,25 +1273,64 @@ function renderMarkdownToHtml(mdText, currentDocPath) {
       continue;
     }
 
-    // Horizontal rule
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
       html.push('<hr>');
       i++;
       continue;
     }
 
-    // Blockquote
     if (trimmed.startsWith('>')) {
       const bq = [];
       while (i < n && lines[i].trim().startsWith('>')) {
         bq.push(lines[i].trim().replace(/^>\s?/, ''));
         i++;
       }
-      html.push(`<blockquote>${bq.map(l => renderInlineMarkdown(l, currentDocPath)).join('<br>')}</blockquote>`);
+      const bqParts = [];
+      let bqInline = [];
+      const flushBqInline = () => {
+        if (bqInline.length) {
+          bqParts.push(bqInline.map(l => renderInlineMarkdown(l, currentDocPath)).join('<br>'));
+          bqInline = [];
+        }
+      };
+      let bi = 0;
+      while (bi < bq.length) {
+        const bTrim = bq[bi].trim();
+        if (/^\$\$/.test(bTrim)) {
+          flushBqInline();
+          const bMath = [];
+          if (bTrim.length > 2 && bTrim.endsWith('$$') && bTrim !== '$$') {
+            bMath.push(bTrim.slice(2, -2).trim());
+            bi++;
+          } else {
+            if (bTrim.length > 2) bMath.push(bTrim.slice(2));
+            bi++;
+            while (bi < bq.length && !bq[bi].trim().endsWith('$$')) {
+              bMath.push(bq[bi]);
+              bi++;
+            }
+            if (bi < bq.length) {
+              const lastB = bq[bi].trim();
+              if (lastB.length > 2) bMath.push(lastB.slice(0, -2));
+              bi++;
+            }
+          }
+          bqParts.push(`<div class="md-math-block">${formatMathHtml(bMath.join('\n').trim())}</div>`);
+          continue;
+        }
+        if (!bTrim) {
+          flushBqInline();
+          bi++;
+          continue;
+        }
+        bqInline.push(bq[bi]);
+        bi++;
+      }
+      flushBqInline();
+      html.push(`<blockquote>${bqParts.join('<br>')}</blockquote>`);
       continue;
     }
 
-    // Pipe table
     if (trimmed.includes('|') && i + 1 < n && isTableSep(lines[i + 1])) {
       const headers = splitTableRow(lines[i]);
       i += 2;
@@ -853,35 +1343,54 @@ function renderMarkdownToHtml(mdText, currentDocPath) {
       continue;
     }
 
-    // Unordered list
-    if (/^[-*+]\s+/.test(trimmed)) {
-      const items = [];
-      while (i < n && /^\s*[-*+]\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^\s*[-*+]\s+/, ''));
+    if (/^([-*+]|\d+\.)\s+/.test(trimmed)) {
+      const stack = [];
+      const outList = [];
+      const closeTopList = () => {
+        const top = stack.pop();
+        if (top.liOpen) outList.push('</li>');
+        outList.push(`</${top.tag}>`);
+      };
+      while (i < n) {
+        const m = lines[i].match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+        if (!m) break;
+        const indent = m[1].replace(/\t/g, '  ').length;
+        const tag = /^\d+\.$/.test(m[2]) ? 'ol' : 'ul';
+        const content = m[3];
+        if (!stack.length) {
+          outList.push(`<${tag}>`);
+          stack.push({ tag, indent, liOpen: false });
+        } else {
+          let top = stack[stack.length - 1];
+          if (indent > top.indent) {
+            outList.push(`<${tag}>`);
+            stack.push({ tag, indent, liOpen: false });
+          } else {
+            while (stack.length > 1 && indent < stack[stack.length - 1].indent) {
+              closeTopList();
+            }
+            top = stack[stack.length - 1];
+            if (top.tag !== tag) {
+              closeTopList();
+              outList.push(`<${tag}>`);
+              stack.push({ tag, indent, liOpen: false });
+            } else if (top.liOpen) {
+              outList.push('</li>');
+              top.liOpen = false;
+            }
+          }
+        }
+        outList.push(`<li>${renderInlineMarkdown(content, currentDocPath)}`);
+        stack[stack.length - 1].liOpen = true;
         i++;
       }
-      html.push(`<ul>${items.map(it => `<li>${renderInlineMarkdown(it, currentDocPath)}</li>`).join('')}</ul>`);
+      while (stack.length) closeTopList();
+      html.push(outList.join(''));
       continue;
     }
 
-    // Ordered list
-    if (/^\d+\.\s+/.test(trimmed)) {
-      const items = [];
-      while (i < n && /^\s*\d+\.\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^\s*\d+\.\s+/, ''));
-        i++;
-      }
-      html.push(`<ol>${items.map(it => `<li>${renderInlineMarkdown(it, currentDocPath)}</li>`).join('')}</ol>`);
-      continue;
-    }
-
-    // Paragraph
     const para = [];
-    while (
-      i < n &&
-      lines[i].trim() &&
-      !isBlockBoundary(lines[i].trim())
-    ) {
+    while (i < n && lines[i].trim() && !isBlockBoundary(lines[i].trim())) {
       if (lines[i].includes('|') && i + 1 < n && isTableSep(lines[i + 1])) break;
       para.push(lines[i].trim());
       i++;
@@ -897,6 +1406,28 @@ function getFocusableIn(container) {
   return Array.from(container.querySelectorAll(
     'a[href]:not([hidden]), button:not([disabled]):not([hidden]), summary:not([hidden]), input:not([disabled]):not([hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
   )).filter(el => el.offsetParent !== null);
+}
+
+function trapDialogFocus(e, dialogEl) {
+  if (e.key !== 'Tab' || !dialogEl) return;
+  const focusables = getFocusableIn(dialogEl);
+  if (!focusables.length) {
+    e.preventDefault();
+    dialogEl.focus();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (!dialogEl.contains(document.activeElement)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  } else if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 
 function openChapterReader(docPath, triggerEl = null) {
@@ -919,11 +1450,12 @@ function openChapterReader(docPath, triggerEl = null) {
     lastChapterTrigger = triggerEl || document.activeElement;
   }
 
-  const isPrimerCh = String(entry.ch || '').startsWith('PR');
+  const chStr = String(entry.ch || '');
+  const badgeCls = chStr.startsWith('B') ? 'badge-bridge' : (chStr.startsWith('PR') ? 'badge-primer' : 'badge-math');
   badgesEl.innerHTML = `
-    <span class="badge ${isPrimerCh ? 'badge-primer' : 'badge-math'}">章节 ${esc(entry.ch || '')}</span>
+    <span class="badge ${badgeCls}">章节 ${esc(chStr)}</span>
     <span class="badge">${esc(entry.mods || '')}</span>
-    <span class="badge badge-ok">100% 离线内置全文</span>`;
+    <span class="badge badge-ok">100% 离线图文全文</span>`;
   titleEl.textContent = entry.title || entry.path;
   pathEl.innerHTML = `仓库路径：<code class="path-code">${esc(entry.path)}</code>`;
 
@@ -952,7 +1484,10 @@ function closeChapterReader() {
   const backdrop = document.getElementById('chapter-modal-backdrop');
   if (!backdrop || backdrop.hidden) return;
   backdrop.hidden = true;
-  document.body.style.overflow = '';
+  const lbBackdrop = document.getElementById('figure-lightbox-backdrop');
+  if (!lbBackdrop || lbBackdrop.hidden) {
+    document.body.style.overflow = '';
+  }
   if (lastChapterTrigger && typeof lastChapterTrigger.focus === 'function' && document.contains(lastChapterTrigger)) {
     lastChapterTrigger.focus();
   }
@@ -962,16 +1497,18 @@ window.closeChapterReader = closeChapterReader;
 
 /* ---------------- RUNTIME UI STATE & URL HASH ROUTING ---------------- */
 let currentView = 'hub';
-let activeModuleId = 'M01';
-let activeSubTab = 'lab';
+let activeModuleId = 'PR01';
+let returnUnitId = null;
 let activeLabRedraw = null;
 let isApplyingHash = false;
+let lessonTocObserver = null;
+let sidebarFilterQuery = '';
 
 const GRAPH_STATE = {
   query: '',
   domain: 'ALL',
   tier: 'ALL',
-  edges: { prerequisite: true, tool_for: true, analogy: true, primer_for: true },
+  edges: { prerequisite: true, tool_for: true, analogy: true, primer_for: true, bridge_for: true },
   selectedNodeId: null,
   zoom: 1.0
 };
@@ -983,8 +1520,10 @@ function buildCurrentHash() {
     return GRAPH_STATE.selectedNodeId ? `#graph/${encodeURIComponent(GRAPH_STATE.selectedNodeId)}` : '#graph';
   }
   if (currentView === 'modules') {
-    const tabPart = activeSubTab && activeSubTab !== 'lab' ? `/${encodeURIComponent(activeSubTab)}` : '';
-    return `#modules/${encodeURIComponent(activeModuleId)}${tabPart}`;
+    if (String(activeModuleId || '').startsWith('B')) {
+      return `#bridges/${encodeURIComponent(activeModuleId)}`;
+    }
+    return `#modules/${encodeURIComponent(activeModuleId)}`;
   }
   if (currentView === 'quiz') {
     if (QUIZ_STATE.moduleId !== 'ALL') {
@@ -1005,10 +1544,10 @@ function syncUrlHash() {
     if (window.history && typeof window.history.replaceState === 'function') {
       window.history.replaceState(null, '', target);
     } else {
-      window.location.hash = target;
+      window.location.replace(target);
     }
   } catch (e) {
-    try { window.location.hash = target; } catch (_err) {}
+    try { window.location.replace(target); } catch (_err) {}
   }
 }
 
@@ -1021,6 +1560,18 @@ function applyHashRoute() {
   if (!parts.length) return false;
 
   const view = parts[0];
+  if (view === 'bridges') {
+    const reqId = parts[1] || 'B01';
+    if (getBridges().some(b => b.id === reqId)) {
+      isApplyingHash = true;
+      try {
+        activeModuleId = reqId;
+        switchView('modules', false);
+      } finally { isApplyingHash = false; }
+      return true;
+    }
+    return false;
+  }
   if (!['hub', 'graph', 'modules', 'quiz', 'refs'].includes(view)) return false;
 
   isApplyingHash = true;
@@ -1032,10 +1583,8 @@ function applyHashRoute() {
       switchView('graph', false);
     } else if (view === 'modules') {
       const reqMod = parts[1] || activeModuleId;
-      const validMod = getAllStudioItems().some(x => x.id === reqMod);
-      if (validMod) activeModuleId = reqMod;
-      const reqTab = parts[2] || 'lab';
-      activeSubTab = ['lab', 'theory', 'examples', 'pitfalls'].includes(reqTab) ? reqTab : 'lab';
+      const validUnit = getAllReadableItems().some(x => x.id === reqMod);
+      if (validUnit) activeModuleId = reqMod;
       switchView('modules', false);
     } else if (view === 'quiz') {
       const quizzes = ATLAS_DATA.content.quizzes || [];
@@ -1089,15 +1638,24 @@ function setReadingMode(mode, announce = false, restoreFocusSelector = null) {
   }
   if (announce) {
     showToast(APP_STATE.readingMode === 'public'
-      ? '已切换为「直觉导读（公众友好）」：突出生活引子与交互实验，完整推导折叠按需展开。'
-      : '已切换为「完整推导（研究生深度）」：全部推导步骤与误区反例默认展开。');
+      ? '已切换为「高中入门」：突出生活直觉与互动实验，高阶推导按需展开。'
+      : '已切换为「完整推导」：三阶深化、全部零跳步推导与定量反例默认展开。');
   }
 }
 window.setReadingMode = setReadingMode;
 
 /* ---------------- NAVIGATION ---------------- */
+function scrollToTopSmooth() {
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+}
+
 function switchView(viewId, updateHash = true) {
   currentView = viewId;
+  if (viewId !== 'modules' && lessonTocObserver) {
+    lessonTocObserver.disconnect();
+    lessonTocObserver = null;
+  }
   document.querySelectorAll('.nav-tab').forEach(b => {
     const isAct = b.dataset.view === viewId;
     b.classList.toggle('active', isAct);
@@ -1118,26 +1676,107 @@ function switchView(viewId, updateHash = true) {
 }
 window.switchView = switchView;
 
-function openModule(modId, subTab = 'lab', focusSidebar = false) {
+function openModule(modId, jumpAnchor = null, focusSidebar = false) {
+  if (String(modId || '').startsWith('B')) {
+    openBridge(modId, null, focusSidebar);
+    return;
+  }
   activeModuleId = modId;
-  activeSubTab = subTab;
+  returnUnitId = null;
   switchView('modules');
   if (focusSidebar) {
     const activeBtn = document.querySelector(`.mod-nav-btn[data-mod-nav="${cssEscape(modId)}"]`);
     if (activeBtn) activeBtn.focus();
+  } else if (jumpAnchor && typeof jumpAnchor === 'string' && jumpAnchor.startsWith('sec-')) {
+    const target = document.getElementById(jumpAnchor);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else scrollToTopSmooth();
   } else {
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+    scrollToTopSmooth();
   }
 }
 window.openModule = openModule;
 
-function openPrimer(primerId, subTab = 'lab') {
-  openModule(primerId, subTab);
+function openPrimer(primerId, jumpAnchor = null) {
+  openModule(primerId, jumpAnchor);
 }
 window.openPrimer = openPrimer;
 
-/* ---------------- VIEW 1: HUB & LEARNING PATHS ---------------- */
+function openBridge(bridgeId, fromUnitId = null, focusSidebar = false) {
+  const wasBridgeInStudio = currentView === 'modules' && String(activeModuleId || '').startsWith('B');
+  activeModuleId = bridgeId;
+  if (fromUnitId) {
+    returnUnitId = fromUnitId;
+  } else if (!wasBridgeInStudio) {
+    returnUnitId = null;
+  }
+  switchView('modules');
+  if (focusSidebar) {
+    const activeBtn = document.querySelector(`.mod-nav-btn[data-mod-nav="${cssEscape(bridgeId)}"]`);
+    if (activeBtn) activeBtn.focus();
+  } else {
+    scrollToTopSmooth();
+  }
+}
+window.openBridge = openBridge;
+
+function startHighSchoolPath() {
+  openPrimer('PR01');
+}
+window.startHighSchoolPath = startHighSchoolPath;
+
+function scrollToLessonSection(secId) {
+  const el = document.getElementById(secId);
+  if (!el) return;
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+}
+window.scrollToLessonSection = scrollToLessonSection;
+
+function bindLessonTocSpy(ws) {
+  if (lessonTocObserver) {
+    lessonTocObserver.disconnect();
+    lessonTocObserver = null;
+  }
+  if (!ws || typeof IntersectionObserver !== 'function') return;
+  const pills = Array.from(ws.querySelectorAll('.lesson-mini-toc .toc-pill[data-toc-target]'));
+  if (!pills.length) return;
+  const sections = [];
+  pills.forEach(p => {
+    const targetId = p.dataset.tocTarget;
+    const sec = targetId ? ws.querySelector('#' + cssEscape(targetId)) : null;
+    if (sec) {
+      p.hidden = false;
+      sections.push(sec);
+    } else {
+      p.hidden = true;
+    }
+  });
+  if (!sections.length) return;
+  const setActive = (activeId) => {
+    pills.forEach(p => {
+      const isAct = p.dataset.tocTarget === activeId;
+      p.classList.toggle('active', isAct);
+      if (isAct) p.setAttribute('aria-current', 'location');
+      else p.removeAttribute('aria-current');
+    });
+  };
+  setActive(sections[0].id);
+  const visible = new Set();
+  lessonTocObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) visible.add(entry.target.id);
+      else visible.delete(entry.target.id);
+    });
+    if (visible.size) {
+      const firstVis = sections.find(s => visible.has(s.id));
+      if (firstVis) setActive(firstVis.id);
+    }
+  }, { rootMargin: '-130px 0px -60% 0px', threshold: 0 });
+  sections.forEach(sec => lessonTocObserver.observe(sec));
+}
+
+/* ---------------- VIEW 1: EDITORIAL COURSE HOME ---------------- */
 function renderHubBookmarks() {
   const card = document.getElementById('hub-bookmarks-card');
   const tiles = document.getElementById('hub-bookmark-tiles');
@@ -1151,15 +1790,28 @@ function renderHubBookmarks() {
     return;
   }
 
+  const bridges = getBridges();
   const studioItems = getAllStudioItems();
   const nodes = ATLAS_DATA.nodes || [];
   const validEntries = [];
   list.forEach(id => {
+    const br = bridges.find(b => b.id === id);
+    if (br) {
+      validEntries.push({
+        id: br.id,
+        kind: '高中桥接',
+        domain: 'hs_bridge',
+        tier: br.tier || 'L0',
+        title: br.title || br.id,
+        desc: br.hsStartingPoint || br.intuition || ''
+      });
+      return;
+    }
     const mod = studioItems.find(x => x.id === id);
     if (mod) {
       validEntries.push({
         id: mod.id,
-        kind: mod.id.startsWith('PR') ? '前导热身' : '交互模块',
+        kind: mod.id.startsWith('PR') ? '前导课' : '核心互动课',
         domain: mod.domain || 'math',
         tier: mod.tier || 'L1',
         title: mod.title || mod.id,
@@ -1172,7 +1824,7 @@ function renderHubBookmarks() {
       validEntries.push({
         id: node.node_id,
         kind: '图谱节点',
-        domain: node.domain || 'math',
+        domain: normalizeDomainKey(node.domain),
         tier: node.tier || 'L1',
         title: node.label_zh || node.node_id,
         desc: node.one_liner || ''
@@ -1203,115 +1855,245 @@ function renderHubBookmarks() {
 }
 
 function renderHub() {
+  const bridges = getBridges();
   const primers = getPrimers();
-  const mods = ATLAS_DATA.content.modules || [];
-  const nodes = ATLAS_DATA.nodes || [];
-  const edges = ATLAS_DATA.edges || [];
-  const quizzes = ATLAS_DATA.content.quizzes || [];
-  const refs = ATLAS_DATA.references || [];
+  const mods = (ATLAS_DATA && ATLAS_DATA.content && ATLAS_DATA.content.modules) || [];
+  const quizzes = (ATLAS_DATA && ATLAS_DATA.content && ATLAS_DATA.content.quizzes) || [];
+  const mediaList = getMediaList();
+  const allUnits = [...bridges, ...primers, ...mods];
 
-  const pathIds = Array.from(new Set((ATLAS_DATA.paths || []).map(r => r.path_id)));
+  // Progress stats in Hero
+  const doneUnitsCount = allUnits.filter(u => isUnitCompleted(u.id)).length;
+  const quizOkCount = quizzes.filter(q => APP_STATE.quizAnswers[q.id] === q.answerIndex).length;
+  const totalPct = allUnits.length ? Math.round((doneUnitsCount / allUnits.length) * 100) : 0;
 
-  document.getElementById('hub-kpis').innerHTML = `
-    <div class="kpi-item"><div class="kpi-value">${primers.length} + ${mods.length}</div><div class="kpi-label">前导热身 (PR01–04) + 核心模块 (M01–12)</div></div>
-    <div class="kpi-item"><div class="kpi-value">${nodes.length}</div><div class="kpi-label">知识图谱概念节点（键盘可导航）</div></div>
-    <div class="kpi-item"><div class="kpi-value">${edges.length}</div><div class="kpi-label">先修 / 工具 / 同构 / 前导关系边</div></div>
-    <div class="kpi-item"><div class="kpi-value">${quizzes.length}</div><div class="kpi-label">分层诊断题（含即时解析与验证跳转）</div></div>
-    <div class="kpi-item"><div class="kpi-value">${pathIds.length} / ${refs.length}</div><div class="kpi-label">分级路径 (P0–P4) / 许可核验来源</div></div>`;
+  const kpiHost = document.getElementById('hub-kpis');
+  if (kpiHost) {
+    kpiHost.innerHTML = `
+      <div class="hero-progress-stats">
+        <span>已学单元：<strong>${doneUnitsCount} / ${allUnits.length}</strong> (${totalPct}%)</span>
+        <span>诊断自测掌握：<strong>${quizOkCount} / ${quizzes.length}</strong></span>
+        <span>离线高清图示：<strong>${mediaList.length}</strong> 幅</span>
+        <span>实时实验台：<strong>16</strong> 组</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuenow="${totalPct}" aria-valuemin="0" aria-valuemax="100" aria-label="全书单元学习进度">
+        <div class="progress-fill" style="width:${totalPct}%;"></div>
+      </div>`;
+  }
+
+  // Hero Right-Side Roadmap Visual
+  const roadmapHost = document.getElementById('hub-hero-roadmap');
+  if (roadmapHost) {
+    const rmUri = getMediaDataUri('diag_hs_to_grad_roadmap');
+    const rmMeta = getMediaMeta('diag_hs_to_grad_roadmap');
+    if (rmUri) {
+      roadmapHost.innerHTML = `
+        <div class="hero-roadmap-frame" data-lightbox-id="diag_hs_to_grad_roadmap" role="button" tabindex="0" aria-label="点击放大查看从高中到研究生完整学习路线图">
+          <img src="${rmUri}" alt="${esc((rmMeta && rmMeta.caption_zh) || '高中到研究生数理零跳跃学习路线图')}">
+        </div>
+        <div class="hero-roadmap-cap">
+          <span>学习路线全景图：高中起点 → B01–B06 桥接 → 核心互动课</span>
+          <button type="button" class="btn-outlined btn-sm btn-compact" data-lightbox-id="diag_hs_to_grad_roadmap">放大看图 ⤢</button>
+        </div>`;
+    }
+  }
 
   renderHubBookmarks();
 
-  // 4 Built-in Standalone Primers
-  document.getElementById('hub-primer-tiles').innerHTML = primers.map(p => {
-    const hookText = APP_STATE.readingMode === 'public' && p.publicHook ? p.publicHook : p.intuition;
-    const pQs = quizzes.filter(q => q.moduleId === p.id);
-    const pOk = pQs.filter(q => APP_STATE.quizAnswers[q.id] === q.answerIndex).length;
-    const rightLabel = pQs.length ? `自测 ${pOk}/${pQs.length} →` : '进入微实验 →';
-    return `<button type="button" class="tile-card primer-tile" onclick="openPrimer('${esc(p.id)}')">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;">
-        <span class="badge badge-primer">${isBookmarked(p.id) ? '★ ' : ''}${esc(p.id)} · 前导热身</span>
-        <span class="badge badge-${esc(p.tier || 'L0')}">${esc(p.tier || 'L0')}</span>
-      </div>
-      <div style="font-size:13.5px;font-weight:600;color:var(--color-text-primary);">${esc(p.title)}</div>
-      <div style="font-size:12px;color:var(--color-text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${formatMathHtml(hookText)}</div>
-      <div style="margin-top:auto;display:flex;justify-content:space-between;width:100%;font-size:11.5px;color:var(--color-text-muted);padding-top:4px;">
-        <span>约 ${p.readMinutes || 10} 分钟</span>
-        <span style="color:var(--dom-primer);font-family:var(--font-mono);font-weight:600;">${rightLabel}</span>
-      </div>
-    </button>`;
-  }).join('');
+  // Section 1: 6 High-School Bridge Micro-Courses (B01-B06)
+  const bridgeHost = document.getElementById('hub-bridge-tiles');
+  if (bridgeHost) {
+    bridgeHost.innerHTML = bridges.map(b => {
+      const leadFid = pickLeadFigureId(b.id, b.figureIds);
+      const thumbUri = leadFid ? getMediaDataUri(leadFid) : '';
+      const done = isUnitCompleted(b.id);
+      const unlocks = Array.isArray(b.unlocksModules) ? b.unlocksModules.slice(0, 4) : [];
+      return `<button type="button" class="bridge-card" onclick="openBridge('${esc(b.id)}')">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;">
+          <span class="badge badge-bridge">${done ? '✓ ' : ''}${isBookmarked(b.id) ? '★ ' : ''}${esc(b.id)} · 高中桥接</span>
+          <span class="badge">约 ${esc(b.readMinutes || 10)} 分钟</span>
+        </div>
+        ${thumbUri ? `<div class="bridge-card-thumb"><img src="${thumbUri}" alt="${esc(b.title)}" loading="lazy"></div>` : ''}
+        <div class="bridge-card-title">${esc(b.title)}</div>
+        <div class="bridge-card-start">${formatMathHtml(b.hsStartingPoint || b.publicHook || '')}</div>
+        <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;padding-top:6px;flex-wrap:wrap;">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${unlocks.map(u => `<span class="badge" style="font-size:10.5px;">解锁 ${esc(u)}</span>`).join('')}
+          </div>
+          <span style="color:var(--dom-bridge);font-family:var(--font-mono);font-size:12px;font-weight:700;">开始补课 →</span>
+        </div>
+      </button>`;
+    }).join('');
+  }
 
-  // 12 Core Modules quick-launch tiles
-  document.getElementById('hub-module-tiles').innerHTML = mods.map(m => {
-    const dm = DOMAIN_META[m.domain] || DOMAIN_META.math;
-    const modQs = quizzes.filter(q => q.moduleId === m.id);
-    const okCount = modQs.filter(q => APP_STATE.quizAnswers[q.id] === q.answerIndex).length;
-    const preview = (APP_STATE.readingMode === 'public' && (m.publicHook || m.public_hook))
-      ? (m.publicHook || m.public_hook)
-      : m.intuition;
-    return `<button type="button" class="tile-card" onclick="openModule('${esc(m.id)}')">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;">
-        <span class="badge ${dm.badge}">${isBookmarked(m.id) ? '★ ' : ''}${esc(m.id)} · ${dm.label}</span>
-        <span class="badge badge-${esc(m.tier)}">${esc(m.tier)}</span>
-      </div>
-      <div style="font-size:13.5px;font-weight:600;color:var(--color-text-primary);">${esc(m.title)}</div>
-      <div style="font-size:12px;color:var(--color-text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${formatMathHtml(preview)}</div>
-      <div style="margin-top:auto;display:flex;justify-content:space-between;width:100%;font-size:11.5px;color:var(--color-text-muted);padding-top:4px;">
-        <span>约 ${m.readMinutes} 分钟</span>
-        <span style="color:var(--color-primary);font-family:var(--font-mono);font-weight:600;">自测 ${okCount}/${modQs.length} →</span>
-      </div>
-    </button>`;
-  }).join('');
+  // Section 2: 4 Scientific Thinking Primers (PR01-PR04) in 2x2 editorial feature cards
+  const primerHost = document.getElementById('hub-primer-tiles');
+  if (primerHost) {
+    primerHost.innerHTML = primers.map(p => {
+      const guide = getLessonGuide(p.id);
+      const leadFid = pickLeadFigureId(p.id, guide ? guide.figureIds : []);
+      const thumbUri = leadFid ? getMediaDataUri(leadFid) : '';
+      const hookText = p.publicHook || p.intuition || '';
+      const pQs = quizzes.filter(q => q.moduleId === p.id);
+      const pOk = pQs.filter(q => APP_STATE.quizAnswers[q.id] === q.answerIndex).length;
+      const done = isUnitCompleted(p.id);
+      return `<article class="primer-feature-card">
+        <div class="primer-thumb-mat">
+          ${thumbUri ? `<img src="${thumbUri}" alt="${esc(p.title)}" loading="lazy">` : `<span class="badge badge-primer">${esc(p.id)}</span>`}
+        </div>
+        <div class="primer-feature-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-primer">${done ? '✓ ' : ''}${isBookmarked(p.id) ? '★ ' : ''}${esc(p.id)} · 科学思维前导</span>
+            <span class="badge badge-L0">L0 · 自测 ${pOk}/${pQs.length}</span>
+          </div>
+          <h3 style="margin:0;font-size:15.5px;line-height:1.35;">${esc(p.title)}</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--color-text-secondary);line-height:1.58;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${formatMathHtml(hookText)}</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;">
+            <span style="font-size:11.5px;color:var(--color-text-muted);">约 ${esc(p.readMinutes || 15)} 分钟 · 含 POE 实验</span>
+            <button type="button" class="btn-tonal btn-sm" onclick="openPrimer('${esc(p.id)}')">进入精读与实验 →</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  }
 
-  // 5 Tiered Learning Paths (P0-P4) grouped by path_id
+  // Section 3: 12 Core Modules grouped cleanly into 3 tracks
+  const tracks = [
+    {
+      title: '基础数学核心（M01–M05）',
+      desc: '线性变换与 SVD、多元微积分、矢量场论、复平面相量与概率统计底座',
+      ids: ['M01', 'M02', 'M03', 'M04', 'M05'],
+      colsClass: 'syllabus-grid'
+    },
+    {
+      title: '波动、方程与经典物理（M06–M09）',
+      desc: '傅里叶频谱、常微分动力系统、分析力学对称性与热学统计物理',
+      ids: ['M06', 'M07', 'M08', 'M09'],
+      colsClass: 'syllabus-grid'
+    },
+    {
+      title: '现代物理与科学测量（M10–M12）',
+      desc: '基础量子力学隧穿、科学测量误差诊断与跨学科大统一数学同构',
+      ids: ['M10', 'M11', 'M12'],
+      colsClass: 'syllabus-grid syllabus-grid--3'
+    }
+  ];
+
+  const modHost = document.getElementById('hub-module-tiles');
+  if (modHost) {
+    modHost.innerHTML = tracks.map(tr => {
+      const trMods = tr.ids.map(id => mods.find(m => m.id === id)).filter(Boolean);
+      return `<div class="syllabus-track">
+        <div class="syllabus-track-header">
+          <h3 class="syllabus-track-title">${esc(tr.title)}</h3>
+          <span class="syllabus-track-desc">${esc(tr.desc)}</span>
+        </div>
+        <div class="${tr.colsClass}">
+          ${trMods.map(m => {
+            const dm = DOMAIN_META[m.domain] || DOMAIN_META.math;
+            const guide = getLessonGuide(m.id);
+            const leadFid = pickLeadFigureId(m.id, guide ? guide.figureIds : []);
+            const thumbUri = leadFid ? getMediaDataUri(leadFid) : '';
+            const modQs = quizzes.filter(q => q.moduleId === m.id);
+            const okCount = modQs.filter(q => APP_STATE.quizAnswers[q.id] === q.answerIndex).length;
+            const done = isUnitCompleted(m.id);
+            const preview = (m.publicHook || m.public_hook || m.intuition || '');
+            return `<button type="button" class="course-card" onclick="openModule('${esc(m.id)}')">
+              <div class="course-card-thumb">
+                ${thumbUri ? `<img src="${thumbUri}" alt="${esc(m.title)}" loading="lazy">` : `<span class="badge ${dm.badge}">${esc(m.id)}</span>`}
+              </div>
+              <div class="course-card-body">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <span class="badge ${dm.badge}">${done ? '✓ ' : ''}${isBookmarked(m.id) ? '★ ' : ''}${esc(m.id)} · ${dm.label}</span>
+                  <span class="badge badge-${esc(m.tier)}">${esc(m.tier)}</span>
+                </div>
+                <div class="course-card-title">${esc(m.title)}</div>
+                <div class="course-card-hook">${formatMathHtml(preview)}</div>
+                <div class="course-card-foot">
+                  <span>约 ${esc(m.readMinutes || 20)} 分钟</span>
+                  <span style="color:var(--color-primary);font-family:var(--font-mono);font-weight:700;">自测 ${okCount}/${modQs.length} →</span>
+                </div>
+              </div>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Section 4: Tiered Learning Paths (P5 Featured on Top + P0-P4)
   const pathMap = {};
   (ATLAS_DATA.paths || []).forEach(row => {
     if (!pathMap[row.path_id]) pathMap[row.path_id] = { meta: row, steps: [] };
     pathMap[row.path_id].steps.push(row);
   });
-  const sortedPaths = Object.values(pathMap).sort((a, b) => String(a.meta.path_id).localeCompare(String(b.meta.path_id)));
-  document.getElementById('hub-paths-grid').innerHTML = sortedPaths.map(p => {
-    const steps = p.steps.sort((a, b) => Number(a.step_order) - Number(b.step_order));
+  const allPathObjs = Object.values(pathMap);
+  const p5Path = allPathObjs.find(p => p.meta.path_id === 'P5');
+  const otherPaths = allPathObjs
+    .filter(p => p.meta.path_id !== 'P5')
+    .sort((a, b) => String(a.meta.path_id).localeCompare(String(b.meta.path_id)));
+
+  const renderPathCard = (p, featured = false) => {
+    const steps = p.steps.slice().sort((a, b) => Number(a.step_order) - Number(b.step_order));
     const done = steps.filter(s => APP_STATE.checkedSteps[s.path_id + '_' + s.step_order]).length;
     const pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
-    return `<div class="path-card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+    const stepsHtml = steps.map(s => {
+      const key = s.path_id + '_' + s.step_order;
+      const tid = s.target_id || s.module_or_companion_id || '';
+      const isBridge = tid.startsWith('B');
+      const isPrimer = tid.startsWith('PR');
+      const isMod = tid.startsWith('M');
+      const checked = !!APP_STATE.checkedSteps[key];
+      const badgeCls = isBridge ? 'badge-bridge' : (isPrimer ? 'badge-primer' : (isMod ? 'badge-math' : 'badge'));
+      const cbId = 'step-cb-' + key.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const actionBtn = isBridge
+        ? `<button type="button" class="btn-outlined btn-sm btn-compact btn-push-right" onclick="openBridge('${esc(tid)}')">进入桥接</button>`
+        : (isPrimer
+          ? `<button type="button" class="btn-outlined btn-sm btn-compact btn-push-right" onclick="openPrimer('${esc(tid)}')">进入前导</button>`
+          : (isMod
+            ? `<button type="button" class="btn-outlined btn-sm btn-compact btn-push-right" onclick="openModule('${esc(tid)}')">进入精读</button>`
+            : ''));
+      return `<div class="path-step">
+        <input type="checkbox" id="${esc(cbId)}" ${checked ? 'checked' : ''} data-step-key="${esc(key)}">
+        <div class="path-step-body">
+          <div class="path-step-title">
+            <label for="${esc(cbId)}" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="badge ${badgeCls}">${esc(tid)}</span>
+              <span>${esc(s.step_title)}</span>
+            </label>
+            ${actionBtn}
+          </div>
+          <div class="path-step-meta">目标：${formatMathHtml(s.goal)}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<div class="path-card ${featured ? 'path-card--featured' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
         <div>
-          <div style="font-size:15px;font-weight:600;">${esc(p.meta.path_id)}｜${esc(p.meta.path_name)}</div>
-          <div style="font-size:12px;color:var(--color-text-muted);margin-top:2px;">适用：${esc(p.meta.target_audience)} · 建议 ${esc(p.meta.estimated_hours)} 学时</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${featured ? '<span class="badge badge-bridge">推荐新手起点</span>' : ''}
+            <span style="font-size:16px;font-weight:700;">${esc(p.meta.path_id)}｜${esc(p.meta.path_name)}</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--color-text-muted);margin-top:3px;">适用：${esc(p.meta.target_audience)} · 建议 ${esc(p.meta.estimated_hours)} 学时</div>
         </div>
         <span class="badge" style="color:var(--color-primary);">${done}/${steps.length} (${pct}%)</span>
       </div>
       <div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(p.meta.path_name)}完成进度">
         <div class="progress-fill" style="width:${pct}%;"></div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        ${steps.map(s => {
-          const key = s.path_id + '_' + s.step_order;
-          const tid = s.target_id || s.module_or_companion_id || '';
-          const isPrimer = tid.startsWith('PR');
-          const isMod = tid.startsWith('M');
-          const checked = !!APP_STATE.checkedSteps[key];
-          const badgeCls = isPrimer ? 'badge-primer' : (isMod ? 'badge-math' : 'badge');
-          const cbId = 'step-cb-' + key.replace(/[^a-zA-Z0-9_-]/g, '_');
-          return `<div class="path-step">
-            <input type="checkbox" id="${esc(cbId)}" ${checked ? 'checked' : ''} data-step-key="${esc(key)}">
-            <div class="path-step-body">
-              <div class="path-step-title">
-                <label for="${esc(cbId)}" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span class="badge ${badgeCls}">${esc(tid)}</span>
-                  <span>${esc(s.step_title)}</span>
-                </label>
-                ${isPrimer ? `<button type="button" class="btn-outlined btn-sm" style="margin-left:auto;padding:2px 9px;font-size:11px;" onclick="openPrimer('${esc(tid)}')">进入热身</button>` : ''}
-                ${isMod ? `<button type="button" class="btn-outlined btn-sm" style="margin-left:auto;padding:2px 9px;font-size:11px;" onclick="openModule('${esc(tid)}')">进入实验</button>` : ''}
-              </div>
-              <div class="path-step-meta">目标：${esc(s.goal)} · 里程碑：${esc(s.check_milestone)}</div>
-            </div>
-          </div>`;
-        }).join('')}
+      <div class="${featured ? 'path-steps-cols' : ''}" style="${featured ? '' : 'display:flex;flex-direction:column;gap:7px;'}">
+        ${stepsHtml}
       </div>
     </div>`;
-  }).join('');
+  };
+
+  const pathsHost = document.getElementById('hub-paths-grid');
+  if (pathsHost) {
+    pathsHost.innerHTML = `
+      ${p5Path ? `<div class="path-featured-wrap">${renderPathCard(p5Path, true)}</div>` : ''}
+      <div class="grid-2">${otherPaths.map(p => renderPathCard(p, false)).join('')}</div>`;
+  }
 
   document.querySelectorAll('[data-step-key]').forEach(cb => {
     cb.addEventListener('change', () => {
@@ -1325,7 +2107,941 @@ function renderHub() {
   });
 }
 
-/* ---------------- VIEW 2: SEARCHABLE & KEYBOARD-NAVIGABLE SVG KNOWLEDGE GRAPH ---------------- */
+/* ---------------- VIEW 2: ILLUSTRATED READING & INTERACTIVE LAB STUDIO ---------------- */
+function renderModuleSidebarGroupsHtml(query) {
+  const bridges = getBridges();
+  const primers = getPrimers();
+  const mods = (ATLAS_DATA && ATLAS_DATA.content && ATLAS_DATA.content.modules) || [];
+  const quizzes = (ATLAS_DATA && ATLAS_DATA.content && ATLAS_DATA.content.quizzes) || [];
+
+  const filterList = (list) => list.filter(item => {
+    const hay = [item.id, item.title, item.enTitle || item.titleEn || '', item.intuition || ''].join(' ');
+    return matchesTokens(hay, query);
+  });
+
+  const fBridges = filterList(bridges);
+  const fPrimers = filterList(primers);
+  const fMods = filterList(mods);
+
+  const makeNavBtn = (item, kind) => {
+    const isAct = item.id === activeModuleId;
+    const done = isUnitCompleted(item.id);
+    const shortTitle = (item.title || '').split('：')[0];
+    let rightTag = '';
+    if (kind === 'bridge') {
+      const bqs = Array.isArray(item.selfCheckQuiz) ? item.selfCheckQuiz : [];
+      const bOk = bqs.filter(q => APP_STATE.bridgeQuizAnswers[q.id] === q.answerIndex).length;
+      rightTag = bqs.length ? `${bOk}/${bqs.length}` : '桥接';
+    } else {
+      const qs = quizzes.filter(q => q.moduleId === item.id);
+      const ok = qs.filter(q => APP_STATE.quizAnswers[q.id] === q.answerIndex).length;
+      rightTag = qs.length ? `${ok}/${qs.length}` : '前导';
+    }
+    const clickCall = kind === 'bridge'
+      ? `openBridge('${esc(item.id)}', null, true)`
+      : `openModule('${esc(item.id)}', null, true)`;
+    return `<button type="button" class="mod-nav-btn ${isAct ? 'active' : ''}" data-mod-nav="${esc(item.id)}" aria-current="${isAct ? 'page' : 'false'}" onclick="${clickCall}">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${done ? '<span class="mod-nav-done">✓</span>' : ''}${isBookmarked(item.id) ? '★ ' : ''}<strong>${esc(item.id)}</strong> ${esc(shortTitle)}</span>
+      <span style="font-family:var(--font-mono);font-size:11px;opacity:0.85;">${rightTag}</span>
+    </button>`;
+  };
+
+  if (!fBridges.length && !fPrimers.length && !fMods.length) {
+    return `<div class="sidebar-filter-empty">未找到匹配「${esc(query)}」的课程单元</div>`;
+  }
+
+  return `
+    ${fBridges.length ? `<details class="sidebar-group" open>
+      <summary>高中桥接短课 (${fBridges.length})</summary>
+      ${fBridges.map(b => makeNavBtn(b, 'bridge')).join('')}
+    </details>` : ''}
+    ${fPrimers.length ? `<details class="sidebar-group" open>
+      <summary>科学思维前导 (${fPrimers.length})</summary>
+      ${fPrimers.map(p => makeNavBtn(p, 'unit')).join('')}
+    </details>` : ''}
+    ${fMods.length ? `<details class="sidebar-group" open>
+      <summary>核心数理课程 (${fMods.length})</summary>
+      ${fMods.map(m => makeNavBtn(m, 'unit')).join('')}
+    </details>` : ''}`;
+}
+
+function renderModuleSidebar() {
+  const sidebar = document.getElementById('module-sidebar');
+  if (!sidebar) return;
+  const bridges = getBridges();
+  const primers = getPrimers();
+  const mods = (ATLAS_DATA && ATLAS_DATA.content && ATLAS_DATA.content.modules) || [];
+  const allUnits = [...bridges, ...primers, ...mods];
+
+  const mobileSelectHtml = `
+    <div class="mobile-unit-picker">
+      <label for="mobile-unit-select" class="sr-only">选择课程单元</label>
+      <select id="mobile-unit-select" class="mobile-unit-select">
+        <optgroup label="高中桥接短课 (B01–B06)">
+          ${bridges.map(b => `<option value="${esc(b.id)}" ${b.id === activeModuleId ? 'selected' : ''}>${b.id} · ${esc(b.title)}</option>`).join('')}
+        </optgroup>
+        <optgroup label="科学思维前导 (PR01–PR04)">
+          ${primers.map(p => `<option value="${esc(p.id)}" ${p.id === activeModuleId ? 'selected' : ''}>${p.id} · ${esc(p.title)}</option>`).join('')}
+        </optgroup>
+        <optgroup label="核心数理课程 (M01–M12)">
+          ${mods.map(m => `<option value="${esc(m.id)}" ${m.id === activeModuleId ? 'selected' : ''}>${m.id} · ${esc(m.title)}</option>`).join('')}
+        </optgroup>
+      </select>
+      <div class="mobile-unit-strip" aria-label="快捷切换课程单元">
+        ${allUnits.map(u => `<button type="button" class="mobile-unit-pill ${u.id === activeModuleId ? 'active' : ''}" onclick="openModule('${esc(u.id)}')">${isUnitCompleted(u.id) ? '✓ ' : ''}${esc(u.id)}</button>`).join('')}
+      </div>
+    </div>`;
+
+  const desktopHtml = `
+    <div class="sidebar-desktop-nav">
+      <div class="sidebar-filter-wrap">
+        <label for="sidebar-filter" class="sr-only">按编号或关键词筛选课程单元</label>
+        <input type="search" id="sidebar-filter" class="sidebar-filter-input" value="${esc(sidebarFilterQuery)}" placeholder="筛选课程（如 B03、M10、量子…）" autocomplete="off">
+      </div>
+      <div id="sidebar-groups-host">${renderModuleSidebarGroupsHtml(sidebarFilterQuery)}</div>
+    </div>`;
+
+  sidebar.innerHTML = mobileSelectHtml + desktopHtml;
+  const sel = document.getElementById('mobile-unit-select');
+  if (sel) {
+    sel.addEventListener('change', () => {
+      const val = sel.value;
+      if (val.startsWith('B')) openBridge(val);
+      else openModule(val);
+    });
+  }
+  const filterInput = document.getElementById('sidebar-filter');
+  const groupsHost = document.getElementById('sidebar-groups-host');
+  if (filterInput && groupsHost) {
+    filterInput.addEventListener('input', () => {
+      sidebarFilterQuery = filterInput.value || '';
+      groupsHost.innerHTML = renderModuleSidebarGroupsHtml(sidebarFilterQuery);
+    });
+  }
+}
+
+function renderZeroSkipDerivations(derivs, isPublic) {
+  if (!Array.isArray(derivs) || !derivs.length) return '';
+  return derivs.map((d, idx) => {
+    const steps = Array.isArray(d.steps) ? d.steps : [];
+    const openAttr = !isPublic ? 'open' : '';
+    return `<details class="disclosure derivation-card" ${openAttr}>
+      <summary>
+        <span>推导 ${idx + 1}：${formatMathHtml(d.title || '')}</span>
+        <span class="badge" style="margin-left:auto;margin-right:8px;">共 ${steps.length} 步</span>
+      </summary>
+      <div class="disclosure-body">
+        ${d.goal ? `<div class="derivation-goal"><strong>推导目标：</strong>${formatMathHtml(d.goal)}</div>` : ''}
+        <div class="derivation-steps">
+          ${steps.map(st => `<div class="deriv-step-card">
+            <div class="deriv-step-head">
+              <span class="deriv-step-num">Step ${esc(st.step)}</span>
+              <span>${formatMathHtml(st.action || '')}</span>
+            </div>
+            ${st.math ? `<div class="formula-box">${formatMathHtml(st.math)}</div>` : ''}
+            ${st.why ? `<div class="deriv-step-why"><strong>为什么成立：</strong>${formatMathHtml(st.why)}</div>` : ''}
+          </div>`).join('')}
+        </div>
+        ${d.sanityCheck ? `<div class="sanity-check-box"><strong>量纲 / 极限自检：</strong>${formatMathHtml(d.sanityCheck)}</div>` : ''}
+      </div>
+    </details>`;
+  }).join('');
+}
+
+function renderInteractiveMcq({ stateKey, prompt, choices, answerIndex, explanation, picked, btnDataAttr }) {
+  const letters = ['A', 'B', 'C', 'D'];
+  const isDone = picked !== undefined;
+  const isOk = picked === answerIndex;
+  return `
+    <p style="margin:0 0 10px 0;font-size:15px;font-weight:600;color:var(--color-text-primary);">${formatMathHtml(prompt || '')}</p>
+    <div class="quiz-opts">
+      ${(choices || []).map((ch, idx) => {
+        let cls = 'quiz-opt';
+        let statusBadge = '';
+        if (isDone) {
+          if (idx === answerIndex) {
+            cls += ' correct';
+            statusBadge = '<span class="opt-status opt-status--ok">✓ 正确</span>';
+          } else if (idx === picked) {
+            cls += ' wrong';
+            statusBadge = '<span class="opt-status opt-status--err">✗ 误选</span>';
+          }
+        }
+        const cleanText = String(ch || '').replace(/^[A-D][.、]\s*/, '');
+        return `<button type="button" class="${cls}" ${btnDataAttr}="${esc(stateKey)}" data-oidx="${idx}" aria-pressed="${picked === idx ? 'true' : 'false'}">
+          <span class="quiz-letter" aria-hidden="true">${letters[idx] || (idx + 1)}</span>
+          <span style="flex:1;">${formatMathHtml(cleanText)}</span>
+          ${statusBadge}
+        </button>`;
+      }).join('')}
+    </div>
+    ${isDone ? `<div class="quiz-exp"><strong>${isOk ? '回答正确 ✓' : `参考答案：${letters[answerIndex] || (answerIndex + 1)}`}</strong><br>${formatMathHtml(explanation || '')}</div>` : ''}`;
+}
+
+function renderLessonPager(currentId) {
+  const ordered = getAllReadableItems();
+  const idx = ordered.findIndex(x => x.id === currentId);
+  if (idx < 0) return '';
+  const prev = idx > 0 ? ordered[idx - 1] : null;
+  const next = idx + 1 < ordered.length ? ordered[idx + 1] : null;
+  const openCmd = (u) => u.id.startsWith('B') ? `openBridge('${esc(u.id)}')` : `openModule('${esc(u.id)}')`;
+  return `<nav class="lesson-pager" aria-label="上一节与下一节导航">
+    ${prev ? `<button type="button" class="pager-btn" onclick="${openCmd(prev)}">
+      <span class="pager-kicker">← 上一节 (${esc(prev.id)})</span>
+      <span class="pager-title">${esc(prev.title)}</span>
+    </button>` : '<div></div>'}
+    ${next ? `<button type="button" class="pager-btn pager-btn--next" onclick="${openCmd(next)}">
+      <span class="pager-kicker">下一节 (${esc(next.id)}) →</span>
+      <span class="pager-title">${esc(next.title)}</span>
+    </button>` : '<div></div>'}
+  </nav>`;
+}
+
+function renderBridgeQuizHtml(selfQuiz) {
+  return selfQuiz.map((q, qi) => `<div class="quiz-card" id="bquiz-${esc(q.id)}">
+    <div style="margin-bottom:6px;"><span class="badge badge-bridge">自测 ${qi + 1} · ${esc(q.id)}</span></div>
+    ${renderInteractiveMcq({
+      stateKey: q.id,
+      prompt: q.prompt,
+      choices: q.choices,
+      answerIndex: q.answerIndex,
+      explanation: q.explanation,
+      picked: APP_STATE.bridgeQuizAnswers[q.id],
+      btnDataAttr: 'data-bqid'
+    })}
+  </div>`).join('');
+}
+
+function bindBridgeQuizHost(hostEl, selfQuiz) {
+  if (!hostEl) return;
+  hostEl.innerHTML = renderBridgeQuizHtml(selfQuiz);
+  hostEl.querySelectorAll('[data-bqid]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const qid = btn.dataset.bqid;
+      const oidx = Number(btn.dataset.oidx);
+      APP_STATE.bridgeQuizAnswers[qid] = oidx;
+      saveState();
+      bindBridgeQuizHost(hostEl, selfQuiz);
+      renderModuleSidebar();
+      const target = hostEl.querySelector(`[data-bqid="${cssEscape(qid)}"][data-oidx="${oidx}"]`);
+      if (target) target.focus();
+    });
+  });
+}
+
+function renderBridgeWorkspace(b) {
+  const ws = document.getElementById('module-workspace');
+  activeLabRedraw = null;
+  const isPublic = APP_STATE.readingMode === 'public';
+  const bookmarked = isBookmarked(b.id);
+  const learned = isUnitCompleted(b.id);
+  const glossary = Array.isArray(b.symbolGlossary) ? b.symbolGlossary : [];
+  const figures = (Array.isArray(b.figureIds) ? b.figureIds : []).map(fid => renderFigureCard(fid)).filter(Boolean);
+  const concepts = Array.isArray(b.coreConcepts) ? b.coreConcepts : [];
+  const derivs = Array.isArray(b.zeroSkipDerivations) ? b.zeroSkipDerivations : [];
+  const examples = Array.isArray(b.workedExamples) ? b.workedExamples : [];
+  const pitfalls = Array.isArray(b.pitfalls) ? b.pitfalls : [];
+  const selfQuiz = Array.isArray(b.selfCheckQuiz) ? b.selfCheckQuiz : [];
+  const unlocks = Array.isArray(b.unlocksModules) ? b.unlocksModules : [];
+
+  ws.innerHTML = `<article class="lesson-article">
+    ${returnUnitId ? `<div class="return-banner">
+      <span>正在补充 <strong>${esc(returnUnitId)}</strong> 所需的先修桥接短课</span>
+      <button type="button" class="btn-filled btn-sm" onclick="openModule('${esc(returnUnitId)}')">← 返回 ${esc(returnUnitId)} 继续阅读</button>
+    </div>` : ''}
+
+    <nav class="lesson-mini-toc" aria-label="本节目录跳转">
+      <button type="button" class="toc-pill" data-toc-target="sec-bridge-intro" onclick="scrollToLessonSection('sec-bridge-intro')">直觉与起点</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-bridge-glossary" onclick="scrollToLessonSection('sec-bridge-glossary')">符号词典</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-bridge-figures" onclick="scrollToLessonSection('sec-bridge-figures')">图示精讲</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-bridge-concepts" onclick="scrollToLessonSection('sec-bridge-concepts')">核心概念</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-bridge-derivs" onclick="scrollToLessonSection('sec-bridge-derivs')">零跳步推导</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-bridge-examples" onclick="scrollToLessonSection('sec-bridge-examples')">例题与排雷</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-bridge-quiz" onclick="scrollToLessonSection('sec-bridge-quiz')">即时自测</button>
+    </nav>
+
+    <header class="lesson-header">
+      <div class="lesson-meta-row">
+        <span class="badge badge-bridge">${esc(b.id)} · 高中桥接短课</span>
+        <span class="badge badge-L0">${esc(b.tier || 'L0')}</span>
+        <span class="badge">建议 ${esc(b.readMinutes || 12)} 分钟</span>
+      </div>
+      <h2 class="lesson-title">${esc(b.title)}</h2>
+      <p class="lesson-en-title">${esc(b.titleEn || '')}</p>
+      <div class="lesson-actions-row">
+        <button type="button" class="bookmark-btn" data-bookmark-id="${esc(b.id)}" aria-pressed="${bookmarked ? 'true' : 'false'}" onclick="toggleBookmark('${esc(b.id)}', '#module-workspace [data-bookmark-id]')">${bookmarked ? '★ 已收藏' : '☆ 收藏'}</button>
+        <button type="button" class="learned-btn" data-learned-id="${esc(b.id)}" aria-pressed="${learned ? 'true' : 'false'}" onclick="toggleUnitCompleted('${esc(b.id)}', '#module-workspace [data-learned-id]')">${learned ? '✓ 本节已学' : '○ 标记本节已学'}</button>
+        ${b.docPath ? `<button type="button" class="btn-tonal btn-sm" data-open-chapter="${esc(b.docPath)}">阅读完整 Markdown 原文</button>` : ''}
+      </div>
+    </header>
+
+    <div class="prereq-banner">
+      <div class="prereq-banner-title">高中起点 & 解锁下游课程</div>
+      <div style="margin-bottom:8px;"><strong>从这里出发：</strong>${formatMathHtml(b.hsStartingPoint || '')}</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span style="font-size:13px;font-weight:600;">学完可顺畅解锁：</span>
+        ${unlocks.map(uid => `<button type="button" class="chip chip-compact" onclick="openModule('${esc(uid)}')">${esc(uid)} →</button>`).join('')}
+      </div>
+    </div>
+
+    <section class="lesson-sec" id="sec-bridge-intro">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">1</span>从高中直觉切入</h3>
+      <div class="hs-story-box">
+        <div class="hs-story-kicker">为什么要补这节桥接短课？</div>
+        <p>${formatMathHtml(b.publicHook || '')}</p>
+      </div>
+      <div class="feedback-banner"><strong>核心一句话直觉：</strong>${formatMathHtml(b.intuition || '')}</div>
+    </section>
+
+    <section class="lesson-sec" id="sec-bridge-glossary">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">2</span>逐符号速查词典</h3>
+      <div class="table-wrap">
+        <table class="atlas-table">
+          <thead><tr><th>符号</th><th>名称</th><th>通俗含义</th><th>高中类比</th></tr></thead>
+          <tbody>
+            ${glossary.map(g => `<tr>
+              <td class="glossary-sym">${formatMathHtml(g.symbol)}</td>
+              <td style="font-weight:600;white-space:nowrap;">${esc(g.name)}</td>
+              <td>${formatMathHtml(g.plainMeaning)}</td>
+              <td style="color:var(--color-text-secondary);">${formatMathHtml(g.hsAnalogy)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    ${figures.length ? `<section class="lesson-sec" id="sec-bridge-figures">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">3</span>图示精讲画廊（点击可放大）</h3>
+      <div class="figure-gallery">${figures.join('')}</div>
+    </section>` : ''}
+
+    <section class="lesson-sec" id="sec-bridge-concepts">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">4</span>核心概念骨架</h3>
+      <div class="ladder-stack">
+        ${concepts.map((c, idx) => `<div class="ladder-card">
+          <div class="ladder-stage-tag">核心概念 ${idx + 1}</div>
+          <h4>${formatMathHtml(c.title)}</h4>
+          <p>${formatMathHtml(c.plainExplanation)}</p>
+          ${c.formula ? `<div class="formula-box">${formatMathHtml(c.formula)}</div>` : ''}
+          ${c.sanityCheck ? `<div class="ladder-example"><strong>手算自检：</strong>${formatMathHtml(c.sanityCheck)}</div>` : ''}
+        </div>`).join('')}
+      </div>
+    </section>
+
+    <section class="lesson-sec" id="sec-bridge-derivs">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">5</span>零跳步可展开推导</h3>
+      ${renderZeroSkipDerivations(derivs, isPublic)}
+    </section>
+
+    <section class="lesson-sec" id="sec-bridge-examples">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">6</span>分步算例与常见误区排雷</h3>
+      ${examples.map((ex, i) => `<div class="example-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span class="badge badge-bridge">算例 ${i + 1}</span>
+          <h4 style="margin:0;font-size:16px;">${formatMathHtml(ex.title)}</h4>
+        </div>
+        <p style="margin:6px 0 10px 0;font-size:14.5px;"><strong>题目：</strong>${formatMathHtml(ex.problem)}</p>
+        <ol class="example-steps-list">${(ex.steps || []).map(st => `<li>${formatMathHtml(st)}</li>`).join('')}</ol>
+        <div class="feedback-banner ok"><strong>答案：</strong>${formatMathHtml(ex.answer || '')}${ex.takeaway ? `<br><strong>要点：</strong>${formatMathHtml(ex.takeaway)}` : ''}</div>
+      </div>`).join('')}
+      ${pitfalls.length ? `<div class="card" style="background:var(--color-surface-subtle);margin-top:16px;">
+        <h4 style="margin:0 0 10px 0;font-size:15.5px;color:var(--err);">新手高频误区排雷</h4>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14.5px;">
+          ${pitfalls.map(p => `<li>${formatMathHtml(p)}</li>`).join('')}
+        </ul>
+      </div>` : ''}
+    </section>
+
+    ${selfQuiz.length ? `<section class="lesson-sec" id="sec-bridge-quiz">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">7</span>即时过关自测（${selfQuiz.length} 题）</h3>
+      <div id="bridge-quiz-host"></div>
+    </section>` : ''}
+
+    ${renderLessonPager(b.id)}
+  </article>`;
+
+  if (selfQuiz.length) {
+    bindBridgeQuizHost(ws.querySelector('#bridge-quiz-host'), selfQuiz);
+  }
+  bindLessonTocSpy(ws);
+}
+
+function renderPoePredictHtml(unitId, poe) {
+  const key = `${unitId}:predict`;
+  return renderInteractiveMcq({
+    stateKey: key,
+    prompt: poe.predictQuestion,
+    choices: poe.predictChoices,
+    answerIndex: poe.predictAnswerIndex,
+    explanation: poe.predictExplanation,
+    picked: APP_STATE.poeAnswers[key],
+    btnDataAttr: 'data-poe-key'
+  });
+}
+
+function renderPoeCheckHtml(unitId, poe) {
+  const key = `${unitId}:check`;
+  return renderInteractiveMcq({
+    stateKey: key,
+    prompt: poe.checkQuestion,
+    choices: poe.checkChoices,
+    answerIndex: poe.checkAnswerIndex,
+    explanation: poe.checkExplanation,
+    picked: APP_STATE.poeAnswers[key],
+    btnDataAttr: 'data-poe-key'
+  });
+}
+
+function isStrictPredictMode() {
+  return APP_STATE.strictPredictMode !== false;
+}
+
+function isPoeUnlocked(unitId) {
+  return (
+    APP_STATE.poeAnswers[`${unitId}:predict`] !== undefined ||
+    Boolean(APP_STATE.poeSkipped && APP_STATE.poeSkipped[unitId])
+  );
+}
+
+function isUnitRevealed(unitId) {
+  return !isStrictPredictMode() || isPoeUnlocked(unitId);
+}
+
+function setStudyMode(mode, rootEl, unitId) {
+  const nextStrict = mode === 'strict';
+  APP_STATE.strictPredictMode = nextStrict;
+  if (nextStrict && APP_STATE.poeSkipped && APP_STATE.poeSkipped[unitId] && APP_STATE.poeAnswers[`${unitId}:predict`] === undefined) {
+    delete APP_STATE.poeSkipped[unitId];
+  }
+  saveState();
+  syncPoeUnlockState(rootEl, unitId);
+  showToast(nextStrict
+    ? '已切回「严格先预测」模式：未预测单元的实验读数与完整推导将在预测前保持隐藏'
+    : '已切换到「自由自学浏览」模式：本页全部推导、核心公式、反例与例题已展开');
+}
+
+function syncPoeUnlockState(rootEl, unitId) {
+  if (!rootEl) return;
+  const strictMode = isStrictPredictMode();
+  const unlocked = isUnitRevealed(unitId);
+  const article = rootEl.querySelector('.lesson-article');
+  const hasPoe = Boolean(rootEl.querySelector('.poe-shell'));
+  const postlabLocked = hasPoe && !unlocked;
+  if (article) {
+    article.setAttribute('data-study-mode', strictMode ? 'strict' : 'browse');
+    article.setAttribute('data-postlab-locked', postlabLocked ? '1' : '0');
+  }
+  const shell = rootEl.querySelector('.poe-shell');
+  if (shell) {
+    shell.setAttribute('data-poe-unlocked', unlocked ? '1' : '0');
+  }
+  rootEl.querySelectorAll('.poe-operate-gated, .poe-observe-gated, .poe-explain-gated, .poe-postlab-gated, .poe-preset-hint, .poe-synthesis-box').forEach(el => {
+    const isPostlab = el.classList.contains('poe-postlab-gated');
+    const isVisible = isPostlab ? !postlabLocked : unlocked;
+    el.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
+    if (
+      isPostlab ||
+      el.classList.contains('poe-operate-gated') ||
+      el.classList.contains('poe-observe-gated') ||
+      el.classList.contains('poe-explain-gated')
+    ) {
+      el.inert = !isVisible;
+      if (isVisible) {
+        el.removeAttribute('inert');
+      } else {
+        el.setAttribute('inert', '');
+      }
+    }
+  });
+  rootEl.querySelectorAll('button[data-study-mode]').forEach(btn => {
+    const active = (btn.dataset.studyMode === 'strict') === strictMode;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  const modeHint = rootEl.querySelector('#study-mode-hint');
+  if (modeHint) {
+    if (!strictMode) {
+      modeHint.textContent = '自由自学浏览已开启：同页全部核心公式、零跳步推导、反例与例题均直接可读，可随时切回严格先预测。';
+    } else if (unlocked) {
+      modeHint.textContent = '严格先预测已完成解锁：本节交互实验台、核心公式、完整推导与例题现已全部展开（零删减）。';
+    } else {
+      modeHint.textContent = '严格先预测已开启：在完成第 4 节 Step 1 预测前，实验读数与第 5–6 节公式/推导/反例/例题均隐藏防剧透。';
+    }
+  }
+  const labMount = rootEl.querySelector('#lab-mount');
+  if (labMount) {
+    labMount.dataset.poePredicted = unlocked ? '1' : '0';
+  }
+  if (typeof activeLabRedraw === 'function') {
+    activeLabRedraw();
+    if (unlocked && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        if (typeof activeLabRedraw === 'function') activeLabRedraw();
+      });
+    }
+  }
+}
+
+function bindPoeMcqHost(hostEl, unitId, poe, kind, onAnswered = null) {
+  if (!hostEl) return;
+  hostEl.innerHTML = kind === 'predict' ? renderPoePredictHtml(unitId, poe) : renderPoeCheckHtml(unitId, poe);
+  hostEl.querySelectorAll('[data-poe-key]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.poeKey;
+      const oidx = Number(btn.dataset.oidx);
+      APP_STATE.poeAnswers[key] = oidx;
+      saveState();
+      bindPoeMcqHost(hostEl, unitId, poe, kind, onAnswered);
+      if (typeof onAnswered === 'function') {
+        onAnswered(kind, oidx);
+      }
+      const target = hostEl.querySelector(`[data-poe-key="${cssEscape(key)}"][data-oidx="${oidx}"]`);
+      if (target) target.focus();
+    });
+  });
+}
+
+function applyPoePreset(labMount, presetValues, presetChips) {
+  if (!labMount) return;
+  labMount.dataset.applyingPoePreset = '1';
+  try {
+    // 1) Switch any required mode chips first (e.g. data-qm, data-fn, data-vf, data-dist, data-w)
+    if (presetChips && typeof presetChips === 'object') {
+      Object.entries(presetChips).forEach(([attr, val]) => {
+        if (!/^[a-zA-Z0-9_-]+$/.test(attr)) return;
+        const chipEl = labMount.querySelector(`[${attr}="${cssEscape(String(val))}"]`);
+        if (chipEl && typeof chipEl.click === 'function') {
+          chipEl.click();
+        }
+      });
+    }
+
+    const entries = (presetValues && typeof presetValues === 'object') ? Object.entries(presetValues) : [];
+    const applySliders = () => {
+      entries.forEach(([sliderId, val]) => {
+        const el = labMount.querySelector('#' + cssEscape(sliderId)) || document.getElementById(sliderId);
+        if (el) {
+          el.value = String(val);
+          const valBadge = labMount.querySelector('#' + cssEscape(sliderId) + '-val') ||
+            (el.closest && el.closest('.ctrl-row') ? el.closest('.ctrl-row').querySelector('.ctrl-val') : null);
+          if (valBadge) valBadge.textContent = String(val);
+        }
+      });
+    };
+
+    // 2) Pass 1: apply slider values and trigger a single redraw (no redundant synthetic input double-redraw)
+    applySliders();
+    if (typeof activeLabRedraw === 'function') {
+      activeLabRedraw();
+    }
+
+    // 3) Pass 2: if a dynamic max/min bound changed during Pass 1 (e.g. M12 #m12-k), re-apply and redraw once
+    const needsSecondPass = entries.some(([sliderId, val]) => {
+      const el = labMount.querySelector('#' + cssEscape(sliderId)) || document.getElementById(sliderId);
+      if (!el) return false;
+      const targetNum = Number(val);
+      const curNum = Number(el.value);
+      if (!Number.isFinite(targetNum) || !Number.isFinite(curNum)) return false;
+      const minAttr = el.min !== '' ? Number(el.min) : -Infinity;
+      const maxAttr = el.max !== '' ? Number(el.max) : Infinity;
+      const expectedNum = Math.max(minAttr, Math.min(maxAttr, targetNum));
+      return Math.abs(curNum - expectedNum) > 1e-6;
+    });
+    if (needsSecondPass) {
+      applySliders();
+      if (typeof activeLabRedraw === 'function') {
+        activeLabRedraw();
+      }
+    }
+  } finally {
+    delete labMount.dataset.applyingPoePreset;
+  }
+}
+
+function renderModuleWorkspace() {
+  renderModuleSidebar();
+  const bridge = getBridges().find(b => b.id === activeModuleId);
+  if (bridge) {
+    renderBridgeWorkspace(bridge);
+    return;
+  }
+
+  const allItems = getAllStudioItems();
+  const m = allItems.find(x => x.id === activeModuleId) || allItems[0];
+  if (!m) return;
+  const guide = getLessonGuide(m.id);
+  const dm = DOMAIN_META[m.domain] || DOMAIN_META.math;
+  const ws = document.getElementById('module-workspace');
+  activeLabRedraw = null;
+
+  const isPublic = APP_STATE.readingMode === 'public';
+  const bookmarked = isBookmarked(m.id);
+  const learned = isUnitCompleted(m.id);
+  const modQuizzes = (ATLAS_DATA.content.quizzes || []).filter(q => q.moduleId === m.id);
+  const tbFile = m.textbookFile || m.docPath || '';
+
+  const prereqs = (guide && Array.isArray(guide.prerequisites)) ? guide.prerequisites : [];
+  const glossary = (guide && Array.isArray(guide.symbolGlossary)) ? guide.symbolGlossary : [];
+  const ladderSteps = (guide && Array.isArray(guide.ladderSteps)) ? guide.ladderSteps : [];
+  const figureCards = ((guide && Array.isArray(guide.figureIds)) ? guide.figureIds : [])
+    .map(fid => renderFigureCard(fid))
+    .filter(Boolean);
+  const derivs = (guide && Array.isArray(guide.zeroSkipDerivations)) ? guide.zeroSkipDerivations : [];
+  const conds = (guide && Array.isArray(guide.conditionsAndCounterexamples)) ? guide.conditionsAndCounterexamples : [];
+  const poe = (guide && guide.poeLab) ? guide.poeLab : null;
+  const strictMode = isStrictPredictMode();
+  const poeUnlocked = isUnitRevealed(m.id);
+  const postlabLocked = Boolean(poe) && !poeUnlocked;
+  const guideExamples = (guide && Array.isArray(guide.workedExamples) && guide.workedExamples.length) ? guide.workedExamples : [];
+  const fallbackExamples = Array.isArray(m.workedExamples) ? m.workedExamples : [];
+  const eqs = Array.isArray(m.coreEquations) ? m.coreEquations : [];
+  const pitfalls = Array.isArray(m.pitfalls) ? m.pitfalls : [];
+
+  const storyParas = guide && guide.hsEntryStory
+    ? String(guide.hsEntryStory).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    : (m.publicHook ? [m.publicHook] : []);
+
+  ws.innerHTML = `<article class="lesson-article" data-study-mode="${strictMode ? 'strict' : 'browse'}" data-postlab-locked="${postlabLocked ? '1' : '0'}">
+    <nav class="lesson-mini-toc" aria-label="本节目录跳转">
+      <button type="button" class="toc-pill" data-toc-target="sec-intuition" onclick="scrollToLessonSection('sec-intuition')">直觉导读</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-glossary" onclick="scrollToLessonSection('sec-glossary')">符号词典</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-figures" onclick="scrollToLessonSection('sec-figures')">图示精讲</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-poe-lab" onclick="scrollToLessonSection('sec-poe-lab')">POE 互动实验</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-derivations" data-toc-postlab="1" onclick="scrollToLessonSection('sec-derivations')">零跳步推导</button>
+      <button type="button" class="toc-pill" data-toc-target="sec-examples" data-toc-postlab="1" onclick="scrollToLessonSection('sec-examples')">例题与自测</button>
+    </nav>
+
+    <header class="lesson-header">
+      <div class="lesson-meta-row">
+        <span class="badge ${dm.badge}">${esc(m.id)} · ${dm.label}</span>
+        <span class="badge badge-${esc(m.tier || 'L1')}">${esc(m.tier || 'L1')}</span>
+        <span class="badge">${esc((guide && guide.readingTime) ? guide.readingTime : ('建议 ' + (m.readMinutes || 15) + ' 分钟'))}</span>
+        <span class="badge">${isPublic ? '当前：高中入门' : '当前：完整推导'}</span>
+      </div>
+      <h2 class="lesson-title">${esc(m.title)}</h2>
+      <p class="lesson-en-title">${esc(m.enTitle || '')}</p>
+      <div class="lesson-actions-row">
+        <button type="button" class="bookmark-btn" data-bookmark-id="${esc(m.id)}" aria-pressed="${bookmarked ? 'true' : 'false'}" onclick="toggleBookmark('${esc(m.id)}', '#module-workspace [data-bookmark-id]')">${bookmarked ? '★ 已收藏' : '☆ 收藏'}</button>
+        <button type="button" class="learned-btn" data-learned-id="${esc(m.id)}" aria-pressed="${learned ? 'true' : 'false'}" onclick="toggleUnitCompleted('${esc(m.id)}', '#module-workspace [data-learned-id]')">${learned ? '✓ 本节已学' : '○ 标记本节已学'}</button>
+        ${tbFile ? `<button type="button" class="btn-tonal btn-sm" data-open-chapter="${esc(tbFile)}">阅读完整 Markdown 原文</button>` : ''}
+        ${modQuizzes.length ? `<button type="button" class="btn-outlined btn-sm" onclick="openModuleQuiz('${esc(m.id)}')">本节 ${modQuizzes.length} 题诊断自测 →</button>` : ''}
+      </div>
+      ${poe ? `<div class="study-mode-bar" id="study-mode-bar">
+        <div class="study-mode-switch" id="study-mode-toggle" role="group" aria-label="学习浏览模式切换">
+          <button type="button" class="study-mode-btn" data-study-mode="strict" aria-pressed="${strictMode ? 'true' : 'false'}">🔒 严格先预测</button>
+          <button type="button" class="study-mode-btn" data-study-mode="browse" aria-pressed="${!strictMode ? 'true' : 'false'}">📖 自由自学浏览</button>
+        </div>
+        <span class="study-mode-hint" id="study-mode-hint">${!strictMode ? '自由自学浏览已开启：同页全部核心公式、零跳步推导、反例与例题均直接可读，可随时切回严格先预测。' : (poeUnlocked ? '严格先预测已完成解锁：本节交互实验台、核心公式、完整推导与例题现已全部展开（零删减）。' : '严格先预测已开启：在完成第 4 节 Step 1 预测前，实验读数与第 5–6 节公式/推导/反例/例题均隐藏防剧透。')}</span>
+      </div>` : ''}
+    </header>
+
+    ${prereqs.length ? `<div class="prereq-banner" aria-label="先修与一键桥接">
+      <div class="prereq-banner-title">先修与一键桥接 · 遇到陌生符号可先花 10 分钟补齐，随时一键返回本课</div>
+      <div class="prereq-list">
+        ${prereqs.map(pr => {
+          const isBr = pr.type === 'bridge' || String(pr.id || '').startsWith('B');
+          const clickFn = isBr ? `openBridge('${esc(pr.id)}', '${esc(m.id)}')` : `openModule('${esc(pr.id)}')`;
+          return `<div class="prereq-item">
+            <button type="button" class="chip chip-compact" onclick="${clickFn}">${isBr ? '⚡ ' : ''}${esc(pr.label || pr.id)} →</button>
+            <span class="prereq-why">${formatMathHtml(pr.why || '')}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : ''}
+
+    <!-- ① 从高中出发：生活直觉与三阶阶梯 -->
+    <section class="lesson-sec" id="sec-intuition">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">1</span>从高中出发：生活直觉与三阶阶梯</h3>
+      ${storyParas.length ? `<div class="hs-story-box">
+        <div class="hs-story-kicker">生活与高中起点引子</div>
+        ${storyParas.map(p => `<p>${formatMathHtml(p)}</p>`).join('')}
+      </div>` : ''}
+      ${m.intuition ? `<div class="feedback-banner"><strong>核心一句话直觉：</strong>${formatMathHtml(m.intuition)}</div>` : ''}
+      ${ladderSteps.length ? `<div class="ladder-stack">
+        ${ladderSteps.map((st, idx) => {
+          if (idx >= 2) {
+            return `<details class="disclosure" ${!isPublic ? 'open' : ''}>
+              <summary><span><span class="badge badge-L3" style="margin-right:6px;">${esc(st.stage || '第三阶')}</span>${formatMathHtml(st.title || '')}</span></summary>
+              <div class="disclosure-body">
+                <p style="margin:0 0 10px 0;">${formatMathHtml(st.body || '')}</p>
+                ${st.example ? `<div class="ladder-example"><strong>定量案例：</strong>${formatMathHtml(st.example)}</div>` : ''}
+              </div>
+            </details>`;
+          }
+          return `<div class="ladder-card">
+            <div class="ladder-stage-tag">${esc(st.stage || ('第 ' + (idx + 1) + ' 阶'))}</div>
+            <h4>${formatMathHtml(st.title || '')}</h4>
+            <p>${formatMathHtml(st.body || '')}</p>
+            ${st.example ? `<div class="ladder-example"><strong>动手例子：</strong>${formatMathHtml(st.example)}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>` : ''}
+    </section>
+
+    <!-- ② 逐符号速查词典 -->
+    ${glossary.length ? `<section class="lesson-sec" id="sec-glossary">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">2</span>逐符号速查词典</h3>
+      <div class="table-wrap">
+        <table class="atlas-table">
+          <thead><tr><th>符号</th><th>名称</th><th>通俗含义</th><th>单位 / 类型</th><th>高中类比</th></tr></thead>
+          <tbody>
+            ${glossary.map(g => `<tr>
+              <td class="glossary-sym">${formatMathHtml(g.symbol)}</td>
+              <td style="font-weight:600;white-space:nowrap;">${esc(g.name)}</td>
+              <td>${formatMathHtml(g.plainMeaning)}</td>
+              <td style="font-size:12.5px;color:var(--color-text-muted);">${formatMathHtml(g.unitOrType || '—')}</td>
+              <td style="color:var(--color-text-secondary);">${formatMathHtml(g.hsAnalogy || '')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>` : ''}
+
+    <!-- ③ 图文精讲画廊 -->
+    ${figureCards.length ? `<section class="lesson-sec" id="sec-figures">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">3</span>图示精讲画廊（共 ${figureCards.length} 幅 · 点击可放大）</h3>
+      <div class="figure-gallery">${figureCards.join('')}</div>
+    </section>` : ''}
+
+    <!-- ④ POE 引导式互动实验台（先预测、再操作观察，后进入完整推导） -->
+    <section class="lesson-sec" id="sec-poe-lab">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">4</span>${esc((poe && poe.title) ? poe.title : 'POE 引导式互动实验台')}</h3>
+      <div class="poe-shell" data-poe-unlocked="${poeUnlocked ? '1' : '0'}">
+        ${poe ? `<div class="poe-step-card">
+          <div class="poe-step-head">
+            <span class="poe-badge">Step 1 · 预测 Predict</span>
+            <h4 class="poe-step-title">先根据直觉或手算做个预测，再点击实验验证</h4>
+          </div>
+          <div id="poe-predict-host"></div>
+        </div>` : ''}
+
+        <div class="poe-step-card">
+          <div class="poe-step-head">
+            <span class="poe-badge">Step 2 · 动手操作 Operate</span>
+            <h4 class="poe-step-title">点击一键预设实验或自由拖动滑块实时验证</h4>
+          </div>
+          ${poe ? `<div class="poe-lock-bar" role="status" aria-live="polite">
+            <span>🔒 严格先预测已开启：完成上方 Step 1 预测后，本节实验台、观察要点、Step 4 迁移自检及下方第 5–6 节完整推导与例题将全部自动解锁。</span>
+            <div class="poe-postlab-actions">
+              <button type="button" class="btn-outlined btn-sm" id="poe-skip-predict-btn">仅解锁本节（跳过预测）</button>
+              <button type="button" class="btn-outlined btn-sm" data-switch-study-mode="browse">切到自由自学浏览</button>
+            </div>
+          </div>` : ''}
+          <div class="${poe ? 'poe-operate-gated' : ''}"${poe ? ` aria-hidden="${poeUnlocked ? 'false' : 'true'}"${poeUnlocked ? '' : ' inert'}` : ''}>
+            ${poe && Array.isArray(poe.presets) && poe.presets.length ? `<div class="poe-presets-grid" id="poe-presets-host">
+              ${poe.presets.map((pr, idx) => `<button type="button" class="poe-preset-btn" data-poe-preset="${idx}" aria-pressed="false">
+                <span class="poe-preset-name">${formatMathHtml(pr.name || ('预设 ' + (idx + 1)))}</span>
+                <span class="poe-preset-hint" aria-hidden="${poeUnlocked ? 'false' : 'true'}">${formatMathHtml(pr.hint || '')}</span>
+              </button>`).join('')}
+            </div>` : ''}
+            <div id="lab-mount" data-poe-predicted="${poeUnlocked ? '1' : '0'}"></div>
+          </div>
+        </div>
+
+        ${poe && Array.isArray(poe.observePrompts) && poe.observePrompts.length ? `<div class="poe-step-card">
+          <div class="poe-step-head">
+            <span class="poe-badge">Step 3 · 观察要点 Observe</span>
+            <h4 class="poe-step-title">带着这 ${poe.observePrompts.length} 个问题仔细观察图像与读数变化</h4>
+          </div>
+          <div class="poe-locked-placeholder">🔒 完成上方 Step 1 预测（或点击“跳过预测”）后，此处将展开本节实验观察要点。</div>
+          <div class="poe-observe-gated" aria-hidden="${poeUnlocked ? 'false' : 'true'}"${poeUnlocked ? '' : ' inert'}>
+            <ol class="poe-observe-list">
+              ${poe.observePrompts.map(op => `<li>${formatMathHtml(op)}</li>`).join('')}
+            </ol>
+          </div>
+        </div>` : ''}
+
+        ${poe ? `<div class="poe-step-card">
+          <div class="poe-step-head">
+            <span class="poe-badge">Step 4 · 规律总结与自检 Explain</span>
+            <h4 class="poe-step-title">提炼规律并完成 1 题迁移自检</h4>
+          </div>
+          <div class="poe-locked-placeholder">🔒 完成上方 Step 1 预测（或点击“跳过预测”）后，此处将解锁本节实验规律提炼与 Step 4 迁移自检题。</div>
+          <div class="poe-explain-gated" aria-hidden="${poeUnlocked ? 'false' : 'true'}"${poeUnlocked ? '' : ' inert'}>
+            ${poe.explainSynthesis ? `<div class="poe-synthesis-box" aria-hidden="${poeUnlocked ? 'false' : 'true'}"><strong>实验结论提炼：</strong>${formatMathHtml(poe.explainSynthesis)}</div>` : ''}
+            <div id="poe-check-host"></div>
+          </div>
+        </div>` : ''}
+      </div>
+    </section>
+
+    <!-- ⑤ 零跳步可展开推导 & 条件反例 -->
+    <section class="lesson-sec" id="sec-derivations">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">5</span>零跳步可展开推导、核心公式与适用边界</h3>
+      ${poe ? `<div class="poe-postlab-placeholder" data-postlab-placeholder="derivations">
+        <div><strong>🔒 严格先预测保护（第 5 节：核心公式、零跳步推导、适用条件与反例）</strong><br>为防止公式结论、推导标题或经典反例在预测前剧透实验结果，本节完整推导已暂存折叠。完成第 4 节 Step 1 预测后将<strong>立即零删减展开</strong>；如需直接查阅，也可一键切到自由自学浏览。</div>
+        <div class="poe-postlab-actions">
+          <button type="button" class="btn-tonal btn-sm" onclick="scrollToLessonSection('sec-poe-lab')">↑ 返回第 4 节完成预测</button>
+          <button type="button" class="btn-outlined btn-sm" data-switch-study-mode="browse">📖 切到自由自学浏览（立即展开）</button>
+        </div>
+      </div>` : ''}
+      <div class="${poe ? 'poe-postlab-gated' : ''}" data-postlab-section="derivations"${poe ? ` aria-hidden="${postlabLocked ? 'true' : 'false'}"${postlabLocked ? ' inert' : ''}` : ''}>
+      ${eqs.length ? `<div class="grid-2" style="margin-bottom:16px;">
+        ${eqs.map(eq => `<div style="border:1px solid var(--color-border);border-radius:12px;padding:12px 14px;background:var(--color-surface-subtle);">
+          <div style="font-size:12.5px;font-weight:700;color:var(--color-primary);">${esc(eq.label || eq.name || '')}</div>
+          <div class="formula-box" style="margin:6px 0;">${formatMathHtml(eq.expr || eq.formula || '')}</div>
+          <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.58;">${formatMathHtml(eq.meaning || eq.note || '')}</div>
+        </div>`).join('')}
+      </div>` : ''}
+
+      ${renderZeroSkipDerivations(derivs, isPublic)}
+
+      ${conds.length ? `<h4 style="margin:20px 0 10px 0;font-size:16px;">适用条件与经典反例</h4>
+      ${conds.map((c, idx) => `<details class="disclosure" ${!isPublic || idx === 0 ? 'open' : ''}>
+        <summary><span>边界 ${idx + 1}：${formatMathHtml(c.condition || '')}</span></summary>
+        <div class="disclosure-body">
+          <div style="margin-bottom:6px;"><strong>为什么必须满足：</strong>${formatMathHtml(c.whyNecessary || '')}</div>
+          <div style="color:var(--err);"><strong>反例警示：</strong>${formatMathHtml(c.counterexample || '')}</div>
+        </div>
+      </details>`).join('')}` : ''}
+
+      ${pitfalls.length ? `<h4 style="margin:18px 0 10px 0;font-size:16px;">典型误区排雷</h4>
+      ${pitfalls.map((p, idx) => {
+        const mythText = p.myth || (p.title ? (p.wrong ? p.title + '：' + p.wrong : p.title) : (p.wrong || ''));
+        const truthText = p.truth || p.fix || '';
+        const counterText = p.counterexample || p.why || '';
+        return `<details class="disclosure" ${!isPublic ? 'open' : ''}>
+          <summary><span style="color:var(--err);">误区 ${idx + 1}：${formatMathHtml(mythText)}</span></summary>
+          <div class="disclosure-body">
+            <div style="margin-bottom:6px;"><strong style="color:var(--ok);">纠偏真相：</strong>${formatMathHtml(truthText)}</div>
+            <div><strong>定量反例：</strong>${formatMathHtml(counterText)}</div>
+          </div>
+        </details>`;
+      }).join('')}` : ''}
+      </div>
+    </section>
+
+    <!-- ⑥ 完整分步例题与自测入口 -->
+    <section class="lesson-sec" id="sec-examples">
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">6</span>完整分步例题与本节诊断自测</h3>
+      ${poe ? `<div class="poe-postlab-placeholder" data-postlab-placeholder="examples">
+        <div><strong>🔒 严格先预测保护（第 6 节：完整分步例题与本节诊断自测）</strong><br>例题题干与分步解析包含定量结论，完成第 4 节 Step 1 预测后将自动展开，或随时切换到自由自学浏览直接阅读。</div>
+        <div class="poe-postlab-actions">
+          <button type="button" class="btn-tonal btn-sm" onclick="scrollToLessonSection('sec-poe-lab')">↑ 返回第 4 节完成预测</button>
+          <button type="button" class="btn-outlined btn-sm" data-switch-study-mode="browse">📖 切到自由自学浏览（立即展开）</button>
+        </div>
+      </div>` : ''}
+      <div class="${poe ? 'poe-postlab-gated' : ''}" data-postlab-section="examples"${poe ? ` aria-hidden="${postlabLocked ? 'true' : 'false'}"${postlabLocked ? ' inert' : ''}` : ''}>
+      <div id="lesson-examples-host"></div>
+      ${modQuizzes.length ? `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--color-primary-container);border-color:var(--color-primary);margin-top:18px;">
+        <div>
+          <div style="font-size:15.5px;font-weight:700;color:var(--color-text-primary);">准备好检验本节掌握程度了吗？</div>
+          <div style="font-size:13px;color:var(--color-text-secondary);">题库中共有 ${modQuizzes.length} 道 ${esc(m.id)} 专属分层诊断题（含详细解析与反例验证）。</div>
+        </div>
+        <button type="button" class="btn-filled" onclick="openModuleQuiz('${esc(m.id)}')">进入 ${esc(m.id)} 诊断自测 →</button>
+      </div>` : ''}
+      </div>
+    </section>
+
+    ${renderLessonPager(m.id)}
+  </article>`;
+
+  // Mount live numerical kernel lab (pre-tagged with data-poe-predicted before initial draw)
+  const labMount = document.getElementById('lab-mount');
+  if (labMount && typeof renderLabForModule === 'function') {
+    labMount.dataset.poePredicted = poeUnlocked ? '1' : '0';
+    activeLabRedraw = renderLabForModule(m.id, labMount);
+  }
+
+  // Bind POE interactive MCQ hosts, anti-spoiler unlock & preset buttons
+  if (poe) {
+    bindPoeMcqHost(document.getElementById('poe-predict-host'), m.id, poe, 'predict', () => {
+      const wasLocked = ws.querySelector('.lesson-article')?.getAttribute('data-postlab-locked') === '1';
+      syncPoeUnlockState(ws, m.id);
+      if (wasLocked) {
+        showToast('预测已提交！实验台、观察要点及第 5–6 节完整推导与例题现已解锁');
+      }
+    });
+    bindPoeMcqHost(document.getElementById('poe-check-host'), m.id, poe, 'check');
+    const skipBtn = document.getElementById('poe-skip-predict-btn');
+    if (skipBtn) {
+      skipBtn.addEventListener('click', () => {
+        if (!APP_STATE.poeSkipped || typeof APP_STATE.poeSkipped !== 'object') {
+          APP_STATE.poeSkipped = {};
+        }
+        APP_STATE.poeSkipped[m.id] = true;
+        saveState();
+        syncPoeUnlockState(ws, m.id);
+        showToast('已解锁本节交互实验台、完整推导与例题（其余单元仍保持严格先预测）');
+      });
+    }
+    ws.querySelectorAll('button[data-study-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setStudyMode(btn.dataset.studyMode, ws, m.id);
+      });
+    });
+    ws.querySelectorAll('[data-switch-study-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setStudyMode(btn.dataset.switchStudyMode, ws, m.id);
+      });
+    });
+    const presetBtns = Array.from(ws.querySelectorAll('[data-poe-preset]'));
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.poePreset);
+        const preset = poe.presets[idx];
+        if (!preset) return;
+        presetBtns.forEach(b => {
+          const isAct = b === btn;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+        applyPoePreset(labMount, preset.values, preset.chips);
+        showToast(`已载入预设：${preset.name}`);
+      });
+    });
+  }
+
+  // Render Worked Examples (supports guide.workedExamples or fallback interactive selector with restoreFocusIdx)
+  const exHost = document.getElementById('lesson-examples-host');
+  if (exHost) {
+    if (guideExamples.length) {
+      exHost.innerHTML = guideExamples.map((ex, i) => {
+        const isWarmup = String(ex.level || '').includes('高中') || i === 0;
+        const stepsListHtml = `<ol class="example-steps-list">${(ex.steps || []).map(st => `<li>${formatMathHtml(st)}</li>`).join('')}</ol>`;
+        return `<div class="example-card">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="badge ${isWarmup ? 'badge-ok' : 'badge-L2'}">${esc(ex.level || ('例题 ' + (i + 1)))}</span>
+            <h4 style="margin:0;font-size:16.5px;">${formatMathHtml(ex.title || '')}</h4>
+          </div>
+          <p style="margin:0 0 10px 0;font-size:14.5px;line-height:1.72;"><strong>问题：</strong>${formatMathHtml(ex.problem || '')}</p>
+          ${(isPublic && !isWarmup)
+            ? `<details class="disclosure"><summary>展开分步推导（共 ${(ex.steps || []).length} 步）</summary><div class="disclosure-body">${stepsListHtml}</div></details>`
+            : stepsListHtml}
+          <div class="feedback-banner ok"><strong>结论：</strong>${formatMathHtml(ex.answer || '')}</div>
+          ${ex.check ? `<div style="margin-top:8px;font-size:13.5px;color:var(--color-text-secondary);"><strong>自检核验：</strong>${formatMathHtml(ex.check)}</div>` : ''}
+        </div>`;
+      }).join('');
+    } else if (fallbackExamples.length) {
+      let exIdx = 0;
+      const renderEx = (restoreFocusIdx = null) => {
+        const ex = fallbackExamples[exIdx];
+        exHost.innerHTML = `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            ${fallbackExamples.map((e, i) => `<button type="button" class="chip ${i === exIdx ? 'selected' : ''}" aria-pressed="${i === exIdx ? 'true' : 'false'}" data-ex="${i}">${esc(e.id || ('E' + (i + 1)))} · ${esc(e.title)}</button>`).join('')}
+          </div>
+          <div class="example-card">
+            <h4 style="margin:0 0 8px 0;font-size:16px;">${esc(ex.title)}</h4>
+            <p style="margin:0 0 10px 0;font-size:14px;"><strong>设定：</strong>${formatMathHtml(ex.setup)}</p>
+            <ol class="example-steps-list">${(ex.steps || []).map(s => `<li>${formatMathHtml(s)}</li>`).join('')}</ol>
+            <div class="feedback-banner ok"><strong>验算结论：</strong>${formatMathHtml(ex.result)}</div>
+          </div>`;
+        exHost.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => {
+          exIdx = +b.dataset.ex;
+          renderEx(exIdx);
+        }));
+        if (restoreFocusIdx !== null) {
+          const target = exHost.querySelector(`[data-ex="${restoreFocusIdx}"]`);
+          if (target) target.focus();
+        }
+      };
+      renderEx();
+    }
+  }
+
+  bindLessonTocSpy(ws);
+}
+
+/* ---------------- VIEW 3: SEARCHABLE 54-NODE SVG KNOWLEDGE GRAPH ---------------- */
 function computeGraphLayout(nodes, edges) {
   const idSet = new Set(nodes.map(n => n.node_id));
   const depth = {};
@@ -1342,15 +3058,20 @@ function computeGraphLayout(nodes, edges) {
     if (!changed) break;
   }
 
-  const domainOrder = ['primer', 'math', 'physics', 'measurement', 'bridge'];
+  const domainOrder = ['hs_bridge', 'primer', 'math', 'physics', 'measurement', 'bridge'];
   const maxCoreDepth = Math.max(6, ...Object.values(depth));
   const groups = {};
-  const primerNodes = nodes.filter(n => n.domain === 'primer');
+  const hsBridgeNodes = nodes.filter(n => normalizeDomainKey(n.domain) === 'hs_bridge');
+  const primerNodes = nodes.filter(n => normalizeDomainKey(n.domain) === 'primer');
 
   nodes.forEach(n => {
-    const dom = domainOrder.includes(n.domain) ? n.domain : 'math';
+    const dom = normalizeDomainKey(n.domain);
     let d = depth[n.node_id] || 0;
-    if (dom === 'primer') {
+    if (dom === 'hs_bridge') {
+      const idx = Math.max(0, hsBridgeNodes.findIndex(x => x.node_id === n.node_id));
+      const span = Math.max(1, hsBridgeNodes.length - 1);
+      d = Math.min(maxCoreDepth, Math.round((idx / span) * maxCoreDepth));
+    } else if (dom === 'primer') {
       const idx = Math.max(0, primerNodes.findIndex(x => x.node_id === n.node_id));
       d = Math.min(maxCoreDepth, idx * 2);
     }
@@ -1368,7 +3089,7 @@ function computeGraphLayout(nodes, edges) {
       const g = groups[dom + ':' + d];
       if (g && g.length > maxStack) maxStack = g.length;
     }
-    laneHeights[dom] = dom === 'primer' ? 108 : Math.max(baseRowH, maxStack * 54 + 34);
+    laneHeights[dom] = (dom === 'primer' || dom === 'hs_bridge') ? 104 : Math.max(baseRowH, maxStack * 54 + 34);
   });
 
   const laneTop = {};
@@ -1396,7 +3117,7 @@ function resetGraphFilters() {
   GRAPH_STATE.query = '';
   GRAPH_STATE.domain = 'ALL';
   GRAPH_STATE.tier = 'ALL';
-  GRAPH_STATE.edges = { prerequisite: true, tool_for: true, analogy: true, primer_for: true };
+  GRAPH_STATE.edges = { prerequisite: true, tool_for: true, analogy: true, primer_for: true, bridge_for: true };
   GRAPH_STATE.zoom = 1.0;
   const searchEl = document.getElementById('graph-search');
   if (searchEl) searchEl.value = '';
@@ -1417,10 +3138,10 @@ function resetGraphFilters() {
 window.resetGraphFilters = resetGraphFilters;
 
 function initGraphControls() {
-  // Default selectedNodeId remains null on initial load so all 48 nodes render at full contrast
   const domEl = document.getElementById('graph-domain-chips');
   const doms = [
     ['ALL', '全部学科'],
+    ['hs_bridge', '高中桥接'],
     ['primer', '前导热身'],
     ['math', '数学基础'],
     ['physics', '经典与量子'],
@@ -1488,10 +3209,16 @@ function renderGraph(restoreFocusNodeId = null) {
   const pal = getThemePalette();
   const matchedIds = new Set();
 
+  const headingEl = document.getElementById('graph-heading');
+  if (headingEl) {
+    headingEl.textContent = `可搜索数学物理知识图谱（${nodes.length} 节点 · ${edges.length} 条关系）`;
+  }
+
   nodes.forEach(n => {
-    const domOk = GRAPH_STATE.domain === 'ALL' || n.domain === GRAPH_STATE.domain;
+    const domKey = normalizeDomainKey(n.domain);
+    const domOk = GRAPH_STATE.domain === 'ALL' || domKey === GRAPH_STATE.domain;
     const tierOk = GRAPH_STATE.tier === 'ALL' || n.tier === GRAPH_STATE.tier;
-    const dm = DOMAIN_META[n.domain] || DOMAIN_META.math;
+    const dm = DOMAIN_META[domKey] || DOMAIN_META.math;
     const hay = [
       n.node_id, n.label_zh, n.label_en, n.module_id,
       n.one_liner, n.core_formula, n.applicability, n.pitfall,
@@ -1535,9 +3262,11 @@ function renderGraph(restoreFocusNodeId = null) {
     prerequisite: pal.outline,
     tool_for: pal.plotBlue,
     analogy: pal.plotOrange,
-    primer_for: pal.primer
+    primer_for: pal.primer,
+    bridge_for: pal.bridge
   };
   const domColors = {
+    hs_bridge: pal.bridge,
     primer: pal.primer,
     math: pal.math,
     physics: pal.physics,
@@ -1553,7 +3282,6 @@ function renderGraph(restoreFocusNodeId = null) {
     <marker id="arr-hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="${pal.primary}"/></marker>
   </defs>`);
 
-  // Swimlane backgrounds & labels
   GRAPH_LAYOUT.domainOrder.forEach((dom, idx) => {
     const top = GRAPH_LAYOUT.laneTop[dom], lh = GRAPH_LAYOUT.laneHeights[dom];
     const dm = DOMAIN_META[dom] || DOMAIN_META.math;
@@ -1561,16 +3289,17 @@ function renderGraph(restoreFocusNodeId = null) {
     svgParts.push(`<text x="18" y="${top + 20}" fill="${domColors[dom]}" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, sans-serif">${esc(dm.label)}</text>`);
   });
 
-  // Direction-aware SVG edges (forward, backward, and same-column vertical)
   edges.forEach((e, idx) => {
     if (!GRAPH_STATE.edges[e.relation_type]) return;
     const p1 = GRAPH_LAYOUT.pos[e.source_id], p2 = GRAPH_LAYOUT.pos[e.target_id];
     if (!p1 || !p2) return;
     const isHi = sel && incidentEdges.has(idx);
     const bothMatch = matchedIds.has(e.source_id) && matchedIds.has(e.target_id);
-    const opacity = sel ? (isHi ? 0.95 : 0.14) : (bothMatch ? 0.52 : 0.08);
+    const opacity = sel ? (isHi ? 0.95 : 0.14) : (bothMatch ? 0.50 : 0.08);
     const stroke = isHi ? pal.primary : (edgeColors[e.relation_type] || pal.outline);
-    const dash = e.relation_type === 'analogy' ? '6,4' : (e.relation_type === 'primer_for' ? '3,3' : '');
+    const dash = e.relation_type === 'analogy'
+      ? '6,4'
+      : (e.relation_type === 'bridge_for' ? '5,3' : (e.relation_type === 'primer_for' ? '3,3' : ''));
     const dx = p2.x - p1.x, dy = p2.y - p1.y;
     let x1, y1, x2, y2, cx, cy;
     if (Math.abs(dx) < 20) {
@@ -1593,17 +3322,16 @@ function renderGraph(restoreFocusNodeId = null) {
     svgParts.push(`<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" fill="none" stroke="${stroke}" stroke-width="${isHi ? 2.3 : 1.25}" stroke-opacity="${opacity}" ${dash ? `stroke-dasharray="${dash}"` : ''} marker-end="url(#${isHi ? 'arr-hi' : 'arr-def'})"/>`);
   });
 
-  // Keyboard & Screen-Reader Accessible SVG Nodes (<g class="g-node">)
   nodes.forEach(n => {
     const p = GRAPH_LAYOUT.pos[n.node_id];
     if (!p) return;
     const isMatch = matchedIds.has(n.node_id);
     const isSel = sel === n.node_id;
     const isNb = !sel || neighborIds.has(n.node_id);
-    // Keep non-neighbor matched nodes clearly legible at 0.65 when a node is selected
     const op = isSel ? 1 : (isMatch && isNb ? 1 : (isMatch ? 0.65 : 0.14));
-    const col = domColors[n.domain] || pal.primary;
-    const dm = DOMAIN_META[n.domain] || DOMAIN_META.math;
+    const domKey = normalizeDomainKey(n.domain);
+    const col = domColors[domKey] || pal.primary;
+    const dm = DOMAIN_META[domKey] || DOMAIN_META.math;
     const shortLbl = (n.label_zh || '').length > 11 ? n.label_zh.slice(0, 10) + '…' : (n.label_zh || '');
     const fullTitle = `${n.node_id} · ${n.label_zh}${n.label_en ? ' (' + n.label_en + ')' : ''} [${dm.label} · ${n.tier}]`;
     const tabAttr = isMatch ? 'tabindex="0"' : 'tabindex="-1" aria-hidden="true"';
@@ -1651,14 +3379,16 @@ function renderGraphInspector() {
   const quizzes = ATLAS_DATA.content.quizzes || [];
   const n = nodes.find(x => x.node_id === GRAPH_STATE.selectedNodeId);
   if (!n) {
-    box.innerHTML = `<div style="font-size:14px;font-weight:600;margin-bottom:8px;">概念节点检视器</div>
-      <p style="font-size:13px;color:var(--color-text-secondary);">当前全部 ${nodes.length} 个概念节点均以全对比度展示。点击左侧图谱任意节点（或使用 Tab 键移动焦点后按 Enter / Space），即可查看一句话直觉、核心公式、适用条件、典型误区以及上下游先修/应用关系，并一键离线阅读配套教材或进入交互实验台。</p>`;
+    box.innerHTML = `<div style="font-size:15px;font-weight:700;margin-bottom:8px;">概念节点检视器</div>
+      <p style="font-size:13.5px;color:var(--color-text-secondary);line-height:1.68;">当前全部 ${nodes.length} 个概念节点（含 6 节高中桥接短课）均以全对比度展示。点击左侧图谱任意节点（或使用 Tab 键移动焦点后按 Enter / Space），即可查看一句话直觉、核心公式、适用条件、典型误区以及上下游关系，并一键直达精读课或交互实验。</p>`;
     return;
   }
-  const dm = DOMAIN_META[n.domain] || DOMAIN_META.math;
+  const domKey = normalizeDomainKey(n.domain);
+  const dm = DOMAIN_META[domKey] || DOMAIN_META.math;
   const incoming = edges.filter(e => e.target_id === n.node_id);
   const outgoing = edges.filter(e => e.source_id === n.node_id);
   const modId = n.module_id || '';
+  const isBridge = modId.startsWith('B');
   const isCoreMod = modId.startsWith('M');
   const isPrimer = modId.startsWith('PR');
   const hasModQuiz = quizzes.some(q => q.moduleId === modId);
@@ -1677,25 +3407,26 @@ function renderGraphInspector() {
     </div>
     <h3 id="inspector-node-title" tabindex="-1" style="margin:0 0 2px 0;font-size:17px;">${esc(n.label_zh)}</h3>
     <div style="font-size:12px;color:var(--color-text-muted);margin-bottom:10px;">${esc(n.label_en)}</div>
-    <div style="font-size:13px;margin-bottom:8px;"><strong>直觉：</strong>${formatMathHtml(n.one_liner)}</div>
+    <div style="font-size:13.5px;margin-bottom:8px;line-height:1.62;"><strong>直觉：</strong>${formatMathHtml(n.one_liner)}</div>
     <div class="formula-box">${formatMathHtml(n.core_formula)}</div>
-    <div style="font-size:12.5px;color:var(--color-text-secondary);margin-top:8px;"><strong>适用条件：</strong>${formatMathHtml(n.applicability)}</div>
-    <div style="font-size:12.5px;color:var(--err);margin-top:8px;"><strong>典型误区：</strong>${formatMathHtml(n.pitfall)}</div>
+    <div style="font-size:13px;color:var(--color-text-secondary);margin-top:8px;"><strong>适用条件：</strong>${formatMathHtml(n.applicability)}</div>
+    <div style="font-size:13px;color:var(--err);margin-top:8px;"><strong>典型误区：</strong>${formatMathHtml(n.pitfall)}</div>
     ${docPath ? `<div style="margin-top:10px;font-size:12px;"><strong>配套教材章节：</strong>${renderChapterActions(docPath)}</div>` : ''}
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-      ${isPrimer ? `<button type="button" class="btn-filled btn-sm" onclick="openPrimer('${esc(modId)}')">打开 ${esc(modId)} 前导微实验 →</button>` : ''}
-      ${isCoreMod ? `<button type="button" class="btn-filled btn-sm" onclick="openModule('${esc(modId)}')">打开 ${esc(modId)} 交互实验 →</button>` : ''}
+      ${isBridge ? `<button type="button" class="btn-filled btn-sm" onclick="openBridge('${esc(modId)}')">打开 ${esc(modId)} 高中桥接短课 →</button>` : ''}
+      ${isPrimer ? `<button type="button" class="btn-filled btn-sm" onclick="openPrimer('${esc(modId)}')">打开 ${esc(modId)} 精读与实验 →</button>` : ''}
+      ${isCoreMod ? `<button type="button" class="btn-filled btn-sm" onclick="openModule('${esc(modId)}')">打开 ${esc(modId)} 精读与实验 →</button>` : ''}
       ${hasModQuiz ? `<button type="button" class="btn-outlined btn-sm" onclick="openModuleQuiz('${esc(modId)}')">做该模块自测</button>` : ''}
       <button type="button" class="btn-outlined btn-sm" onclick="selectGraphNode(null)">清除选中</button>
     </div>
     <hr style="border:none;border-top:1px solid var(--color-border);margin:14px 0;">
-    <div style="font-size:12px;font-weight:600;margin-bottom:4px;">上游依赖 / 前导输入 (${incoming.length})</div>
+    <div style="font-size:12px;font-weight:600;margin-bottom:4px;">上游依赖 / 桥接输入 (${incoming.length})</div>
     <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">
-      ${incoming.length ? incoming.map(e => `<button type="button" class="chip" style="padding:3px 8px;font-size:11px;" onclick="selectGraphNode('${esc(e.source_id)}', true)">← ${esc(nodeName(e.source_id))}</button>`).join('') : '<span style="font-size:12px;color:var(--color-text-muted);">无上游节点</span>'}
+      ${incoming.length ? incoming.map(e => `<button type="button" class="chip chip-compact" onclick="selectGraphNode('${esc(e.source_id)}', true)">← ${esc(nodeName(e.source_id))}</button>`).join('') : '<span style="font-size:12px;color:var(--color-text-muted);">无上游节点</span>'}
     </div>
-    <div style="font-size:12px;font-weight:600;margin-bottom:4px;">下游应用 / 延伸 (${outgoing.length})</div>
+    <div style="font-size:12px;font-weight:600;margin-bottom:4px;">下游应用 / 解锁 (${outgoing.length})</div>
     <div style="display:flex;flex-wrap:wrap;gap:5px;">
-      ${outgoing.length ? outgoing.map(e => `<button type="button" class="chip" style="padding:3px 8px;font-size:11px;" onclick="selectGraphNode('${esc(e.target_id)}', true)">→ ${esc(nodeName(e.target_id))}</button>`).join('') : '<span style="font-size:12px;color:var(--color-text-muted);">终端延伸节点</span>'}
+      ${outgoing.length ? outgoing.map(e => `<button type="button" class="chip chip-compact" onclick="selectGraphNode('${esc(e.target_id)}', true)">→ ${esc(nodeName(e.target_id))}</button>`).join('') : '<span style="font-size:12px;color:var(--color-text-muted);">终端延伸节点</span>'}
     </div>`;
 }
 window.selectGraphNode = function(nid, focusTitle = false) {
@@ -1712,214 +3443,6 @@ window.openModuleQuiz = function(modId) {
   QUIZ_STATE.tier = 'ALL';
   switchView('quiz');
 };
-
-/* ---------------- VIEW 3: 16 INTERACTIVE MODULES & PRIMERS STUDIO ---------------- */
-function renderModuleSidebar() {
-  const allItems = getAllStudioItems();
-  const quizzes = ATLAS_DATA.content.quizzes || [];
-  const groups = [
-    { key: 'primer', title: '零门槛前导热身 (PR01–PR04)' },
-    { key: 'math', title: '数学核心底座 (M01–M07)' },
-    { key: 'physics', title: '经典物理与量子 (M08–M10)' },
-    { key: 'measurement', title: '科学测量思维 (M11)' },
-    { key: 'bridge', title: '跨学科大统一 (M12)' }
-  ];
-  document.getElementById('module-sidebar').innerHTML = groups.map(g => {
-    const items = allItems.filter(m => m.domain === g.key);
-    if (!items.length) return '';
-    return `<div class="sidebar-group-title">${g.title}</div>` + items.map(m => {
-      const qs = quizzes.filter(q => q.moduleId === m.id);
-      const ok = qs.filter(q => APP_STATE.quizAnswers[q.id] === q.answerIndex).length;
-      const rightTag = qs.length ? `${ok}/${qs.length}` : '热身';
-      const shortTitle = (m.title || '').split('：')[0];
-      return `<button type="button" class="mod-nav-btn ${m.id === activeModuleId ? 'active' : ''}" data-mod-nav="${esc(m.id)}" aria-current="${m.id === activeModuleId ? 'page' : 'false'}" onclick="openModule('${esc(m.id)}', '${esc(activeSubTab)}', true)">
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${isBookmarked(m.id) ? '★ ' : ''}<strong>${esc(m.id)}</strong> ${esc(shortTitle)}</span>
-        <span style="font-family:var(--font-mono);font-size:11px;opacity:0.85;">${rightTag}</span>
-      </button>`;
-    }).join('');
-  }).join('');
-}
-
-function renderModuleWorkspace() {
-  renderModuleSidebar();
-  const allItems = getAllStudioItems();
-  const m = allItems.find(x => x.id === activeModuleId) || allItems[0];
-  if (!m) return;
-  const dm = DOMAIN_META[m.domain] || DOMAIN_META.math;
-  const ws = document.getElementById('module-workspace');
-  activeLabRedraw = null;
-
-  const isPublic = APP_STATE.readingMode === 'public';
-  const isPrimer = m.id.startsWith('PR');
-  const publicHook = m.publicHook || m.public_hook || '';
-  const examples = Array.isArray(m.workedExamples) ? m.workedExamples : [];
-  const modQuizzes = (ATLAS_DATA.content.quizzes || []).filter(q => q.moduleId === m.id);
-  const bookmarked = isBookmarked(m.id);
-
-  const tabs = [
-    ['lab', '① 实时交互实验台'],
-    ['theory', isPublic ? '② 核心直觉与可展开推导' : '② 核心公式与完整推导'],
-    ['examples', '③ 标准算例 (' + examples.length + ')'],
-    ['pitfalls', '④ 适用边界、误区与衔接']
-  ];
-
-  ws.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-      <div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-          <span class="badge ${dm.badge}">${esc(m.id)} · ${dm.label}</span>
-          <span class="badge badge-${esc(m.tier || 'L1')}">${esc(m.tier || 'L1')}</span>
-          <span class="badge">建议 ${m.readMinutes || 12} 分钟</span>
-          <span class="badge">${isPublic ? '当前：直觉导读模式' : '当前：完整推导模式'}</span>
-        </div>
-        <h2 style="margin:0;font-size:20px;">${esc(m.title)}</h2>
-        <div style="font-size:12.5px;color:var(--color-text-muted);margin-top:2px;">${esc(m.enTitle || '')}</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <button type="button" class="bookmark-btn" data-bookmark-id="${esc(m.id)}" aria-pressed="${bookmarked ? 'true' : 'false'}" onclick="toggleBookmark('${esc(m.id)}', '#module-workspace [data-bookmark-id]')">${bookmarked ? '★ 已收藏' : '☆ 收藏'}</button>
-        <div class="depth-toggle" role="group" aria-label="模块内阅读深度切换">
-          <button type="button" class="depth-btn" data-ws-depth="public" aria-pressed="${isPublic ? 'true' : 'false'}" onclick="setReadingMode('public', true, '[data-ws-depth=\\'public\\']')">直觉导读</button>
-          <button type="button" class="depth-btn" data-ws-depth="graduate" aria-pressed="${!isPublic ? 'true' : 'false'}" onclick="setReadingMode('graduate', true, '[data-ws-depth=\\'graduate\\']')">完整推导</button>
-        </div>
-        ${modQuizzes.length ? `<button type="button" class="btn-outlined btn-sm" onclick="openModuleQuiz('${esc(m.id)}')">本模块 ${modQuizzes.length} 题自测 →</button>` : ''}
-      </div>
-    </div>
-    ${publicHook ? `<div class="public-hook-box">
-      <div class="hook-kicker">${isPublic ? '公众直觉导读 · 为什么这很重要？' : '科学问题引子'}</div>
-      <div>${formatMathHtml(publicHook)}</div>
-    </div>` : ''}
-    <div class="feedback-banner" style="margin-bottom:14px;"><strong>一句话直觉：</strong>${formatMathHtml(m.intuition || '')}</div>
-    <div class="sub-tabs" role="tablist" aria-label="模块内容分页">
-      ${tabs.map(([k, l]) => `<button type="button" role="tab" id="subtab-${k}" aria-controls="module-tab-body" aria-selected="${activeSubTab === k ? 'true' : 'false'}" tabindex="${activeSubTab === k ? '0' : '-1'}" class="sub-tab ${activeSubTab === k ? 'active' : ''}" data-sub="${k}">${l}</button>`).join('')}
-    </div>
-    <div id="module-tab-body" role="tabpanel" aria-labelledby="subtab-${esc(activeSubTab)}"></div>`;
-
-  const subBtns = Array.from(ws.querySelectorAll('[data-sub]'));
-  subBtns.forEach((btn, idx) => {
-    btn.addEventListener('click', () => {
-      activeSubTab = btn.dataset.sub;
-      renderModuleWorkspace();
-      syncUrlHash();
-      const nextEl = document.getElementById('subtab-' + activeSubTab);
-      if (nextEl) nextEl.focus();
-    });
-    btn.addEventListener('keydown', (e) => {
-      let nextIdx = null;
-      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % subBtns.length;
-      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + subBtns.length) % subBtns.length;
-      else if (e.key === 'Home') nextIdx = 0;
-      else if (e.key === 'End') nextIdx = subBtns.length - 1;
-      if (nextIdx !== null) {
-        e.preventDefault();
-        activeSubTab = subBtns[nextIdx].dataset.sub;
-        renderModuleWorkspace();
-        syncUrlHash();
-        const nextEl = document.getElementById('subtab-' + activeSubTab);
-        if (nextEl) nextEl.focus();
-      }
-    });
-  });
-
-  const body = document.getElementById('module-tab-body');
-  if (activeSubTab === 'lab') {
-    activeLabRedraw = renderLabForModule(m.id, body);
-  } else if (activeSubTab === 'theory') {
-    const eqs = Array.isArray(m.coreEquations) ? m.coreEquations : [];
-    const steps = Array.isArray(m.derivationSteps) ? m.derivationSteps : [];
-    const tbFile = m.textbookFile || m.docPath || '';
-    body.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <h3 style="font-size:15px;margin:0;">核心公式速查（离线数学排版）</h3>
-        ${isPublic ? `<button type="button" class="btn-tonal btn-sm" onclick="setReadingMode('graduate', true)">切换到「完整推导」自动展开全部步骤</button>` : ''}
-      </div>
-      <div class="grid-2" style="margin-bottom:16px;">
-        ${eqs.map(eq => `<div style="border:1px solid var(--color-border);border-radius:10px;padding:12px;background:var(--color-surface-subtle);">
-          <div style="font-size:12.5px;font-weight:600;color:var(--color-primary);">${esc(eq.label || eq.name || '')}</div>
-          <div class="formula-box" style="margin:6px 0;">${formatMathHtml(eq.expr || eq.formula || '')}</div>
-          <div style="font-size:12.5px;color:var(--color-text-secondary);">${formatMathHtml(eq.meaning || eq.note || '')}</div>
-        </div>`).join('')}
-      </div>
-      <h3 style="font-size:15px;margin:0 0 10px 0;">关键推导主线（${isPublic ? '公众模式默认折叠，按需点击展开' : '研究生模式默认全展开'}）</h3>
-      ${steps.map((st, idx) => `<details class="disclosure" ${!isPublic ? 'open' : ''}>
-        <summary>推导步骤 ${idx + 1}</summary>
-        <div class="disclosure-body">${formatMathHtml(st)}</div>
-      </details>`).join('')}
-      ${tbFile ? `<div style="margin-top:14px;font-size:12.5px;color:var(--color-text-secondary);"><strong>配套可编辑 Markdown 讲义：</strong>${renderChapterActions(tbFile)}</div>` : ''}`;
-  } else if (activeSubTab === 'examples') {
-    if (!examples.length) {
-      body.innerHTML = `<div class="feedback-banner">本模块示例请直接进入「① 实时交互实验台」拖动参数体验。</div>`;
-      return;
-    }
-    let exIdx = 0;
-    const renderEx = (restoreFocusIdx = null) => {
-      const ex = examples[exIdx];
-      body.innerHTML = `
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-          ${examples.map((e, i) => `<button type="button" class="chip ${i === exIdx ? 'selected' : ''}" aria-pressed="${i === exIdx ? 'true' : 'false'}" data-ex="${i}">${esc(e.id || ('E' + (i + 1)))} · ${esc(e.title)}</button>`).join('')}
-        </div>
-        <div style="border:1px solid var(--color-border);border-radius:10px;padding:16px;background:var(--color-surface-subtle);">
-          <h3 style="margin:0 0 8px 0;font-size:16px;">${esc(ex.title)}</h3>
-          <p style="margin:0 0 12px 0;font-size:13.5px;"><strong>设定：</strong>${formatMathHtml(ex.setup)}</p>
-          ${isPublic
-            ? `<details class="disclosure"><summary>查看分步定量推导过程（共 ${(ex.steps || []).length} 步）</summary><div class="disclosure-body"><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;">${(ex.steps || []).map(s => `<li>${formatMathHtml(s)}</li>`).join('')}</ol></div></details>`
-            : `<ol style="margin:0 0 12px 0;padding-left:20px;font-size:13.5px;display:flex;flex-direction:column;gap:8px;">${(ex.steps || []).map(s => `<li>${formatMathHtml(s)}</li>`).join('')}</ol>`}
-          <div class="feedback-banner ok"><strong>验算结论：</strong>${formatMathHtml(ex.result)}</div>
-        </div>`;
-      body.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => {
-        exIdx = +b.dataset.ex;
-        renderEx(exIdx);
-      }));
-      if (restoreFocusIdx !== null) {
-        const target = body.querySelector(`[data-ex="${restoreFocusIdx}"]`);
-        if (target) target.focus();
-      }
-    };
-    renderEx();
-  } else {
-    const appList = Array.isArray(m.applicability) ? m.applicability : [];
-    const pitList = Array.isArray(m.pitfalls) ? m.pitfalls : [];
-    const conns = m.connections || {};
-    const prereqs = Array.isArray(conns.prereqs) ? conns.prereqs : [];
-    const nexts = Array.isArray(conns.next) ? conns.next : (Array.isArray(conns.unlocks) ? conns.unlocks : []);
-    const primersRef = Array.isArray(conns.primers) ? conns.primers : [];
-
-    const renderTargetLink = (x) => {
-      if (typeof x !== 'string') return '';
-      const s = String(x || '');
-      const mPR = s.match(/^(PR\d+)/);
-      const mMod = s.match(/^(M\d+)/);
-      if (mPR) return `<button type="button" class="chip" style="padding:2px 8px;font-size:11.5px;" onclick="openPrimer('${esc(mPR[1])}')">${esc(s)} →</button>`;
-      if (mMod) return `<button type="button" class="chip" style="padding:2px 8px;font-size:11.5px;" onclick="openModule('${esc(mMod[1])}')">${esc(s)} →</button>`;
-      return `<span class="badge">${esc(s)}</span>`;
-    };
-
-    body.innerHTML = `
-      <h3 style="font-size:15px;margin:0 0 10px 0;">适用条件与失效边界</h3>
-      <ul style="margin:0 0 18px 0;padding-left:20px;font-size:13.5px;display:flex;flex-direction:column;gap:6px;">
-        ${appList.map(a => `<li>${formatMathHtml(a)}</li>`).join('')}
-      </ul>
-      <h3 style="font-size:15px;margin:0 0 10px 0;">典型误区排雷（${isPublic ? '点击翻开真相与反例' : '全部展开对照'}）</h3>
-      ${pitList.map((p, i) => {
-        const mythText = p.myth || (p.title ? (p.wrong ? p.title + '：' + p.wrong : p.title) : (p.wrong || ''));
-        const truthText = p.truth || p.fix || '';
-        const counterText = p.counterexample || p.why || '';
-        return `<details class="disclosure" ${!isPublic || i === 0 ? 'open' : ''}>
-          <summary><span style="color:var(--err);">误区 ${i + 1}：${formatMathHtml(mythText)}</span></summary>
-          <div class="disclosure-body">
-            <div style="margin-bottom:6px;"><strong style="color:var(--ok);">纠偏真相：</strong>${formatMathHtml(truthText)}</div>
-            <div><strong>定量反例：</strong>${formatMathHtml(counterText)}</div>
-          </div>
-        </details>`;
-      }).join('')}
-      <h3 style="font-size:15px;margin:16px 0 8px 0;">跨模块衔接与前导热身联动</h3>
-      <div style="font-size:13px;display:flex;flex-direction:column;gap:8px;">
-        <div><strong>前置基础：</strong>${prereqs.length ? prereqs.map(renderTargetLink).join(' ') : '<span style="color:var(--color-text-muted);">零门槛起点</span>'}</div>
-        ${primersRef.length ? `<div><strong>推荐前导热身：</strong>${primersRef.map(renderTargetLink).join(' ')}</div>` : ''}
-        <div><strong>下游延伸：</strong>${nexts.length ? nexts.map(renderTargetLink).join(' ') : '<span style="color:var(--color-text-muted);">综合收官模块</span>'}</div>
-        ${isPrimer ? `<div style="font-size:12px;color:var(--color-text-muted);">本前导热身模块完全内置于本公开非商业仓库中，零外部依赖，可独立作为本科/研究生入学预备课使用。</div>` : ''}
-      </div>`;
-  }
-}
 
 /* ---------------- VIEW 4: TIERED DIAGNOSTIC QUIZ BANK ---------------- */
 function resetQuizFilters() {
@@ -2008,7 +3531,7 @@ function renderQuizView(restoreFocusSelector = null) {
             <span class="badge badge-${esc(q.tier)}">${esc(q.tier)}</span>
             ${isDone ? `<span class="badge" style="color:${isOk ? 'var(--ok)' : 'var(--err)'};background:${isOk ? 'var(--ok-bg)' : 'var(--err-bg)'};border:none;">${isOk ? '回答正确 ✓' : '待复盘 ✗'}</span>` : ''}
           </div>
-          <button type="button" class="btn-outlined btn-sm" onclick="openModule('${esc(q.moduleId)}', 'lab')">前往 ${esc(q.moduleId)} 交互实验验证 ↗</button>
+          <button type="button" class="btn-outlined btn-sm" onclick="openModule('${esc(q.moduleId)}', 'sec-poe-lab')">前往 ${esc(q.moduleId)} 交互实验验证 ↗</button>
         </div>
         <h3 class="quiz-q">${formatMathHtml(q.question)}</h3>
         <div class="quiz-opts">
@@ -2061,7 +3584,7 @@ function renderQuizView(restoreFocusSelector = null) {
   }
 }
 
-/* ---------------- VIEW 5: OPEN REFERENCES & TEXTBOOK INDEX ---------------- */
+/* ---------------- VIEW 5: TEXTBOOK INDEX, REFERENCES & MEDIA CREDITS ---------------- */
 function resetRefsFilter() {
   const input = document.getElementById('ref-search');
   if (input) input.value = '';
@@ -2070,19 +3593,101 @@ function resetRefsFilter() {
 }
 window.resetRefsFilter = resetRefsFilter;
 
+function resetMediaFilter() {
+  const input = document.getElementById('media-search');
+  if (input) input.value = '';
+  renderMediaCreditsTable();
+  if (input) input.focus();
+}
+window.resetMediaFilter = resetMediaFilter;
+
+function renderMediaCreditsTable() {
+  const wrap = document.getElementById('media-credits-table');
+  if (!wrap) return;
+  const allMedia = getMediaList();
+  const heading = document.getElementById('media-credits-heading');
+  if (heading) heading.textContent = `公开科学图片与原创图示来源与许可清单（${allMedia.length} 幅）`;
+
+  const searchInput = document.getElementById('media-search');
+  const rawQuery = searchInput ? (searchInput.value || '').trim() : '';
+  const rows = allMedia.filter(it => {
+    const hay = [
+      it.id, it.source_type, it.commons_title, it.local_path,
+      it.license, it.author, it.role, it.caption_zh,
+      Array.isArray(it.units) ? it.units.join(' ') : ''
+    ].join(' ');
+    return matchesTokens(hay, rawQuery);
+  });
+
+  if (!rows.length) {
+    wrap.innerHTML = `<div class="empty-state">
+      <div class="empty-state-title">未检索到匹配的图示素材</div>
+      <div style="font-size:13px;margin-bottom:12px;">没有图示包含关键词「${esc(rawQuery)}」，请尝试更换关键词。</div>
+      <button type="button" class="btn-filled btn-sm" onclick="resetMediaFilter()">重置筛选</button>
+    </div>`;
+    return;
+  }
+
+  wrap.innerHTML = `<table class="atlas-table">
+    <thead><tr><th>预览</th><th>图示编号与类型</th><th>中文图注与适用单元</th><th>作者与来源</th><th>许可证</th></tr></thead>
+    <tbody>${rows.map(it => {
+      const uri = getMediaDataUri(it.id);
+      const isOrig = it.source_type === 'original_svg' || it.source_type === 'original_diagram';
+      const units = Array.isArray(it.units) ? it.units : [];
+      const licHtml = it.license_url
+        ? `<a href="${esc(it.license_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary);">${esc(it.license)}</a>`
+        : esc(it.license || '');
+      const licBadgeCls = isOrig
+        ? 'badge-primer'
+        : (/cc0|public domain|cc[\s-]by/i.test(it.license || '') ? 'badge-ok' : 'badge-warn');
+      const srcHtml = it.source_url
+        ? `<div style="margin-top:4px;"><a href="${esc(it.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary);font-size:12px;word-break:break-all;">${esc(it.commons_title || it.source_url)} ↗</a></div>`
+        : `<div style="margin-top:4px;font-size:12px;color:var(--color-text-muted);">${esc(it.local_path || '')}</div>`;
+      return `<tr>
+        <td>
+          ${uri ? `<div class="media-credit-thumb" data-lightbox-id="${esc(it.id)}" role="button" tabindex="0" aria-label="放大查看 ${esc(it.id)}"><img src="${uri}" alt="${esc(it.id)}" loading="lazy"></div>` : '—'}
+        </td>
+        <td>
+          <div style="font-family:var(--font-mono);font-size:12px;font-weight:700;">${esc(it.id)}</div>
+          <div style="margin-top:4px;"><span class="badge ${isOrig ? 'badge-primer' : 'badge-physics'}">${isOrig ? '原创图示' : 'Wikimedia Commons'}</span></div>
+        </td>
+        <td>
+          <div style="font-size:13px;line-height:1.55;">${formatMathHtml(it.caption_zh || '')}</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">
+            ${units.map(u => `<span class="badge">${esc(u)}</span>`).join('')}
+          </div>
+        </td>
+        <td>
+          <div style="font-size:12.5px;font-weight:500;">${esc(it.author || 'Math-Physics Atlas')}</div>
+          ${srcHtml}
+        </td>
+        <td>
+          <span class="badge ${licBadgeCls}">${licHtml}</span>
+        </td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
 function renderRefsView() {
   const tbFiles = getTextbookFiles();
   document.getElementById('textbook-index-table').innerHTML = `<table class="atlas-table">
-    <thead><tr><th>章节</th><th>配套可编辑教材 / 前导热身标题</th><th>覆盖模块</th><th>离线阅读与仓库路径</th></tr></thead>
-    <tbody>${tbFiles.map(f => `<tr>
-      <td><span class="badge ${String(f.ch).startsWith('PR') ? 'badge-primer' : ''}">${esc(f.ch)}</span></td>
-      <td style="font-weight:500;">${esc(f.title)}</td>
-      <td><span class="badge ${String(f.mods).startsWith('PR') ? 'badge-primer' : 'badge-math'}">${esc(f.mods)}</span></td>
-      <td>
-        ${renderChapterActions(f.path, true)}
-        <div style="margin-top:4px;"><code class="path-code">${esc(f.path)}</code></div>
-      </td>
-    </tr>`).join('')}</tbody>
+    <thead><tr><th>章节</th><th>配套可编辑教材 / 桥接短课 / 前导标题</th><th>覆盖模块</th><th>离线阅读与仓库路径</th></tr></thead>
+    <tbody>${tbFiles.map(f => {
+      const ch = String(f.ch || '');
+      const chCls = ch.startsWith('B') ? 'badge-bridge' : (ch.startsWith('PR') ? 'badge-primer' : '');
+      const modStr = String(f.mods || '');
+      const modCls = modStr.startsWith('B') ? 'badge-bridge' : (modStr.startsWith('PR') ? 'badge-primer' : 'badge-math');
+      return `<tr>
+        <td><span class="badge ${chCls}">${esc(ch)}</span></td>
+        <td style="font-weight:500;">${esc(f.title)}</td>
+        <td><span class="badge ${modCls}">${esc(modStr)}</span></td>
+        <td>
+          ${renderChapterActions(f.path, true)}
+          <div style="margin-top:4px;"><code class="path-code">${esc(f.path)}</code></div>
+        </td>
+      </tr>`;
+    }).join('')}</tbody>
   </table>`;
 
   const rawQuery = (document.getElementById('ref-search').value || '').trim();
@@ -2101,29 +3706,30 @@ function renderRefsView() {
       <div style="font-size:13px;margin-bottom:12px;">没有参考条目同时包含关键词「${esc(rawQuery)}」，请尝试更换关键词或清空搜索。</div>
       <button type="button" class="btn-filled btn-sm" onclick="resetRefsFilter()">重置筛选</button>
     </div>`;
-    return;
+  } else {
+    refsWrap.innerHTML = `<table class="atlas-table">
+      <thead><tr><th>编号</th><th>原始公开经典来源</th><th>作者 / 机构与版本</th><th>许可证与再分发状态</th><th>覆盖模块</th><th>官方公开入口</th><th>推荐精读要点</th></tr></thead>
+      <tbody>${rows.map(r => {
+        const lic = r.license || 'Open / Public Access';
+        const redist = r.redistribution_status || 'Link-Only (Official Source)';
+        const isPermissive = /cc by|public domain|mit|apache|bsd|nist|federal/i.test(lic);
+        return `<tr>
+          <td><span class="badge">${esc(r.ref_id)}</span></td>
+          <td style="font-weight:500;">${esc(r.title)}</td>
+          <td>${esc(r.authors_or_org)}<br><span style="font-size:11.5px;color:var(--color-text-muted);">${esc(r.year_or_edition)} · ${esc(r.access_type)}</span></td>
+          <td>
+            <span class="badge ${isPermissive ? 'badge-ok' : 'badge-warn'}">${esc(lic)}</span>
+            <div style="font-size:11.5px;color:var(--color-text-muted);margin-top:4px;">${esc(redist)}</div>
+          </td>
+          <td><span class="badge badge-physics">${esc(r.covered_modules)}</span></td>
+          <td><a href="${esc(r.url_or_doi)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary);word-break:break-all;font-size:12px;">${esc(r.url_or_doi)}</a></td>
+          <td style="color:var(--color-text-secondary);">${esc(r.why_recommended)}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
   }
 
-  refsWrap.innerHTML = `<table class="atlas-table">
-    <thead><tr><th>编号</th><th>原始公开经典来源</th><th>作者 / 机构与版本</th><th>许可证与再分发状态</th><th>覆盖模块</th><th>官方公开入口</th><th>推荐精读要点</th></tr></thead>
-    <tbody>${rows.map(r => {
-      const lic = r.license || 'Open / Public Access';
-      const redist = r.redistribution_status || 'Link-Only (Official Source)';
-      const isPermissive = /cc by|public domain|mit|apache|bsd|nist|federal/i.test(lic);
-      return `<tr>
-        <td><span class="badge">${esc(r.ref_id)}</span></td>
-        <td style="font-weight:500;">${esc(r.title)}</td>
-        <td>${esc(r.authors_or_org)}<br><span style="font-size:11.5px;color:var(--color-text-muted);">${esc(r.year_or_edition)} · ${esc(r.access_type)}</span></td>
-        <td>
-          <span class="badge ${isPermissive ? 'badge-ok' : 'badge-warn'}">${esc(lic)}</span>
-          <div style="font-size:11.5px;color:var(--color-text-muted);margin-top:4px;">${esc(redist)}</div>
-        </td>
-        <td><span class="badge badge-physics">${esc(r.covered_modules)}</span></td>
-        <td><a href="${esc(r.url_or_doi)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary);word-break:break-all;font-size:12px;">${esc(r.url_or_doi)}</a></td>
-        <td style="color:var(--color-text-secondary);">${esc(r.why_recommended)}</td>
-      </tr>`;
-    }).join('')}</tbody>
-  </table>`;
+  renderMediaCreditsTable();
 }
 
 /* ---------------- OFFLINE STUDY REPORT EXPORT & JSON BACKUP / IMPORT ---------------- */
@@ -2148,6 +3754,7 @@ function dateStamp() {
 function exportStudyReportMarkdown() {
   const quizzes = ATLAS_DATA.content.quizzes || [];
   const allStudio = getAllStudioItems();
+  const allUnits = getAllReadableItems();
   const paths = ATLAS_DATA.paths || [];
   const answered = quizzes.filter(q => APP_STATE.quizAnswers[q.id] !== undefined);
   const correct = answered.filter(q => APP_STATE.quizAnswers[q.id] === q.answerIndex);
@@ -2161,13 +3768,15 @@ function exportStudyReportMarkdown() {
   });
   const totalSteps = paths.length;
   const doneSteps = paths.filter(s => APP_STATE.checkedSteps[s.path_id + '_' + s.step_order]).length;
+  const learnedCount = allUnits.filter(u => isUnitCompleted(u.id)).length;
 
   const lines = [];
   lines.push('# Math-Physics Atlas 学习诊断报告');
   lines.push('');
   lines.push(`- **生成时间**：${new Date().toISOString()}`);
   lines.push(`- **版本**：math-physics-atlas ${version}（100% 离线本地生成）`);
-  lines.push(`- **当前阅读深度模式**：${APP_STATE.readingMode === 'public' ? '直觉导读（公众友好）' : '完整推导（研究生深度）'}`);
+  lines.push(`- **当前阅读深度模式**：${APP_STATE.readingMode === 'public' ? '高中入门' : '完整推导'}`);
+  lines.push(`- **单元已学进度**：${learnedCount} / ${allUnits.length} (${allUnits.length ? Math.round((learnedCount / allUnits.length) * 100) : 0}%)`);
   lines.push(`- **路径总打卡进度**：${doneSteps} / ${totalSteps} (${totalSteps ? Math.round((doneSteps / totalSteps) * 100) : 0}%)`);
   lines.push(`- **诊断题总计**：已答 ${answered.length} / ${quizzes.length}，答对 ${correct.length} 题（正确率 ${acc}%）`);
   lines.push(`- **已收藏书签数**：${(APP_STATE.bookmarks || []).length}`);
@@ -2180,7 +3789,7 @@ function exportStudyReportMarkdown() {
     lines.push('');
   }
 
-  lines.push('## 1. 分级学习路径进度（P0–P4）');
+  lines.push('## 1. 分级学习路径进度（P0–P5）');
   lines.push('');
   lines.push('| 路径 | 路径名称 | 已完成 / 总步数 | 完成率 |');
   lines.push('| :--- | :--- | :---: | :---: |');
@@ -2204,7 +3813,7 @@ function exportStudyReportMarkdown() {
     const pct = ans.length ? Math.round((ok.length / ans.length) * 100) : 0;
     let status = '未开始';
     if (ans.length > 0 && ok.length === qs.length) status = '已掌握';
-    else if (ans.length > 0 && ok.length < ans.length) { status = '待复盘（存在错题）'; weakMods.push({ m, wrong: ans.length - ok.length, total: qs.length }); }
+    else if (ans.length > 0 && ok.length < ans.length) { status = '待复盘（存在错题）'; weakMods.push({ m, wrong: ans.length - ok.length }); }
     else if (ans.length > 0) status = '进行中';
     lines.push(`| ${m.id} | ${m.title} | ${ans.length} / ${qs.length} | ${ok.length} | ${ans.length ? pct + '%' : '—'} | ${status} |`);
   });
@@ -2214,14 +3823,13 @@ function exportStudyReportMarkdown() {
   lines.push('');
   if (!weakMods.length) {
     if (answered.length === 0) {
-      lines.push('- 尚未完成任何诊断题。建议先完成 **PR01–PR04 前导热身** 或直接进入「分层诊断题库」完成基础基线摸底。');
+      lines.push('- 尚未完成任何诊断题。建议从 **P5 高中零跳跃路径**（PR01 + B01–B06）开始，或直接进入「诊断题库」完成摸底。');
     } else {
-      lines.push('- 当前已作答题目全部正确！建议继续推进未作答模块或切换到「完整推导（研究生深度）」模式挑战 L3 边界辨析题。');
+      lines.push('- 当前已作答题目全部正确！建议继续推进未作答模块或切换到「完整推导」模式挑战 L3 边界辨析题。');
     }
   } else {
     weakMods.forEach(({ m, wrong }) => {
-      const prereqs = (m.connections && Array.isArray(m.connections.prereqs)) ? m.connections.prereqs.join('、') : '基础模块';
-      lines.push(`- **${m.id} ${m.title}**（错 ${wrong} 题）：建议回到 ${m.id} 实时交互实验台复现边界反例，并重点核查前置依赖（${prereqs}）与第 ④ 标签页“典型误区排雷”。`);
+      lines.push(`- **${m.id} ${m.title}**（错 ${wrong} 题）：建议回到 ${m.id} POE 互动实验台运行预设反例，并回看对应的高中桥接短课与误区排雷。`);
     });
   }
   lines.push('');
@@ -2240,7 +3848,10 @@ function exportProgressJson() {
     theme: APP_STATE.theme,
     readingMode: APP_STATE.readingMode,
     checkedSteps: APP_STATE.checkedSteps,
+    completedUnits: APP_STATE.completedUnits || {},
     quizAnswers: APP_STATE.quizAnswers,
+    bridgeQuizAnswers: APP_STATE.bridgeQuizAnswers || {},
+    poeAnswers: APP_STATE.poeAnswers || {},
     bookmarks: APP_STATE.bookmarks || []
   };
   const filename = `math-physics-atlas-progress-${dateStamp()}.json`;
@@ -2264,6 +3875,7 @@ function importProgressJson(file) {
       const hasKnownKey = (
         parsed.schema === STORAGE_KEY ||
         'checkedSteps' in parsed ||
+        'completedUnits' in parsed ||
         'quizAnswers' in parsed ||
         'bookmarks' in parsed ||
         'readingMode' in parsed ||
@@ -2274,16 +3886,24 @@ function importProgressJson(file) {
       }
       const validStepKeys = new Set((ATLAS_DATA.paths || []).map(s => s.path_id + '_' + s.step_order));
       const validQuizIds = new Set((ATLAS_DATA.content.quizzes || []).map(q => q.id));
+      const validUnitIds = new Set(getAllReadableItems().map(x => x.id));
       const validBookmarkIds = new Set([
-        ...getAllStudioItems().map(x => x.id),
+        ...validUnitIds,
         ...(ATLAS_DATA.nodes || []).map(n => n.node_id)
       ]);
 
       const hasChecked = 'checkedSteps' in parsed && parsed.checkedSteps !== undefined;
+      const hasCompleted = 'completedUnits' in parsed && parsed.completedUnits !== undefined;
       const hasAnswers = 'quizAnswers' in parsed && parsed.quizAnswers !== undefined;
+      const hasBridgeAnswers = 'bridgeQuizAnswers' in parsed && parsed.bridgeQuizAnswers !== undefined;
+      const hasPoeAnswers = 'poeAnswers' in parsed && parsed.poeAnswers !== undefined;
       const hasBookmarks = 'bookmarks' in parsed && parsed.bookmarks !== undefined;
+
       const nextChecked = {};
+      const nextCompleted = {};
       const nextAnswers = {};
+      const nextBridgeAnswers = {};
+      const nextPoeAnswers = {};
       const nextBookmarks = [];
       let stepCount = 0;
       let ansCount = 0;
@@ -2299,6 +3919,13 @@ function importProgressJson(file) {
           }
         });
       }
+      if (hasCompleted && parsed.completedUnits && typeof parsed.completedUnits === 'object' && !Array.isArray(parsed.completedUnits)) {
+        Object.keys(parsed.completedUnits).forEach(k => {
+          if (!FORBIDDEN_KEYS.has(k) && validUnitIds.has(k) && typeof parsed.completedUnits[k] === 'boolean') {
+            nextCompleted[k] = parsed.completedUnits[k];
+          }
+        });
+      }
       if (hasAnswers) {
         if (!parsed.quizAnswers || typeof parsed.quizAnswers !== 'object' || Array.isArray(parsed.quizAnswers)) {
           throw new Error('quizAnswers 字段格式无效');
@@ -2309,6 +3936,18 @@ function importProgressJson(file) {
             nextAnswers[k] = v;
             ansCount++;
           }
+        });
+      }
+      if (hasBridgeAnswers && parsed.bridgeQuizAnswers && typeof parsed.bridgeQuizAnswers === 'object' && !Array.isArray(parsed.bridgeQuizAnswers)) {
+        Object.keys(parsed.bridgeQuizAnswers).forEach(k => {
+          const v = parsed.bridgeQuizAnswers[k];
+          if (!FORBIDDEN_KEYS.has(k) && Number.isInteger(v) && v >= 0 && v <= 3) nextBridgeAnswers[k] = v;
+        });
+      }
+      if (hasPoeAnswers && parsed.poeAnswers && typeof parsed.poeAnswers === 'object' && !Array.isArray(parsed.poeAnswers)) {
+        Object.keys(parsed.poeAnswers).forEach(k => {
+          const v = parsed.poeAnswers[k];
+          if (!FORBIDDEN_KEYS.has(k) && Number.isInteger(v) && v >= 0 && v <= 3) nextPoeAnswers[k] = v;
         });
       }
       if (hasBookmarks) {
@@ -2325,7 +3964,10 @@ function importProgressJson(file) {
       }
 
       if (hasChecked) APP_STATE.checkedSteps = nextChecked;
+      if (hasCompleted) APP_STATE.completedUnits = nextCompleted;
       if (hasAnswers) APP_STATE.quizAnswers = nextAnswers;
+      if (hasBridgeAnswers) APP_STATE.bridgeQuizAnswers = nextBridgeAnswers;
+      if (hasPoeAnswers) APP_STATE.poeAnswers = nextPoeAnswers;
       if (hasBookmarks) APP_STATE.bookmarks = nextBookmarks;
       if (parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'auto') {
         applyTheme(parsed.theme);
@@ -2338,7 +3980,7 @@ function importProgressJson(file) {
       if (currentView === 'graph') renderGraphInspector();
       if (currentView === 'quiz') renderQuizView();
       if (currentView === 'modules') renderModuleWorkspace();
-      if (hasChecked || hasAnswers || hasBookmarks) {
+      if (hasChecked || hasAnswers || hasBookmarks || hasCompleted) {
         showToast(`进度导入成功：恢复 ${stepCount} 条路径打卡、${ansCount} 条答题与 ${nextBookmarks.length} 条书签。`, 'ok');
       } else {
         showToast('偏好设置导入成功（已有学习进度保持不变）。', 'ok');
@@ -2353,10 +3995,7 @@ function importProgressJson(file) {
 
 /* ---------------- BOOTSTRAP ---------------- */
 window.addEventListener('DOMContentLoaded', () => {
-  // Show localStorage fallback notice if storage threw during initial load
   renderStorageNotice();
-
-  // Apply saved theme & reading depth mode
   applyTheme(APP_STATE.theme);
   setReadingMode(APP_STATE.readingMode, false);
 
@@ -2378,27 +4017,56 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Topbar reading-depth buttons
+  // Topbar reading-depth & theme buttons
   document.getElementById('btn-depth-public').addEventListener('click', () => setReadingMode('public', true, '#btn-depth-public'));
   document.getElementById('btn-depth-graduate').addEventListener('click', () => setReadingMode('graduate', true, '#btn-depth-graduate'));
-
-  // Theme toggle
   document.getElementById('btn-theme-toggle').addEventListener('click', () => {
     const cur = document.documentElement.dataset.theme;
     const isDark = cur === 'dark' || (!cur && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     applyTheme(isDark ? 'light' : 'dark');
   });
 
-  // Delegated handler for offline textbook chapter reader buttons
+  // Delegated click & keyboard triggers for chapter reader & image lightbox
   document.addEventListener('click', (e) => {
-    const trigger = e.target && e.target.closest ? e.target.closest('[data-open-chapter]') : null;
-    if (trigger) {
+    const chTrigger = e.target && e.target.closest ? e.target.closest('[data-open-chapter]') : null;
+    if (chTrigger) {
       e.preventDefault();
-      openChapterReader(trigger.dataset.openChapter, trigger);
+      openChapterReader(chTrigger.dataset.openChapter, chTrigger);
+      return;
+    }
+    const lbTrigger = e.target && e.target.closest ? e.target.closest('[data-lightbox-id]') : null;
+    if (lbTrigger) {
+      e.preventDefault();
+      openFigureLightbox(lbTrigger.dataset.lightboxId, lbTrigger.dataset.lightboxAlt || '', lbTrigger);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const lbTrigger = e.target && e.target.closest ? e.target.closest('[data-lightbox-id]') : null;
+    if (lbTrigger && lbTrigger.tagName !== 'BUTTON' && lbTrigger.tagName !== 'A') {
+      e.preventDefault();
+      openFigureLightbox(lbTrigger.dataset.lightboxId, lbTrigger.dataset.lightboxAlt || '', lbTrigger);
     }
   });
 
-  // Accessible Modal Drawer close, backdrop click, Escape key & Tab focus trap
+  // Lightbox close, zoom controls, Escape & Tab focus trap
+  const lbBackdrop = document.getElementById('figure-lightbox-backdrop');
+  const lbDialog = document.getElementById('figure-lightbox');
+  const lbCloseBtn = document.getElementById('btn-lightbox-close');
+  const lbZoomOut = document.getElementById('btn-lightbox-zoom-out');
+  const lbZoomReset = document.getElementById('btn-lightbox-zoom-reset');
+  const lbZoomIn = document.getElementById('btn-lightbox-zoom-in');
+  if (lbCloseBtn) lbCloseBtn.addEventListener('click', closeFigureLightbox);
+  if (lbZoomOut) lbZoomOut.addEventListener('click', () => stepLightboxZoom(-1));
+  if (lbZoomReset) lbZoomReset.addEventListener('click', () => setLightboxZoom(100));
+  if (lbZoomIn) lbZoomIn.addEventListener('click', () => stepLightboxZoom(1));
+  if (lbBackdrop) {
+    lbBackdrop.addEventListener('click', (e) => {
+      if (e.target === lbBackdrop) closeFigureLightbox();
+    });
+  }
+
+  // Accessible Chapter Modal Drawer close, backdrop click, Escape & Tab focus trap
   const modalBackdrop = document.getElementById('chapter-modal-backdrop');
   const modalDrawer = document.getElementById('chapter-modal');
   const modalCloseBtn = document.getElementById('btn-chapter-modal-close');
@@ -2409,6 +4077,15 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
   document.addEventListener('keydown', (e) => {
+    if (lbBackdrop && !lbBackdrop.hidden) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeFigureLightbox();
+      } else if (e.key === 'Tab' && lbDialog) {
+        trapDialogFocus(e, lbDialog);
+      }
+      return;
+    }
     if (!modalBackdrop || modalBackdrop.hidden) return;
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -2416,24 +4093,7 @@ window.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (e.key === 'Tab' && modalDrawer) {
-      const focusables = getFocusableIn(modalDrawer);
-      if (!focusables.length) {
-        e.preventDefault();
-        modalDrawer.focus();
-        return;
-      }
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (!modalDrawer.contains(document.activeElement)) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      } else if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      trapDialogFocus(e, modalDrawer);
     }
   });
 
@@ -2451,7 +4111,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (fileInput.files && fileInput.files[0]) importProgressJson(fileInput.files[0]);
   });
 
-  // Reset buttons with destructive confirmation guard
+  // Destructive reset buttons with window.confirm confirmation
   document.getElementById('btn-reset-paths').addEventListener('click', () => {
     if (!window.confirm('确定要重置全部学习路径打卡记录吗？此操作无法撤销（建议先导出 JSON 备份）。')) return;
     APP_STATE.checkedSteps = {};
@@ -2469,18 +4129,18 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('ref-search').addEventListener('input', renderRefsView);
+  const mediaSearch = document.getElementById('media-search');
+  if (mediaSearch) mediaSearch.addEventListener('input', renderMediaCreditsTable);
 
   initGraphControls();
   renderHub();
   renderRefsView();
 
-  // Apply initial URL hash route if present
   applyHashRoute();
   window.addEventListener('hashchange', () => {
     applyHashRoute();
   });
 
-  // Listen to OS dark mode changes when theme is auto
   if (window.matchMedia) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const onMq = () => {

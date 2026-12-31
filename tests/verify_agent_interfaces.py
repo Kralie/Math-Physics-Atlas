@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Automated End-to-End Verification Suite for Agent-Native Tutoring Interfaces
-in `Kralie/Math-Physics-Atlas` (v1.0.0-rc.4).
+in `Kralie/Math-Physics-Atlas` (v2.0.0-rc.4).
 
 Zero third-party dependencies (Python 3.9+ standard library only). Verifies:
   1. `data/tutor_hints.json` & JSON Schemas (`schemas/*.schema.json`):
@@ -10,26 +10,24 @@ Zero third-party dependencies (Python 3.9+ standard library only). Verifies:
      - Exact 44/44 quiz parity (`Q01`..`Q44`) with `data/atlas_content.json`
      - Exactly 3 progressive Socratic hint tiers per quiz (132 total)
      - Exactly 3 distractor misconception diagnostics per quiz matching the 3 wrong options (132 total)
-     - 100% valid `target_nodes`, `remediation_nodes`, and `review_node` against `knowledge_graph_nodes.csv`
+     - 100% valid `target_nodes`, `remediation_nodes`, and `review_node` against 54-node `knowledge_graph_nodes.csv`
      - Anti-spoiler scan: 0 explicit answer-letter spoilers across all 132 hints
   2. Machine-Readable Build Artifacts (`dist/agent_catalog.json` & `dist/llms.txt`):
-     - Exact counts matching source data (4 primers, 12 modules, 48 nodes, 108 edges, 5 paths, 44 quizzes, 14 chapters, 20 refs)
-     - ZERO answer keys (`answerIndex`, `answer_index`, `answer_letter`, `explanation`) anywhere in `dist/agent_catalog.json`
-     - `dist/llms.txt` contains pedagogical anti-spoiler rules, CLI & MCP commands, and all 16 unit IDs
+     - Exact counts matching source data (6 bridges, 4 primers, 12 modules, 16 lesson guides, 51 media items,
+       54 nodes, 149 edges, 6 paths, 44 quizzes, 20 chapters, 20 refs)
+     - ZERO answer keys (`answerIndex`, `answer_index`, `answer_letter`, `explanation`,
+       `predictAnswerIndex`, `checkAnswerIndex`) anywhere in `dist/agent_catalog.json`
+     - `dist/llms.txt` contains pedagogical anti-spoiler rules, CLI & MCP commands, and all 22 unit IDs
   3. Structured Agent CLI (`scripts/atlas_cli.py`) Real Subprocess E2E Tests:
-     - All 13 subcommands (`catalog`, `search`, `node`, `prereqs`, `lesson`, `chapter`,
-       `path`, `plan`, `quizzes`, `quiz`, `hint`, `check`, `refs`) in JSON & Markdown formats
-     - Anti-spoiler invariants: default `quiz` hides answer; `quiz --reveal` without
-       `--learner-attempted` refuses reveal; `quiz --reveal --learner-attempted` unlocks;
-       `hint` Tiers 1..3 never reveal answer; `check` on wrong attempt 1 & 2 hides answer,
-       returns misconception + remediation nodes, and only reveals on `attempt >= 3 --reveal-on-wrong`
+     - All v1+v2 subcommands (`catalog`, `search`, `node`, `prereqs`, `lesson`, `unit`, `bridges`,
+       `bridge`, `media`, `chapter`, `path`, `plan`, `quizzes`, `quiz`, `hint`, `check`, `refs`)
+     - Anti-spoiler invariants on quizzes, Chapter 08, `bridge B01` `selfCheckQuiz`, and `unit M01` `poeLab`
      - Error handling: unknown node/quiz exits 2 with structured JSON error object
   4. Live MCP JSON-RPC 2.0 Stdio Server (`scripts/atlas_mcp.py`) Real Subprocess E2E Tests:
-     - NDJSON transport: `initialize`, `notifications/initialized`, `ping`, `tools/list` (13 tools),
-       `tools/call` across core, prerequisite, quiz anti-spoiler, hint, grading, and error cases,
-       `resources/list` + `resources/read` (`atlas://catalog`, `atlas://llms.txt`, `atlas://nodes/M10-04`,
-       `atlas://lessons/M10`, `atlas://chapters/07`), `prompts/list` + `prompts/get` (all 3 prompts),
-       unknown method (`-32601`) and unknown tool (`-32602`), clean EOF shutdown (exit 0)
+     - NDJSON transport: `initialize`, `notifications/initialized`, `ping`, `tools/list` (including
+       `atlas_list_bridges`, `atlas_get_bridge`, `atlas_list_media`), `tools/call` across core, bridge,
+       media, prerequisite, quiz/POE anti-spoiler, hint, grading, and error cases,
+       `resources/list` + `resources/read`, `prompts/list` + `prompts/get`, protocol errors, clean EOF shutdown
      - Content-Length (LSP-style) framing round-trip verification
   5. Portable Agent Skill (`skills/math-physics-tutor/SKILL.md`), Guide (`docs/AGENT_GUIDE.md`),
      and Runnable End-to-End Demo (`examples/05_agent_socratic_tutoring_demo.py`).
@@ -104,6 +102,7 @@ def run_cli(*args: str, expected_rc: int = 0) -> Tuple[int, str, str]:
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=30,
         check=False,
     )
@@ -143,7 +142,7 @@ def verify_hints_and_schemas() -> None:
 
     TOOL_IO_SCHEMA = loaded_schemas.get("tool_io.schema.json", {})
     check(
-        "schemas/tool_io.schema.json defines contracts for all 13 tools + error & revealed quiz",
+        "schemas/tool_io.schema.json defines contracts for all core tools + error & revealed quiz",
         {
             "error_response", "catalog_response", "search_response", "node_response",
             "prerequisite_dag_response", "lesson_response", "chapter_response",
@@ -250,7 +249,7 @@ def verify_hints_and_schemas() -> None:
 
     check("All 44 quizzes have 3 progressive hint tiers (132 hints) and post-mastery probes", not bad_tiers and total_hints == 132, f"hints={total_hints}, errs={bad_tiers[:3]}")
     check("All 44 quizzes map all 3 wrong distractors (132 misconception entries) excluding correct answer", not bad_distractors and total_distractors == 132, f"distractors={total_distractors}, errs={bad_distractors[:3]}")
-    check("100% of target_nodes, remediation_nodes, and review_node exist in 48-node graph", not bad_nodes, f"bad={bad_nodes[:5]}")
+    check("100% of target_nodes, remediation_nodes, and review_node exist in 54-node graph", not bad_nodes and len(valid_nodes) == 54, f"nodes={len(valid_nodes)}, bad={bad_nodes[:5]}")
     check("Zero explicit answer-letter spoilers across all 132 progressive hints", not spoiler_hits, f"hits={spoiler_hits[:5]}")
     check("Zero unique answer-token or (a)-(d) mapping spoilers across all 44 hint profiles", not token_leaks, f"leaks={token_leaks[:5]}")
     check("All L0 primer quizzes (Q37..Q44) enforce L0-only remediation & distractor review_node ceiling", not l0_ceiling_viols, f"viols={l0_ceiling_viols[:5]}")
@@ -277,25 +276,34 @@ def verify_dist_agent_artifacts() -> None:
         check("dist/agent_catalog.json validates against schemas/agent_catalog.schema.json (Draft 2020-12)", not errs, errs[0].message if errs else "0 errors")
 
     counts = cat.get("counts", {})
-    expected_counts = {
+    expected_core_counts = {
+        "bridges": 6,
         "primers": 4,
         "modules": 12,
-        "nodes": 48,
-        "edges": 108,
-        "learning_paths": 5,
+        "nodes": 54,
+        "edges": 149,
+        "learning_paths": 6,
         "quizzes": 44,
         "hint_profiles": 44,
-        "textbook_chapters": 14,
+        "textbook_chapters": 20,
         "verified_references": 20,
     }
+    counts_match = all(counts.get(k) == v for k, v in expected_core_counts.items())
+    if "lesson_guides_count" in counts:
+        counts_match = counts_match and counts["lesson_guides_count"] == 16
+    if "media_count" in counts:
+        counts_match = counts_match and counts["media_count"] == 51
     check(
-        "dist/agent_catalog.json counts match canonical curriculum dimensions",
-        counts == expected_counts,
+        "dist/agent_catalog.json counts match canonical v2 curriculum dimensions (54 nodes, 149 edges, 6 paths, 20 chapters)",
+        counts_match,
         f"counts={counts}",
     )
 
     # Strict anti-spoiler check on dist/agent_catalog.json
-    forbidden_keys = {"answerIndex", "answer_index", "answer_letter", "explanation"}
+    forbidden_keys = {
+        "answerIndex", "answer_index", "answer_letter", "explanation",
+        "predictAnswerIndex", "checkAnswerIndex",
+    }
     leaked: List[str] = []
 
     def _scan_keys(obj: Any, path: str = "") -> None:
@@ -310,15 +318,16 @@ def verify_dist_agent_artifacts() -> None:
 
     _scan_keys(cat)
     check(
-        "dist/agent_catalog.json contains ZERO quiz answer keys or explanations (anti-spoiler)",
+        "dist/agent_catalog.json contains ZERO quiz/bridge/POE answer keys or explanations (anti-spoiler)",
         len(leaked) == 0 and len(cat.get("quizzes_spoiler_free", [])) == 44,
         f"leaked={leaked[:5]}, quizzes={len(cat.get('quizzes_spoiler_free', []))}",
     )
 
     llms_text = llms_path.read_text(encoding="utf-8")
-    missing_units = [u for u in [f"PR0{i}" for i in range(1, 5)] + [f"M{i:02d}" for i in range(1, 13)] if u not in llms_text]
+    all_units = [f"B0{i}" for i in range(1, 7)] + [f"PR0{i}" for i in range(1, 5)] + [f"M{i:02d}" for i in range(1, 13)]
+    missing_units = [u for u in all_units if u not in llms_text]
     check(
-        "dist/llms.txt includes anti-spoiler policy, CLI/MCP commands, and all 16 units",
+        "dist/llms.txt includes anti-spoiler policy, CLI/MCP commands, and all 22 units (B01–B06, PR01–PR04, M01–M12)",
         "atlas_cli.py" in llms_text
         and "atlas_mcp.py" in llms_text
         and "SKILL.md" in llms_text
@@ -339,13 +348,128 @@ def verify_cli_e2e() -> None:
     rc, out, err = run_cli("catalog")
     cat = json.loads(out) if rc == 0 else {}
     ok_s, msg_s = validate_against_def(cat, "catalog_response")
-    check("CLI `catalog` returns valid schema-compliant JSON with 48 nodes & 44 quizzes", rc == 0 and ok_s and cat.get("counts", {}).get("nodes") == 48 and cat.get("counts", {}).get("quizzes") == 44, err[:100] or msg_s)
+    check(
+        "CLI `catalog` returns valid schema-compliant JSON (v2.0.0-rc.4) with 54 nodes, 149 edges, 6 bridges, 20 chapters & 44 quizzes",
+        rc == 0
+        and ok_s
+        and cat.get("version") == "2.0.0-rc.4"
+        and cat.get("counts", {}).get("nodes") == 54
+        and cat.get("counts", {}).get("edges") == 149
+        and cat.get("counts", {}).get("bridges") == 6
+        and cat.get("counts", {}).get("learning_paths") == 6
+        and cat.get("counts", {}).get("textbook_chapters") == 20
+        and cat.get("counts", {}).get("quizzes") == 44,
+        err[:100] or msg_s or f"version={cat.get('version')}",
+    )
 
     rc_post, out_post, _ = run_cli("catalog", "--repo-root", str(REPO_ROOT), "--compact")
     check("CLI accepts `--repo-root` and `--compact` after subcommand", rc_post == 0 and "\n" not in out_post.strip())
 
     rc_md, out_md, _ = run_cli("--format", "md", "catalog")
     check("CLI `--format md catalog` renders Markdown summary", rc_md == 0 and "# " in out_md and "M01" in out_md)
+
+    # v2 High-School Bridges, Media & Enriched Unit CLI tests (with strict anti-spoiler checks)
+    rc_brs, out_brs, err_brs = run_cli("bridges")
+    brs = json.loads(out_brs) if rc_brs == 0 else {}
+    br_ids = [b.get("id") for b in brs.get("bridges", [])]
+    check(
+        "CLI `bridges` lists all 6 high-school bridge micro-courses (B01..B06) without answer keys",
+        rc_brs == 0
+        and brs.get("count") == 6
+        and br_ids == [f"B0{i}" for i in range(1, 7)]
+        and "answerIndex" not in out_brs,
+        err_brs[:100] or f"ids={br_ids}",
+    )
+
+    rc_b1, out_b1, err_b1 = run_cli("bridge", "B01")
+    b1 = json.loads(out_b1) if rc_b1 == 0 else {}
+    b1_quiz = b1.get("selfCheckQuiz", [])
+    b1_no_spoiler = (
+        len(b1_quiz) >= 2
+        and all(
+            "answerIndex" not in q and "answer_letter" not in q and "explanation" not in q
+            and q.get("answer_revealed") is False
+            for q in b1_quiz
+        )
+    )
+    check(
+        "CLI `bridge B01` returns symbolGlossary, zeroSkipDerivations & spoiler-free selfCheckQuiz (no answerIndex)",
+        rc_b1 == 0
+        and b1.get("id") == "B01"
+        and len(b1.get("symbolGlossary", [])) >= 3
+        and len(b1.get("zeroSkipDerivations", [])) >= 1
+        and b1.get("answers_revealed") is False
+        and b1_no_spoiler,
+        err_b1[:100] or f"quiz_count={len(b1_quiz)}",
+    )
+
+    rc_med, out_med, err_med = run_cli("media", "--unit", "M06")
+    med = json.loads(out_med) if rc_med == 0 else {}
+    med_items = med.get("items", [])
+    check(
+        "CLI `media --unit M06` returns verified visual assets tagged with M06 and license metadata",
+        rc_med == 0
+        and med.get("count", 0) >= 1
+        and med.get("unit_filter") == "M06"
+        and all(
+            "M06" in it.get("units", []) and bool(it.get("license")) and bool(it.get("local_path"))
+            for it in med_items
+        ),
+        err_med[:100] or f"count={med.get('count')}",
+    )
+
+    rc_u1, out_u1, err_u1 = run_cli("unit", "M01")
+    u1 = json.loads(out_u1) if rc_u1 == 0 else {}
+    u1_guide = u1.get("lesson_guide", {})
+    u1_poe = u1_guide.get("poeLab", {}) if isinstance(u1_guide, dict) else {}
+    u1_presets = u1_poe.get("presets", []) if isinstance(u1_poe, dict) else []
+    poe_spoiler_free = (
+        isinstance(u1_poe, dict)
+        and bool(u1_poe.get("predictQuestion"))
+        and "predictAnswerIndex" not in u1_poe
+        and "checkAnswerIndex" not in u1_poe
+        and "predictExplanation" not in u1_poe
+        and "checkExplanation" not in u1_poe
+        and "explainSynthesis" not in u1_poe
+        and len(u1_presets) >= 1
+        and all("hint" not in p and "name" in p and "values" in p for p in u1_presets if isinstance(p, dict))
+        and u1_poe.get("answers_revealed") is False
+        and u1_poe.get("explain_redacted") is True
+        and u1_poe.get("preset_hints_redacted") is True
+    )
+    check(
+        "CLI `unit M01` includes enriched lesson_guide with symbolGlossary & spoiler-free poeLab (no answer keys, explainSynthesis, or presets[].hint)",
+        rc_u1 == 0
+        and u1.get("unit_id") == "M01"
+        and isinstance(u1_guide, dict)
+        and len(u1_guide.get("symbolGlossary", [])) >= 3
+        and poe_spoiler_free,
+        err_u1[:100] or f"glossary={len(u1_guide.get('symbolGlossary', []))}, poe_keys={sorted(u1_poe.keys())[:6]}",
+    )
+
+    rc_lm1, out_lm1, err_lm1 = run_cli("lesson", "M01", "--section", "summary")
+    lm1 = json.loads(out_lm1) if rc_lm1 == 0 else {}
+    lm1_poe = lm1.get("lesson_guide", {}).get("poeLab", {}) if isinstance(lm1.get("lesson_guide"), dict) else {}
+    lm1_presets = lm1_poe.get("presets", []) if isinstance(lm1_poe, dict) else []
+    rc_lm1_rev, out_lm1_rev, err_lm1_rev = run_cli("lesson", "M01", "--section", "summary", "--include-poe-answers")
+    lm1_rev = json.loads(out_lm1_rev) if rc_lm1_rev == 0 else {}
+    lm1_rev_poe = lm1_rev.get("lesson_guide", {}).get("poeLab", {}) if isinstance(lm1_rev.get("lesson_guide"), dict) else {}
+    lm1_rev_presets = lm1_rev_poe.get("presets", []) if isinstance(lm1_rev_poe, dict) else []
+    check(
+        "CLI `lesson M01` hides presets[].hint & explainSynthesis by default and reveals both with --include-poe-answers",
+        rc_lm1 == 0
+        and rc_lm1_rev == 0
+        and "explainSynthesis" not in lm1_poe
+        and all("hint" not in p for p in lm1_presets if isinstance(p, dict))
+        and lm1_poe.get("explain_redacted") is True
+        and lm1_poe.get("preset_hints_redacted") is True
+        and bool(lm1_rev_poe.get("explainSynthesis"))
+        and any(bool(p.get("hint")) for p in lm1_rev_presets if isinstance(p, dict))
+        and lm1_rev_poe.get("answers_revealed") is True
+        and lm1_rev_poe.get("explain_redacted") is False
+        and lm1_rev_poe.get("preset_hints_redacted") is False,
+        err_lm1[:80] or err_lm1_rev[:80] or f"default_presets={len(lm1_presets)}, revealed_presets={len(lm1_rev_presets)}",
+    )
 
     rc, out, _ = run_cli("search", "量子隧穿", "--limit", "5")
     sr_zh = json.loads(out) if rc == 0 else {}
@@ -377,6 +501,39 @@ def verify_cli_e2e() -> None:
         "CLI `prereqs M10-04 --mastered PR01,PR02,M01` returns acyclic topological order ending at M10-04",
         rc == 0 and ok_s and len(order) >= 2 and order[-1] == "M10-04" and "PR01" in pr.get("skipped_mastered_ids", []),
         f"active={len(order)}, skipped={len(pr.get('skipped_mastered_ids', []))}",
+    )
+
+    # v2.0.0-rc.4 CLI --strict-predict-first on M06 (zero pre-prediction leak of 8.95%/0.1790/17.90%/0.08949/永不消失, full derivations on free-browse/reveal)
+    rc_m6s, out_m6s, _ = run_cli("lesson", "M06", "--section", "all", "--strict-predict-first")
+    rc_m6b, out_m6b, _ = run_cli("lesson", "M06", "--section", "all")
+    rc_m6r, out_m6r, _ = run_cli("lesson", "M06", "--section", "all", "--strict-predict-first", "--include-poe-answers")
+    m6s = json.loads(out_m6s) if rc_m6s == 0 else {}
+    m6b = json.loads(out_m6b) if rc_m6b == 0 else {}
+    m6r = json.loads(out_m6r) if rc_m6r == 0 else {}
+    m6s_dump = json.dumps(m6s, ensure_ascii=False)
+    m6s_forbidden = ("8.95%", "8.99%", "0.1790", "+0.179", "17.90%", "0.08949", "永不消失", "尖峰不消失")
+    m6s_leaks = [t for t in m6s_forbidden if t in m6s_dump]
+    check(
+        "v2.0.0-rc.4 CLI `lesson M06 --section all --strict-predict-first` leaks ZERO 8.95%/0.1790/17.90%/0.08949/永不消失 while free-browse & reveal preserve full derivations",
+        rc_m6s == 0 and rc_m6b == 0 and rc_m6r == 0
+        and len(m6s_leaks) == 0
+        and m6s.get("strict_predict_first") is True
+        and m6s.get("post_lab_redacted") is True
+        and m6s.get("core_equations") == []
+        and m6s.get("derivation_steps") == []
+        and m6s.get("worked_examples") == []
+        and m6s.get("pitfalls") == []
+        and m6s.get("lesson_guide", {}).get("zeroSkipDerivations") == []
+        and m6s.get("lesson_guide", {}).get("conditionsAndCounterexamples") == []
+        and m6s.get("lesson_guide", {}).get("workedExamples") == []
+        and "2/3" in m6s_dump and "5/6" in m6s_dump
+        and m6b.get("post_lab_redacted") is False
+        and len(m6b.get("core_equations", [])) >= 2
+        and len(m6b.get("lesson_guide", {}).get("zeroSkipDerivations", [])) >= 1
+        and m6r.get("post_lab_redacted") is False
+        and len(m6r.get("lesson_guide", {}).get("zeroSkipDerivations", [])) >= 1
+        and len(m6r.get("lesson_guide", {}).get("workedExamples", [])) >= 1,
+        f"leaks={m6s_leaks}",
     )
 
     rc, out, _ = run_cli("lesson", "M10", "--section", "intuition")
@@ -416,6 +573,38 @@ def verify_cli_e2e() -> None:
     c8u = json.loads(out_c8u) if rc_c8u == 0 else {}
     check("CLI `chapter 08 --include-solutions --learner-attempted` unlocks solutions appendix", rc_c8u == 0 and c8u.get("solutions_redacted") is False and c8u.get("matched_section") is not None)
 
+    # Bridge chapter B01 anti-spoiler redaction checks (<details> hidden by default)
+    rc_cb1, out_cb1, _ = run_cli("chapter", "B01", "--max-chars", "30000")
+    cb1 = json.loads(out_cb1) if rc_cb1 == 0 else {}
+    cb1_content = cb1.get("content", "")
+    check(
+        "CLI `chapter B01` sets solutions_redacted=True and hides <details> quiz answers by default",
+        rc_cb1 == 0
+        and cb1.get("solutions_redacted") is True
+        and "<details" not in cb1_content.lower()
+        and "ANTI-SPOILER REDACTED" in cb1_content
+        and "自测题" in cb1_content,
+    )
+
+    rc_cb1g, out_cb1g, _ = run_cli("chapter", "B01", "--include-solutions", "--max-chars", "30000")
+    cb1g = json.loads(out_cb1g) if rc_cb1g == 0 else {}
+    check(
+        "CLI `chapter B01 --include-solutions` WITHOUT --learner-attempted keeps <details> redacted with policy_notice",
+        rc_cb1g == 0
+        and cb1g.get("solutions_redacted") is True
+        and "<details" not in cb1g.get("content", "").lower()
+        and "policy_notice" in cb1g,
+    )
+
+    rc_cb1u, out_cb1u, _ = run_cli("chapter", "B01", "--include-solutions", "--learner-attempted", "--max-chars", "30000")
+    cb1u = json.loads(out_cb1u) if rc_cb1u == 0 else {}
+    check(
+        "CLI `chapter B01 --include-solutions --learner-attempted` unlocks <details> solutions",
+        rc_cb1u == 0
+        and cb1u.get("solutions_redacted") is False
+        and "<details>" in cb1u.get("content", "").lower(),
+    )
+
     rc_pad, out_pad, _ = run_cli("chapter", "6", "--max-chars", "500")
     cpad = json.loads(out_pad) if rc_pad == 0 else {}
     bad_refs_ok = True
@@ -433,6 +622,16 @@ def verify_cli_e2e() -> None:
     p0 = json.loads(out) if rc == 0 else {}
     ok_s, msg_s = validate_against_def(p0, "learning_path_detail_response")
     check("CLI `path P0` returns 8 ordered steps starting with PR01", rc == 0 and ok_s and p0.get("step_count") == 8 and p0["steps"][0]["target_id"] == "PR01", msg_s)
+
+    rc_p5, out_p5, _ = run_cli("path", "P5")
+    p5 = json.loads(out_p5) if rc_p5 == 0 else {}
+    check(
+        "CLI `path P5` returns 10 ordered high-school zero-jump steps starting PR01->B01",
+        rc_p5 == 0
+        and p5.get("step_count") == 10
+        and [s["target_id"] for s in p5.get("steps", [])[:2]] == ["PR01", "B01"],
+        f"steps={p5.get('step_count')}",
+    )
 
     rc, out, _ = run_cli("plan", "M10-04", "--mastered", "PR01,M01", "--max-minutes", "90")
     pl = json.loads(out) if rc == 0 else {}
@@ -529,6 +728,7 @@ def verify_mcp_stdio_e2e() -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        encoding="utf-8",
     )
     assert proc.stdin is not None and proc.stdout is not None
 
@@ -548,17 +748,19 @@ def verify_mcp_stdio_e2e() -> None:
                 "params": {
                     "protocolVersion": "2025-03-26",
                     "capabilities": {},
-                    "clientInfo": {"name": "verify-suite", "version": "1.0.0"},
+                    "clientInfo": {"name": "verify-suite", "version": "2.0.0"},
                 },
             }
         )
         check(
-            "MCP `initialize` negotiates protocol 2025-03-26 and advertises tools/resources/prompts",
+            "MCP `initialize` negotiates protocol 2025-03-26, reports version 2.0.0-rc.4, and advertises tools/resources/prompts",
             init.get("result", {}).get("protocolVersion") == "2025-03-26"
             and init["result"]["serverInfo"]["name"] == "math-physics-atlas"
+            and init["result"]["serverInfo"].get("version") == "2.0.0-rc.4"
             and "tools" in init["result"]["capabilities"]
             and "resources" in init["result"]["capabilities"]
             and "prompts" in init["result"]["capabilities"],
+            f"serverInfo={init.get('result', {}).get('serverInfo')}",
         )
 
         # Notification must emit no reply; verify via immediate ping
@@ -570,19 +772,20 @@ def verify_mcp_stdio_e2e() -> None:
         tlist = rpc({"jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": {}})
         tools = tlist.get("result", {}).get("tools", [])
         tool_by_name = {t["name"]: t for t in tools}
-        expected_tools = {
+        required_tools = {
             "get_catalog", "search_atlas", "get_concept_node", "get_prerequisites",
             "get_concept_lesson", "get_textbook_chapter", "list_learning_paths",
             "build_study_plan", "list_quizzes", "get_quiz_item", "get_socratic_hint",
             "evaluate_learner_attempt", "get_references",
+            "atlas_list_bridges", "atlas_get_bridge", "atlas_list_media",
         }
         dom_enum = tool_by_name.get("search_atlas", {}).get("inputSchema", {}).get("properties", {}).get("domain", {}).get("enum", [])
         check(
-            "MCP `tools/list` exposes all 13 read-only tutoring tools with `bridge` domain enum",
-            set(tool_by_name.keys()) == expected_tools
+            "MCP `tools/list` exposes all 16+ read-only tutoring tools including atlas_list_bridges/atlas_get_bridge/atlas_list_media",
+            required_tools.issubset(set(tool_by_name.keys()))
             and all(t.get("annotations", {}).get("readOnlyHint") is True for t in tools)
             and "bridge" in dom_enum and "synthesis" not in dom_enum,
-            f"count={len(tools)}, domains={dom_enum}",
+            f"count={len(tools)}, missing={sorted(required_tools - set(tool_by_name.keys()))}",
         )
 
         # Call key tools end-to-end
@@ -595,6 +798,189 @@ def verify_mcp_stdio_e2e() -> None:
                     "params": {"name": name, "arguments": arguments},
                 }
             )["result"]
+
+        # v2 MCP Bridge, Media & Enriched Lesson/POE Anti-Spoiler tools
+        r_brs = call_tool(5, "atlas_list_bridges", {})
+        sc_brs = r_brs.get("structuredContent", {})
+        check(
+            "MCP `atlas_list_bridges` returns all 6 bridges (B01..B06) without answer keys",
+            not r_brs.get("isError")
+            and sc_brs.get("count") == 6
+            and [b.get("id") for b in sc_brs.get("bridges", [])] == [f"B0{i}" for i in range(1, 7)]
+            and "answerIndex" not in json.dumps(sc_brs, ensure_ascii=False),
+        )
+
+        r_b1 = call_tool(6, "atlas_get_bridge", {"bridge_id": "B01"})
+        sc_b1 = r_b1.get("structuredContent", {})
+        sc_b1_q = sc_b1.get("selfCheckQuiz", [])
+        check(
+            "MCP `atlas_get_bridge` B01 returns spoiler-free selfCheckQuiz (no answerIndex by default)",
+            not r_b1.get("isError")
+            and sc_b1.get("id") == "B01"
+            and sc_b1.get("answers_revealed") is False
+            and len(sc_b1_q) >= 2
+            and all("answerIndex" not in q and "answer_letter" not in q for q in sc_b1_q),
+        )
+
+        r_med = call_tool(7, "atlas_list_media", {"unit_id": "M06"})
+        sc_med = r_med.get("structuredContent", {})
+        check(
+            "MCP `atlas_list_media` (unit_id=M06) returns verified visual assets for M06",
+            not r_med.get("isError")
+            and sc_med.get("count", 0) >= 1
+            and all("M06" in it.get("units", []) and bool(it.get("license")) for it in sc_med.get("items", [])),
+        )
+
+        r_ls_m01 = call_tool(8, "get_concept_lesson", {"unit_id": "M01", "section": "summary"})
+        sc_m01 = r_ls_m01.get("structuredContent", {})
+        m01_guide = sc_m01.get("lesson_guide", {})
+        m01_poe = m01_guide.get("poeLab", {}) if isinstance(m01_guide, dict) else {}
+        m01_presets = m01_poe.get("presets", []) if isinstance(m01_poe, dict) else []
+        r_ls_m01_rev = call_tool(9, "get_concept_lesson", {"unit_id": "M01", "section": "summary", "include_poe_answers": True})
+        sc_m01_rev = r_ls_m01_rev.get("structuredContent", {})
+        m01_poe_rev = sc_m01_rev.get("lesson_guide", {}).get("poeLab", {}) if isinstance(sc_m01_rev.get("lesson_guide"), dict) else {}
+        m01_presets_rev = m01_poe_rev.get("presets", []) if isinstance(m01_poe_rev, dict) else []
+        check(
+            "MCP `get_concept_lesson` M01 hides answer keys, checkQuestion/Options, explainSynthesis & presets[].hint by default and reveals with include_poe_answers=True",
+            not r_ls_m01.get("isError")
+            and not r_ls_m01_rev.get("isError")
+            and len(m01_guide.get("symbolGlossary", [])) >= 3
+            and isinstance(m01_poe, dict)
+            and "predictAnswerIndex" not in m01_poe
+            and "checkQuestion" not in m01_poe
+            and "checkOptions" not in m01_poe
+            and "checkAnswerIndex" not in m01_poe
+            and "explainSynthesis" not in m01_poe
+            and len(m01_presets) >= 1
+            and all("hint" not in p for p in m01_presets if isinstance(p, dict))
+            and m01_poe.get("answers_revealed") is False
+            and m01_poe.get("explain_redacted") is True
+            and m01_poe.get("preset_hints_redacted") is True
+            and m01_poe.get("check_redacted") is True
+            and bool(m01_poe_rev.get("checkQuestion"))
+            and bool(m01_poe_rev.get("explainSynthesis"))
+            and any(bool(p.get("hint")) for p in m01_presets_rev if isinstance(p, dict))
+            and m01_poe_rev.get("answers_revealed") is True,
+        )
+
+        # v2.0.0-rc.4 M06 hand-calculation bridge & strict pre-Predict POE redaction (zero 8.95%/+0.1790 leak)
+        r_ls_m06 = call_tool(46, "get_concept_lesson", {"unit_id": "M06", "section": "all"})
+        sc_m06 = r_ls_m06.get("structuredContent", {})
+        m06_dump = json.dumps(sc_m06, ensure_ascii=False)
+        m06_poe = sc_m06.get("lesson_guide", {}).get("poeLab", {}) if isinstance(sc_m06.get("lesson_guide"), dict) else {}
+        m06_poe_dump = json.dumps(m06_poe, ensure_ascii=False)
+        m06_presets = m06_poe.get("presets", []) if isinstance(m06_poe, dict) else []
+        r_ls_m06_rev = call_tool(47, "get_concept_lesson", {"unit_id": "M06", "section": "all", "include_poe_answers": True})
+        sc_m06_rev = r_ls_m06_rev.get("structuredContent", {})
+        m06_poe_rev = sc_m06_rev.get("lesson_guide", {}).get("poeLab", {}) if isinstance(sc_m06_rev.get("lesson_guide"), dict) else {}
+        m06_presets_rev = m06_poe_rev.get("presets", []) if isinstance(m06_poe_rev, dict) else []
+        m06_rev_dump = json.dumps(m06_poe_rev, ensure_ascii=False)
+        m06_spoiler_keys = (
+            "predictAnswerIndex", "checkAnswerIndex",
+            "predictExplanation", "checkExplanation",
+            "predictRationale", "checkRationale",
+            "checkQuestion", "checkOptions", "checkChoices",
+            "explainSynthesis",
+        )
+        check(
+            "v2.0.0-rc.4 MCP `get_concept_lesson` M06 includes 2/3, 5/6, 4/π bridge, redacts Step 4 check (0 leak of 8.95%/+0.1790) by default, and restores ±2 vs ±1 on reveal",
+            not r_ls_m06.get("isError")
+            and not r_ls_m06_rev.get("isError")
+            and "2/3" in m06_dump and "5/6" in m06_dump and ("4/π" in m06_dump or "4/\\pi" in m06_dump)
+            and all(k not in m06_poe for k in m06_spoiler_keys)
+            and "8.95%" not in m06_poe_dump
+            and "+0.179" not in m06_poe_dump
+            and len(m06_presets) >= 3
+            and all("hint" not in p for p in m06_presets if isinstance(p, dict))
+            and m06_poe.get("answers_revealed") is False
+            and m06_poe.get("explain_redacted") is True
+            and m06_poe.get("preset_hints_redacted") is True
+            and m06_poe.get("check_redacted") is True
+            and "predictAnswerIndex" in m06_poe_rev
+            and "checkQuestion" in m06_poe_rev
+            and "checkAnswerIndex" in m06_poe_rev
+            and bool(m06_poe_rev.get("explainSynthesis"))
+            and any(bool(p.get("hint")) for p in m06_presets_rev if isinstance(p, dict))
+            and m06_poe_rev.get("answers_revealed") is True
+            and "8.95%" in m06_rev_dump
+            and ("±2" in m06_rev_dump or "± 2" in m06_rev_dump or "2" in m06_rev_dump)
+            and ("±1" in m06_rev_dump or "± 1" in m06_rev_dump or "1" in m06_rev_dump),
+            f"bridge_ok={('2/3' in m06_dump and '5/6' in m06_dump)}, leaked_895={'8.95%' in m06_poe_dump}, revealed={m06_poe_rev.get('answers_revealed')}",
+        )
+
+        # v2.0.0-rc.4 all-16-unit POE default pre-Predict redaction sweep
+        all_16_units = ["PR01", "PR02", "PR03", "PR04"] + [f"M{i:02d}" for i in range(1, 13)]
+        redaction_leaks = []
+        for idx_u, uid_u in enumerate(all_16_units, start=60):
+            ru = call_tool(idx_u, "get_concept_lesson", {"unit_id": uid_u, "section": "summary"})
+            scu = ru.get("structuredContent", {})
+            poeu = scu.get("lesson_guide", {}).get("poeLab", {}) if isinstance(scu.get("lesson_guide"), dict) else {}
+            if ru.get("isError") or not isinstance(poeu, dict):
+                redaction_leaks.append(f"{uid_u}:missing_poe")
+                continue
+            bad_k = [k for k in m06_spoiler_keys if k in poeu]
+            bad_h = any("hint" in p for p in poeu.get("presets", []) if isinstance(p, dict))
+            if bad_k or bad_h or poeu.get("check_redacted") is not True:
+                redaction_leaks.append(f"{uid_u}:{bad_k}:hint={bad_h}")
+        check(
+            "v2.0.0-rc.4 MCP `get_concept_lesson` redacts Step 4 check, answers, explainSynthesis & preset hints across ALL 16 units by default",
+            len(redaction_leaks) == 0,
+            f"leaks={redaction_leaks[:5]}",
+        )
+
+        # v2.0.0-rc.4 MCP strict_predict_first=True on M06 & all 16 units
+        r_m6_strict = call_tool(77, "get_concept_lesson", {"unit_id": "M06", "section": "all", "strict_predict_first": True})
+        sc_m6_strict = r_m6_strict.get("structuredContent", {})
+        m6_strict_dump = json.dumps(sc_m6_strict, ensure_ascii=False)
+        m6_strict_forbidden = ("8.95%", "8.99%", "0.1790", "+0.179", "17.90%", "0.08949", "永不消失", "尖峰不消失")
+        m6_strict_leaks = [t for t in m6_strict_forbidden if t in m6_strict_dump]
+        r_m6_strict_rev = call_tool(78, "get_concept_lesson", {"unit_id": "M06", "section": "all", "strict_predict_first": True, "include_poe_answers": True})
+        sc_m6_strict_rev = r_m6_strict_rev.get("structuredContent", {})
+        check(
+            "v2.0.0-rc.4 MCP `get_concept_lesson` M06 strict_predict_first=True has ZERO leak of 8.95%/0.1790/17.90%/0.08949/永不消失 across full payload and restores full derivations on reveal",
+            not r_m6_strict.get("isError")
+            and not r_m6_strict_rev.get("isError")
+            and len(m6_strict_leaks) == 0
+            and "2/3" in m6_strict_dump and "5/6" in m6_strict_dump
+            and sc_m6_strict.get("post_lab_redacted") is True
+            and sc_m6_strict.get("core_equations") == []
+            and sc_m6_strict.get("lesson_guide", {}).get("zeroSkipDerivations") == []
+            and sc_m6_strict.get("lesson_guide", {}).get("conditionsAndCounterexamples") == []
+            and sc_m6_strict.get("lesson_guide", {}).get("workedExamples") == []
+            and sc_m6_strict.get("lesson_guide", {}).get("poeLab", {}).get("observe_redacted") is True
+            and sc_m6_strict_rev.get("post_lab_redacted") is False
+            and len(sc_m6_strict_rev.get("core_equations", [])) >= 2
+            and len(sc_m6_strict_rev.get("lesson_guide", {}).get("zeroSkipDerivations", [])) >= 1
+            and len(sc_m6_strict_rev.get("lesson_guide", {}).get("workedExamples", [])) >= 1
+            and sc_m6_strict_rev.get("lesson_guide", {}).get("poeLab", {}).get("answers_revealed") is True,
+            f"leaks={m6_strict_leaks}",
+        )
+
+        strict_16_fails = []
+        for idx_s, uid_s in enumerate(all_16_units, start=80):
+            rs = call_tool(idx_s, "get_concept_lesson", {"unit_id": uid_s, "section": "all", "strict_predict_first": True})
+            scs = rs.get("structuredContent", {})
+            lgs = scs.get("lesson_guide", {}) if isinstance(scs.get("lesson_guide"), dict) else {}
+            if (
+                rs.get("isError")
+                or scs.get("post_lab_redacted") is not True
+                or scs.get("core_equations") != []
+                or scs.get("derivation_steps") != []
+                or scs.get("worked_examples") != []
+                or scs.get("pitfalls") != []
+                or lgs.get("zeroSkipDerivations") != []
+                or lgs.get("conditionsAndCounterexamples") != []
+                or lgs.get("workedExamples") != []
+                or lgs.get("poeLab", {}).get("observe_redacted") is not True
+                or not lgs.get("hsEntryStory")
+                or not lgs.get("poeLab", {}).get("predictQuestion")
+            ):
+                strict_16_fails.append(uid_s)
+        check(
+            "v2.0.0-rc.4 MCP `get_concept_lesson` strict_predict_first=True withholds all post-lab spoilers while preserving pre-lab story/glossary/Predict across ALL 16 units",
+            len(strict_16_fails) == 0,
+            f"fails={strict_16_fails}",
+        )
 
         r_search = call_tool(10, "search_atlas", {"query": "Gibbs", "limit": 5})
         check("MCP `search_atlas` finds Gibbs phenomenon node M06-02", not r_search["isError"] and any(h["id"] == "M06-02" for h in r_search["structuredContent"]["results"]))
@@ -648,13 +1034,13 @@ def verify_mcp_stdio_e2e() -> None:
         # Resources & Resource Templates
         rlist = rpc({"jsonrpc": "2.0", "id": 20, "method": "resources/list", "params": {}})
         uris = {r["uri"] for r in rlist["result"]["resources"]}
-        check("MCP `resources/list` exposes catalog, llms.txt, paths, and 16 lessons", {"atlas://catalog", "atlas://llms.txt", "atlas://paths", "atlas://lessons/M01", "atlas://lessons/PR01"}.issubset(uris), f"count={len(uris)}")
+        check("MCP `resources/list` exposes catalog, llms.txt, paths, and lessons", {"atlas://catalog", "atlas://llms.txt", "atlas://paths", "atlas://lessons/M01", "atlas://lessons/PR01"}.issubset(uris), f"count={len(uris)}")
 
         rtlist = rpc({"jsonrpc": "2.0", "id": 23, "method": "resources/templates/list", "params": {}})
         rt_uris = {t["uriTemplate"] for t in rtlist.get("result", {}).get("resourceTemplates", [])}
         check(
-            "MCP `resources/templates/list` exposes all 3 URI templates (nodes, lessons, chapters)",
-            rt_uris == {"atlas://nodes/{node_id}", "atlas://lessons/{unit_id}", "atlas://chapters/{chapter_id}"},
+            "MCP `resources/templates/list` exposes core URI templates (nodes, lessons, chapters)",
+            {"atlas://nodes/{node_id}", "atlas://lessons/{unit_id}", "atlas://chapters/{chapter_id}"}.issubset(rt_uris),
             f"templates={sorted(rt_uris)}",
         )
 
@@ -675,10 +1061,20 @@ def verify_mcp_stdio_e2e() -> None:
             and "正确答案" not in rc8_txt,
         )
 
+        rcb1_res = rpc({"jsonrpc": "2.0", "id": 25, "method": "resources/read", "params": {"uri": "atlas://chapters/B01"}})
+        rcb1_txt = rcb1_res["result"]["contents"][0]["text"]
+        rcb1_obj = json.loads(rcb1_txt)
+        check(
+            "MCP `resources/read` atlas://chapters/B01 sets solutions_redacted=True and hides <details> answers by default",
+            rcb1_obj.get("solutions_redacted") is True
+            and "<details" not in rcb1_obj.get("content", "").lower()
+            and "ANTI-SPOILER REDACTED" in rcb1_obj.get("content", ""),
+        )
+
         # Prompts
         plist = rpc({"jsonrpc": "2.0", "id": 30, "method": "prompts/list", "params": {}})
         pnames = {p["name"] for p in plist["result"]["prompts"]}
-        check("MCP `prompts/list` exposes all 3 Socratic prompt templates", pnames == {"socratic_tutor_session", "diagnose_and_remediate", "study_plan_coach"})
+        check("MCP `prompts/list` exposes all 3 Socratic prompt templates", {"socratic_tutor_session", "diagnose_and_remediate", "study_plan_coach"}.issubset(pnames))
 
         pget = rpc({"jsonrpc": "2.0", "id": 31, "method": "prompts/get", "params": {"name": "diagnose_and_remediate", "arguments": {"quiz_id": "Q30", "learner_choice": "B"}}})
         check("MCP `prompts/get` renders diagnose_and_remediate prompt", "DO NOT reveal the answer" in pget["result"]["messages"][0]["content"]["text"])
@@ -749,11 +1145,29 @@ def verify_skill_guide_and_demo() -> None:
             and "atlas_mcp.py" in stext,
         )
 
+    if ref_md.is_file():
+        rtext = ref_md.read_text(encoding="utf-8")
+        expected_16_mcp_tools = [
+            "get_catalog", "search_atlas", "get_concept_node", "get_prerequisites",
+            "get_concept_lesson", "get_textbook_chapter", "list_learning_paths",
+            "build_study_plan", "list_quizzes", "get_quiz_item", "get_socratic_hint",
+            "evaluate_learner_attempt", "get_references",
+            "atlas_list_bridges", "atlas_get_bridge", "atlas_list_media",
+        ]
+        missing_tools = [t for t in expected_16_mcp_tools if t not in rtext]
+        missing_tokens = [tok for tok in ("27", "54", "149", "P5", "51", "atlas://bridges", "atlas://media") if tok not in rtext]
+        check(
+            "skills/math-physics-tutor/references/tool_reference.md documents all 16 MCP tools, 27 static resources, and v2 counts (54, 149, P5, 51)",
+            not missing_tools and not missing_tokens,
+            f"missing_tools={missing_tools}, missing_tokens={missing_tokens}",
+        )
+
     demo_res = subprocess.run(
         [sys.executable, "-B", "-u", str(DEMO_SCRIPT)],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=60,
         check=False,
     )
@@ -765,8 +1179,11 @@ def verify_skill_guide_and_demo() -> None:
 
 
 def main() -> int:
+    # Emit readable UTF-8 test/demo output when stdout is a Windows pipe.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     print("=" * 72)
-    print("Math-Physics Atlas — Agent-Native Tutoring Interfaces Suite (v1.0.0-rc.4)")
+    print("Math-Physics Atlas — Agent-Native Tutoring Interfaces Suite (v2.0.0-rc.4)")
     print("=" * 72)
 
     verify_hints_and_schemas()

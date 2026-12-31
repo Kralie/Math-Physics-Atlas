@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math-physics-atlas.org/schemas/bridge_courses.schema.json",
+  "title": "Math-Physics Atlas High-School Bridge Micro-Courses",
+  "description": "Schema for data/bridge_courses.json defining the 6 built-in high-school bridge micro-courses (B01..B06).",
+  "type": "object",
+  "required": ["schemaVersion", "bridges"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "minLength": 1 },
+    "bridges": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "titleEn",
+          "tier",
+          "domain",
+          "readMinutes",
+          "docPath",
+          "hsStartingPoint",
+          "unlocksModules",
+          "publicHook",
+          "intuition",
+          "symbolGlossary",
+          "coreConcepts",
+          "zeroSkipDerivations",
+          "workedExamples",
+          "pitfalls",
+          "figureIds",
+          "selfCheckQuiz"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^B\\d{2}$" },
+          "title": { "type": "string", "minLength": 1 },
+          "titleEn": { "type": "string", "minLength": 1 },
+          "tier": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+          "domain": { "type": "string", "minLength": 1 },
+          "readMinutes": { "type": "integer", "minimum": 1 },
+          "docPath": { "type": "string", "minLength": 1 },
+          "hsStartingPoint": { "type": "string", "minLength": 1 },
+          "unlocksModules": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "publicHook": { "type": "string", "minLength": 1 },
+          "intuition": { "type": "string", "minLength": 1 },
+          "symbolGlossary": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["symbol", "name", "plainMeaning", "hsAnalogy"],
+              "properties": {
+                "symbol": { "type": "string", "minLength": 1 },
+                "name": { "type": "string", "minLength": 1 },
+                "plainMeaning": { "type": "string", "minLength": 1 },
+                "hsAnalogy": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "coreConcepts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["title", "formula", "plainExplanation", "sanityCheck"],
+              "properties": {
+                "title": { "type": "string", "minLength": 1 },
+                "formula": { "type": "string", "minLength": 1 },
+                "plainExplanation": { "type": "string", "minLength": 1 },
+                "sanityCheck": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "zeroSkipDerivations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["title", "steps"],
+              "properties": {
+                "title": { "type": "string", "minLength": 1 },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": ["step", "action", "math", "why"],
+                    "properties": {
+                      "step": { "type": "integer", "minimum": 1 },
+                      "action": { "type": "string", "minLength": 1 },
+                      "math": { "type": "string", "minLength": 1 },
+                      "why": { "type": "string", "minLength": 1 }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "workedExamples": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["title", "problem", "steps", "answer", "takeaway"],
+              "properties": {
+                "title": { "type": "string", "minLength": 1 },
+                "problem": { "type": "string", "minLength": 1 },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "answer": { "type": "string", "minLength": 1 },
+                "takeaway": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "pitfalls": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "figureIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "selfCheckQuiz": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "prompt", "choices", "answerIndex", "explanation"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "prompt": { "type": "string", "minLength": 1 },
+                "choices": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "answerIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
+                "explanation": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -18,6 +18,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import hashlib
 import json
@@ -105,7 +106,7 @@ def collect_textbook_entries(
     quiz_count: int | None = None,
     ref_count: int | None = None,
 ) -> List[Tuple[Dict[str, str], str]]:
-    """Collect textbook/00..09 and textbook/primers/PR01..PR04 deterministically."""
+    """Collect textbook/00, primers/PR01..PR04, bridges/B01..B06, and textbook/01..09 deterministically."""
     tb_dir = repo_root / "textbook"
     entries: List[Tuple[Dict[str, str], str]] = []
 
@@ -120,6 +121,12 @@ def collect_textbook_entries(
     primer_files = (
         sorted((p for p in primers_dir.glob("*.md") if p.is_file()), key=lambda p: p.name)
         if primers_dir.is_dir()
+        else []
+    )
+    bridges_dir = tb_dir / "bridges"
+    bridge_files = (
+        sorted((p for p in bridges_dir.glob("*.md") if p.is_file()), key=lambda p: p.name)
+        if bridges_dir.is_dir()
         else []
     )
 
@@ -137,6 +144,9 @@ def collect_textbook_entries(
         if path.parent.name == "primers":
             ch = stem_prefix.upper()
             mods = ch
+        elif path.parent.name == "bridges":
+            ch = stem_prefix.upper()
+            mods = f"{ch} 桥接短课"
         else:
             ch = stem_prefix
             mods = hints.get(ch, "教材章节")
@@ -148,6 +158,7 @@ def collect_textbook_entries(
     other_main = [p for p in main_files if not p.name.startswith("00")]
     ordered_paths.extend(ch00)
     ordered_paths.extend(primer_files)
+    ordered_paths.extend(bridge_files)
     ordered_paths.extend(other_main)
 
     for p in ordered_paths:
@@ -199,14 +210,15 @@ def rewrite_compiled_links(
     path_to_anchor: Dict[str, str],
     repo_root: Path | None = None,
 ) -> str:
-    """Rewrite relative Markdown links for dist/textbook_compiled.md.
+    """Rewrite relative Markdown links and image embeds for dist/textbook_compiled.md.
 
     - Preserves fenced code blocks and inline backtick code spans verbatim.
-    - Links to any compiled textbook/primer chapter -> #chapter-...
-    - Links to repository-root files (examples/, README.md, SOURCES_AND_LICENSES.md, etc.) -> ../<encoded_path>
+    - Links to any compiled textbook/primer/bridge chapter -> #chapter-...
+    - Links and image embeds to repository-root files (assets/, examples/, README.md, etc.) -> ../<encoded_path>
     """
     source_dir = posixpath.dirname(source_rel)
     root_prefixes = (
+        "assets/",
         "examples/",
         "data/",
         "docs/",
@@ -227,10 +239,12 @@ def rewrite_compiled_links(
         "VERSION",
     }
 
-    link_re = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)")
+    link_re = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)")
 
     def replace_match(m: re.Match[str]) -> str:
-        label, raw_target = m.group(1), m.group(2)
+        prefix, label, raw_target = m.group(1), m.group(2), m.group(3)
+        if not prefix and not label:
+            return m.group(0)
         if re.match(r"^(?:https?:|mailto:|data:|#)", raw_target, re.I):
             return m.group(0)
 
@@ -248,13 +262,14 @@ def rewrite_compiled_links(
         norm_raw = posixpath.normpath(unquoted)
         resolved_rel = posixpath.normpath(posixpath.join(source_dir, unquoted))
 
-        # 1) Link points to another compiled textbook/primer chapter -> intra-doc anchor
-        if resolved_rel in path_to_anchor:
-            return f"[{label}](#{path_to_anchor[resolved_rel]})"
-        if norm_raw in path_to_anchor:
-            return f"[{label}](#{path_to_anchor[norm_raw]})"
+        # 1) Non-image link points to another compiled textbook/primer/bridge chapter -> intra-doc anchor
+        if not prefix:
+            if resolved_rel in path_to_anchor:
+                return f"[{label}](#{path_to_anchor[resolved_rel]})"
+            if norm_raw in path_to_anchor:
+                return f"[{label}](#{path_to_anchor[norm_raw]})"
 
-        # 2) Link points to a repository-root file/directory -> ../<url_encoded_repo_rel>
+        # 2) Link or image embed points to a repository-root file/directory -> ../<url_encoded_repo_rel>
         candidate_rel: str | None = None
         if not resolved_rel.startswith(".."):
             if (
@@ -273,7 +288,7 @@ def rewrite_compiled_links(
 
         if candidate_rel is not None:
             encoded_rel = urllib.parse.quote(candidate_rel, safe="/-_.~")
-            return f"[{label}](../{encoded_rel}{frag_suffix})"
+            return f"{prefix}[{label}](../{encoded_rel}{frag_suffix})"
 
         return m.group(0)
 
@@ -296,11 +311,11 @@ def compile_textbook_markdown(
     app_version: str,
     repo_root: Path | None = None,
 ) -> str:
-    """Compile textbook/00, textbook/primers/PR01..PR04, and textbook/01..09 into a single Markdown file with TOC."""
+    """Compile textbook/00, primers/PR01..PR04, bridges/B01..B06, and textbook/01..09 into a single Markdown file."""
     lines: List[str] = [
         f"# 数学物理知识图谱与交互教材 · 全书合辑 ({app_version})",
         "",
-        "> 本文件由 `scripts/build.py` 从仓库 `textbook/` 与 `textbook/primers/` 源文件确定性自动编译生成，支持离线阅读、检索与打印（原创教材内容采用 CC BY-NC-SA 4.0 非商业许可）。",
+        "> 本文件由 `scripts/build.py` 从仓库 `textbook/`、`textbook/primers/` 与 `textbook/bridges/` 源文件确定性自动编译生成，支持离线阅读、检索与打印（原创教材内容采用 CC BY-NC-SA 4.0 非商业许可）。",
         "",
         "## 目录（Table of Contents）",
         "",
@@ -355,6 +370,9 @@ def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
         src_dir / "js/kernels.js",
         src_dir / "js/app.js",
         data_dir / "atlas_content.json",
+        data_dir / "bridge_courses.json",
+        data_dir / "lesson_guides.json",
+        data_dir / "media_manifest.json",
         data_dir / "tutor_hints.json",
         data_dir / "knowledge_graph_nodes.csv",
         data_dir / "knowledge_graph_edges.csv",
@@ -382,6 +400,28 @@ def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
 
     with (data_dir / "atlas_content.json").open("r", encoding="utf-8") as f:
         content: Dict[str, Any] = json.load(f)
+    with (data_dir / "bridge_courses.json").open("r", encoding="utf-8") as f:
+        bridge_doc: Dict[str, Any] = json.load(f)
+    with (data_dir / "lesson_guides.json").open("r", encoding="utf-8") as f:
+        lesson_guides_doc: Dict[str, Any] = json.load(f)
+    with (data_dir / "media_manifest.json").open("r", encoding="utf-8") as f:
+        media_doc: Dict[str, Any] = json.load(f)
+
+    # Deterministically base64-encode every local asset into mediaDataUris (for offline index.html only)
+    raw_media_uris: Dict[str, str] = {}
+    for item in media_doc.get("items", []):
+        asset_id = str(item["id"])
+        local_rel = str(item["local_path"]).replace("\\", "/")
+        mime = str(item["mime"])
+        asset_path = repo_root / local_rel
+        if not asset_path.is_file():
+            raise FileNotFoundError(
+                f"Missing media asset referenced in data/media_manifest.json: {local_rel}"
+            )
+        b64 = base64.b64encode(asset_path.read_bytes()).decode("ascii")
+        data_uri = f"data:{mime};base64,{b64}"
+        raw_media_uris[asset_id] = data_uri
+    media_data_uris: Dict[str, str] = {k: raw_media_uris[k] for k in sorted(raw_media_uris.keys())}
 
     references = load_csv_rows(data_dir / "verified_references.csv")
     quizzes_list = content.get("quizzes", []) if isinstance(content, dict) else []
@@ -401,20 +441,27 @@ def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
         for meta, text in textbook_entries
     }
 
-    payload: Dict[str, Any] = {
+    bundle_payload: Dict[str, Any] = {
+        "bridges": bridge_doc["bridges"],
         "buildVersion": app_version,
         "content": content,
         "edges": load_csv_rows(data_dir / "knowledge_graph_edges.csv"),
+        "lessonGuides": lesson_guides_doc["units"],
+        "media": media_doc["items"],
         "nodes": load_csv_rows(data_dir / "knowledge_graph_nodes.csv"),
         "paths": load_csv_rows(data_dir / "learning_paths.csv"),
         "references": references,
         "textbookChapters": textbook_chapters,
         "textbookFiles": textbook_meta_list,
     }
+    html_payload: Dict[str, Any] = {
+        **bundle_payload,
+        "mediaDataUris": media_data_uris,
+    }
 
     # Compact deterministic JSON for inline <script>, escaping breakout sequences & JS line separators
     inline_json = (
-        json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        json.dumps(html_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         .replace("</", "<\\/")
         .replace("<!--", "<\\!--")
         .replace("\u2028", "\\u2028")
@@ -444,7 +491,7 @@ def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
         if forbidden in html:
             raise RuntimeError(f"Forbidden offline/compatibility token found in output: {forbidden}")
 
-    bundle_json = json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    bundle_json = json.dumps(bundle_payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     compiled_md = compile_textbook_markdown(
         textbook_entries,
         app_version=app_version,

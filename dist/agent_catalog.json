@@ -6,8 +6,157 @@
       2,
       3
     ],
-    "rule": "Tutoring agents must present questions without solutions, elicit learner attempts first, diagnose misconceptions, escalate hints from Tier 1 to Tier 3, and never complete graded assignments on the learner's behalf."
+    "rule": "Tutoring agents must present questions without solutions, elicit learner attempts first, diagnose misconceptions, escalate hints from Tier 1 to Tier 3, withhold bridge self-check and POE lab answers by default, and never complete graded assignments on the learner's behalf."
   },
+  "bridges": [
+    {
+      "docPath": "textbook/bridges/B01_向量点积与矩阵乘法入门.md",
+      "figureIds": [
+        "fig_b01_vec_add",
+        "diag_b01_matrix_transform",
+        "fig_m01_svd_anim"
+      ],
+      "hsStartingPoint": "从高中平面向量坐标、物理恒力做功 W = F s cos θ 与二元一次方程组出发",
+      "id": "B01",
+      "readMinutes": 12,
+      "selfCheckCount": 2,
+      "tier": "L0",
+      "title": "向量点积与矩阵乘法入门",
+      "titleEn": "Vectors, Dot Products & Matrix Multiplication Bridge",
+      "unlocksModules": [
+        "M01",
+        "M02",
+        "M03",
+        "M07",
+        "M08",
+        "M10",
+        "M11",
+        "M12"
+      ]
+    },
+    {
+      "docPath": "textbook/bridges/B02_极限导数定积分与偏导数入门.md",
+      "figureIds": [
+        "fig_b02_tangent_anim",
+        "diag_b02_derivative_integral_bridge",
+        "fig_pr02_riemann",
+        "fig_m02_gradient"
+      ],
+      "hsStartingPoint": "从高中平均速度 Δs/Δt、直线斜率与 v-t 图下面积求位移出发",
+      "id": "B02",
+      "readMinutes": 15,
+      "selfCheckCount": 2,
+      "tier": "L0",
+      "title": "极限、导数、定积分与偏导数入门",
+      "titleEn": "Limits, Derivatives, Definite Integrals & Partial Derivatives Bridge",
+      "unlocksModules": [
+        "PR02",
+        "PR03",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12"
+      ]
+    },
+    {
+      "docPath": "textbook/bridges/B03_虚数复平面与欧拉公式入门.md",
+      "figureIds": [
+        "fig_m04_argand",
+        "fig_m04_complex_polar",
+        "diag_b03_euler_circle"
+      ],
+      "hsStartingPoint": "从高中复数四则运算 a + bi（i² = −1）、三角和角公式与单位圆出发",
+      "id": "B03",
+      "readMinutes": 12,
+      "selfCheckCount": 2,
+      "tier": "L0",
+      "title": "虚数、复平面与欧拉公式入门",
+      "titleEn": "Imaginary Numbers, Complex Plane & Euler's Formula Bridge",
+      "unlocksModules": [
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M10",
+        "M12"
+      ]
+    },
+    {
+      "docPath": "textbook/bridges/B04_随机变量期望方差与贝叶斯入门.md",
+      "figureIds": [
+        "diag_b04_expectation_variance",
+        "fig_m05_dice_sum",
+        "fig_m05_normal_pdf",
+        "fig_m05_galton"
+      ],
+      "hsStartingPoint": "从高中古典概型、加权平均与树状图出发",
+      "id": "B04",
+      "readMinutes": 14,
+      "selfCheckCount": 2,
+      "tier": "L0",
+      "title": "随机变量、期望、方差与贝叶斯入门",
+      "titleEn": "Random Variables, Expectation, Variance & Bayes' Theorem Bridge",
+      "unlocksModules": [
+        "PR03",
+        "PR04",
+        "M05",
+        "M09",
+        "M11"
+      ]
+    },
+    {
+      "docPath": "textbook/bridges/B05_常微分方程与解曲线入门.md",
+      "figureIds": [
+        "diag_b05_ode_slope_field",
+        "fig_m07_gain_curve",
+        "diag_m07_stability_eigenvalues"
+      ],
+      "hsStartingPoint": "从高中代数方程求未知数、牛顿第二定律 F = ma 与 B02 基本导数出发",
+      "id": "B05",
+      "readMinutes": 14,
+      "selfCheckCount": 2,
+      "tier": "L0",
+      "title": "常微分方程与解曲线入门",
+      "titleEn": "Ordinary Differential Equations & Solution Curves Bridge",
+      "unlocksModules": [
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M12"
+      ]
+    },
+    {
+      "docPath": "textbook/bridges/B06_简谐波相量势能与场入门.md",
+      "figureIds": [
+        "diag_b06_wave_field_energy",
+        "fig_m12_standing_anim",
+        "fig_m06_fourier_anim",
+        "fig_m10_double_slit",
+        "fig_m03_curl_em"
+      ],
+      "hsStartingPoint": "从高中机械波 v = λf、简谐振动、重力势能 mgh、弹性势能 ½kx² 与电场线直觉出发",
+      "id": "B06",
+      "readMinutes": 15,
+      "selfCheckCount": 2,
+      "tier": "L0",
+      "title": "简谐波、相量、势能与场入门",
+      "titleEn": "Harmonic Waves, Phasors, Potential Energy & Fields Bridge",
+      "unlocksModules": [
+        "M03",
+        "M06",
+        "M08",
+        "M10",
+        "M12"
+      ]
+    }
+  ],
   "chapters": [
     {
       "chapter_id": "00",
@@ -18,79 +167,121 @@
     },
     {
       "chapter_id": "PR01",
-      "char_count": 8997,
+      "char_count": 13134,
       "path": "textbook/primers/PR01_量纲尺度与数量级思维.md",
-      "section_count": 16,
+      "section_count": 21,
       "title": "PR01 量纲、尺度与数量级思维"
     },
     {
       "chapter_id": "PR02",
-      "char_count": 6963,
+      "char_count": 10796,
       "path": "textbook/primers/PR02_数值误差与离散采样入门.md",
-      "section_count": 14,
+      "section_count": 19,
       "title": "PR02 数值误差与离散采样入门"
     },
     {
       "chapter_id": "PR03",
-      "char_count": 6667,
+      "char_count": 11060,
       "path": "textbook/primers/PR03_测量不确定度与诚实图表入门.md",
-      "section_count": 12,
+      "section_count": 17,
       "title": "PR03 测量不确定度与诚实图表入门"
     },
     {
       "chapter_id": "PR04",
-      "char_count": 6110,
+      "char_count": 10198,
       "path": "textbook/primers/PR04_科学可复现性与统计直觉防坑.md",
-      "section_count": 14,
+      "section_count": 19,
       "title": "PR04 科学可复现性与统计直觉防坑"
     },
     {
+      "chapter_id": "B01",
+      "char_count": 6984,
+      "path": "textbook/bridges/B01_向量点积与矩阵乘法入门.md",
+      "section_count": 19,
+      "title": "B01 向量点积与矩阵乘法入门"
+    },
+    {
+      "chapter_id": "B02",
+      "char_count": 7423,
+      "path": "textbook/bridges/B02_极限导数定积分与偏导数入门.md",
+      "section_count": 19,
+      "title": "B02 极限、导数、定积分与偏导数入门"
+    },
+    {
+      "chapter_id": "B03",
+      "char_count": 6449,
+      "path": "textbook/bridges/B03_虚数复平面与欧拉公式入门.md",
+      "section_count": 18,
+      "title": "B03 虚数、复平面与欧拉公式入门"
+    },
+    {
+      "chapter_id": "B04",
+      "char_count": 7364,
+      "path": "textbook/bridges/B04_随机变量期望方差与贝叶斯入门.md",
+      "section_count": 19,
+      "title": "B04 随机变量、期望、方差与贝叶斯入门"
+    },
+    {
+      "chapter_id": "B05",
+      "char_count": 6825,
+      "path": "textbook/bridges/B05_常微分方程与解曲线入门.md",
+      "section_count": 18,
+      "title": "B05 常微分方程与解曲线入门"
+    },
+    {
+      "chapter_id": "B06",
+      "char_count": 7099,
+      "path": "textbook/bridges/B06_简谐波相量势能与场入门.md",
+      "section_count": 19,
+      "title": "B06 简谐波、相量、势能与场入门"
+    },
+    {
       "chapter_id": "01",
-      "char_count": 10455,
+      "char_count": 15594,
       "path": "textbook/01_线性代数_变换谱分解与SVD.md",
-      "section_count": 16,
+      "section_count": 21,
       "title": "01｜线性代数：线性变换、谱分解与奇异值分解（SVD）"
     },
     {
       "chapter_id": "02",
-      "char_count": 18201,
+      "char_count": 26946,
       "path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
-      "section_count": 30,
+      "section_count": 39,
       "title": "02｜多元微积分与矢量分析：局部线性化、变分极值与三大积分定理"
     },
     {
       "chapter_id": "03",
-      "char_count": 16802,
+      "char_count": 25380,
       "path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
-      "section_count": 29,
+      "section_count": 37,
       "title": "03｜复数与傅里叶数学：相量、频域与不确定性"
     },
     {
       "chapter_id": "04",
-      "char_count": 18359,
+      "char_count": 24977,
       "path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
-      "section_count": 29,
+      "section_count": 36,
       "title": "04｜概率统计与常微分方程：随机收敛与动力系统"
     },
     {
       "chapter_id": "05",
-      "char_count": 17321,
+      "char_count": 21418,
       "path": "textbook/05_经典力学与热学统计基础.md",
-      "section_count": 32,
+      "section_count": 37,
       "title": "05｜经典力学与热学统计基础（M08 & M09）"
     },
     {
       "chapter_id": "06",
-      "char_count": 16355,
+      "char_count": 20970,
       "path": "textbook/06_基础量子理论与跨学科同构.md",
-      "section_count": 30,
+      "section_count": 35,
       "title": "06｜基础量子理论与跨学科同构（M10 & M12）"
     },
     {
       "chapter_id": "07",
-      "char_count": 13507,
+      "char_count": 17186,
       "path": "textbook/07_科学测量思维进阶.md",
-      "section_count": 19,
+      "section_count": 24,
       "title": "07｜科学测量思维进阶（M11）"
     },
     {
@@ -128,14 +319,17 @@
     ]
   },
   "counts": {
-    "edges": 108,
+    "bridges": 6,
+    "edges": 149,
     "hint_profiles": 44,
-    "learning_paths": 5,
+    "learning_paths": 6,
+    "lesson_guides": 16,
+    "media": 51,
     "modules": 12,
-    "nodes": 48,
+    "nodes": 54,
     "primers": 4,
     "quizzes": 44,
-    "textbook_chapters": 14,
+    "textbook_chapters": 20,
     "verified_references": 20
   },
   "edges": [
@@ -786,6 +980,252 @@
       "relation_type": "primer_for",
       "source_id": "PR04",
       "target_id": "M11-04"
+    },
+    {
+      "rationale": "以平面向量点积与 2×2 矩阵列组合几何直觉打通线性变换与基变换入口。",
+      "relation_type": "bridge_for",
+      "source_id": "B01-01",
+      "target_id": "M01-01"
+    },
+    {
+      "rationale": "以矩阵乘向量与线性组合规则为理解多元函数雅可比矩阵局部线性映射奠基。",
+      "relation_type": "bridge_for",
+      "source_id": "B01-01",
+      "target_id": "M02-01"
+    },
+    {
+      "rationale": "以向量模长、点积投影与正交概念为三维矢量场梯度、散度与旋度运算奠基。",
+      "relation_type": "bridge_for",
+      "source_id": "B01-01",
+      "target_id": "M03-01"
+    },
+    {
+      "rationale": "以向量分解与矩阵坐标变换支撑经典力学广义坐标、刚体惯量与主轴分析。",
+      "relation_type": "bridge_for",
+      "source_id": "B01-01",
+      "target_id": "M08-01"
+    },
+    {
+      "rationale": "以有限维矩阵线性变换直觉为跨学科本征谱同构桥梁提供最简起点。",
+      "relation_type": "bridge_for",
+      "source_id": "B01-01",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "先建立极限导数、定积分与黎曼求和直觉，再理解 PR02 的有限差分截断误差与数值求积收敛阶。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "PR02"
+    },
+    {
+      "rationale": "以一元导数、偏导数与梯度线性逼近直接衔接 M02 雅可比矩阵与泰勒展开。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M02-01"
+    },
+    {
+      "rationale": "以偏导数、梯度向量与定积分累加思想为三维矢量微分算子与多重积分奠基。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M03-01"
+    },
+    {
+      "rationale": "以一阶与二阶时间导数瞬时变化率直觉支撑常微分方程相平面与动力学建模。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M07-01"
+    },
+    {
+      "rationale": "以导数、定积分与偏导运算为拉格朗日量求偏导和作用量积分奠基。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M08-01"
+    },
+    {
+      "rationale": "以导数、全微分近似与积分面积概念为热力学状态函数微分与 p-V 做功积分奠基。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M09-01"
+    },
+    {
+      "rationale": "以复平面旋转几何与欧拉公式零跳步推导直接衔接 M04 复分析与相量法。",
+      "relation_type": "bridge_for",
+      "source_id": "B03-01",
+      "target_id": "M04-01"
+    },
+    {
+      "rationale": "以欧拉公式将三角函数统一为复指数 e^(iθ)，为傅里叶复谐波正交展开铺平道路。",
+      "relation_type": "bridge_for",
+      "source_id": "B03-01",
+      "target_id": "M06-01"
+    },
+    {
+      "rationale": "以复数与欧拉旋转直觉衔接二维线性动力系统共轭复特征值对应的螺旋振荡解。",
+      "relation_type": "bridge_for",
+      "source_id": "B03-01",
+      "target_id": "M07-01"
+    },
+    {
+      "rationale": "以复相位、欧拉旋转与复共轭模方 z·z* = |z|² 直接衔接量子概率幅与玻恩规则。",
+      "relation_type": "bridge_for",
+      "source_id": "B03-01",
+      "target_id": "M10-01"
+    },
+    {
+      "rationale": "先建立期望、方差、独立方差可加律与 1/√n 收缩直觉，再顺畅掌握 PR03 的 GUM 合成不确定度。",
+      "relation_type": "bridge_for",
+      "source_id": "B04-01",
+      "target_id": "PR03"
+    },
+    {
+      "rationale": "先通过一万人自然频率表掌握贝叶斯条件概率更新，再识破 PR04 的低基率假阳性风险 FPRP。",
+      "relation_type": "bridge_for",
+      "source_id": "B04-01",
+      "target_id": "PR04"
+    },
+    {
+      "rationale": "以离散/连续随机变量、期望方差与贝叶斯直觉平滑过渡到 M05 概率公理与极限定理。",
+      "relation_type": "bridge_for",
+      "source_id": "B04-01",
+      "target_id": "M05-01"
+    },
+    {
+      "rationale": "以概率分布期望与涨落方差概念为热学宏观平均量与统计物理系综分布奠基。",
+      "relation_type": "bridge_for",
+      "source_id": "B04-01",
+      "target_id": "M09-01"
+    },
+    {
+      "rationale": "以期望、方差与协方差基础直觉支撑 M11 残差诊断、协方差传播与跨实验室比对。",
+      "relation_type": "bridge_for",
+      "source_id": "B04-01",
+      "target_id": "M11-01"
+    },
+    {
+      "rationale": "以一阶斜率场、分离变量指数衰减与二阶简谐振子初值求解直接衔接 M07 动力系统。",
+      "relation_type": "bridge_for",
+      "source_id": "B05-01",
+      "target_id": "M07-01"
+    },
+    {
+      "rationale": "以二阶牛顿/谐振微分方程求解与初值定轨直觉支撑经典力学拉格朗日运动方程。",
+      "relation_type": "bridge_for",
+      "source_id": "B05-01",
+      "target_id": "M08-01"
+    },
+    {
+      "rationale": "以牛顿冷却指数弛豫方程为例，为热学非平衡趋近平衡与热传导弛豫建立微分方程直觉。",
+      "relation_type": "bridge_for",
+      "source_id": "B05-01",
+      "target_id": "M09-01"
+    },
+    {
+      "rationale": "以二阶常微分方程指数解与三角解对比，为定态薛定谔方程势阱驻波与势垒指数衰减铺路。",
+      "relation_type": "bridge_for",
+      "source_id": "B05-01",
+      "target_id": "M10-01"
+    },
+    {
+      "rationale": "以标量势能地形 F = −dV/dx 与电场线/旋度直觉直接过渡到三维矢量场论与积分定理。",
+      "relation_type": "bridge_for",
+      "source_id": "B06-01",
+      "target_id": "M03-01"
+    },
+    {
+      "rationale": "以简谐行波、波数角频率与频谱叠加动图直觉衔接傅里叶级数与连续傅里叶变换。",
+      "relation_type": "bridge_for",
+      "source_id": "B06-01",
+      "target_id": "M06-01"
+    },
+    {
+      "rationale": "以一维双阱势能曲线找平衡点与谷底曲率稳定性判别直接衔接开普勒有效势与分析力学。",
+      "relation_type": "bridge_for",
+      "source_id": "B06-01",
+      "target_id": "M08-01"
+    },
+    {
+      "rationale": "以相量干涉、双缝条纹、驻波波节与势能井地形直接衔接量子波函数与一维势阱隧穿。",
+      "relation_type": "bridge_for",
+      "source_id": "B06-01",
+      "target_id": "M10-01"
+    },
+    {
+      "rationale": "以两端固定弦驻波本征模与势能井小振动直觉衔接 M12 跨学科厄米本征谱大统一。",
+      "relation_type": "bridge_for",
+      "source_id": "B06-01",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "以 2×2 矩阵乘向量、行列式与几何变换直觉支撑二维线性动力系统雅可比矩阵与相平面分类。",
+      "relation_type": "bridge_for",
+      "source_id": "B01-01",
+      "target_id": "M07-01"
+    },
+    {
+      "rationale": "以向量正交投影、内积与矩阵作用直觉衔接量子态矢量、厄米算符与实本征值分解。",
+      "relation_type": "bridge_for",
+      "source_id": "B01-01",
+      "target_id": "M10-01"
+    },
+    {
+      "rationale": "以向量点积与矩阵二次型运算支撑多变量协方差矩阵误差传播 √(JΣJᵀ) 计算。",
+      "relation_type": "bridge_for",
+      "source_id": "B01-01",
+      "target_id": "M11-01"
+    },
+    {
+      "rationale": "以偏导数灵敏度系数 ∂f/∂Xᵢ 与积分直觉支撑 PR03 的 GUM 合成不确定度线性传播。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "PR03"
+    },
+    {
+      "rationale": "以一元导数与积分定义衔接复变函数复可微性、柯西-黎曼方程与复围道积分。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M04-01"
+    },
+    {
+      "rationale": "以定积分求面积与导数求极值直觉支撑连续概率密度归一化、期望积分与极大似然求导。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M05-01"
+    },
+    {
+      "rationale": "以二阶空间导数、归一化积分与连续边界条件支撑定态薛定谔方程与概率守恒推导。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M10-01"
+    },
+    {
+      "rationale": "以多变量偏导数雅可比灵敏度向量与泰勒线性化支撑非线性模型误差传播与残差分析。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M11-01"
+    },
+    {
+      "rationale": "以偏导数、定积分与变分极值直觉衔接连续微分算符、瑞利-里兹能量泛函求极值。",
+      "relation_type": "bridge_for",
+      "source_id": "B02-01",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "以欧拉公式 e^(+itX) 将独立随机变量求和卷积转化为复数特征函数相乘，支撑中心极限定理推导。",
+      "relation_type": "bridge_for",
+      "source_id": "B03-01",
+      "target_id": "M05-01"
+    },
+    {
+      "rationale": "以复指数相位与复极点直觉支撑跨学科传递函数 H(ω) 与频域响应同构。",
+      "relation_type": "bridge_for",
+      "source_id": "B03-01",
+      "target_id": "M12-01"
+    },
+    {
+      "rationale": "以二阶线性常微分方程通解与脉冲响应直觉衔接跨学科耦合振子谱分解与因果格林函数。",
+      "relation_type": "bridge_for",
+      "source_id": "B05-01",
+      "target_id": "M12-01"
     }
   ],
   "interfaces": {
@@ -796,7 +1236,10 @@
     "schemas": [
       "schemas/agent_catalog.schema.json",
       "schemas/tutor_hints.schema.json",
-      "schemas/tool_io.schema.json"
+      "schemas/tool_io.schema.json",
+      "schemas/bridge_courses.schema.json",
+      "schemas/lesson_guides.schema.json",
+      "schemas/media_manifest.schema.json"
     ]
   },
   "learning_paths": [
@@ -868,12 +1311,1198 @@
         "M05",
         "M11"
       ]
+    },
+    {
+      "estimated_hours": 24.0,
+      "path_id": "P5",
+      "path_name": "高中零跳跃完整启航路径",
+      "step_count": 10,
+      "unit_sequence": [
+        "PR01",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "M01",
+        "M02",
+        "M07"
+      ]
     }
   ],
+  "lesson_guides_count": 16,
   "licenses": {
     "code": "PolyForm-Noncommercial-1.0.0",
     "content": "CC-BY-NC-SA-4.0"
   },
+  "media": [
+    {
+      "author": "Joaquim Alves Gaspar , modified by ed g2s",
+      "bytes": 20860,
+      "caption_zh": "游标卡尺结构与刻度读数示意：把毫米级主尺与游标副尺结合，实现 0.02–0.05 mm 精度的长度量测。",
+      "height": 1080,
+      "id": "fig_pr01_vernier",
+      "license": "CC BY 2.5",
+      "license_url": "https://creativecommons.org/licenses/by/2.5",
+      "local_path": "assets/media/fig_pr01_vernier.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "观察主尺刻度与游标零线的位置关系：主尺决定毫米整数位，游标与主尺对齐的那条刻线给出小数位。",
+        "思考有效数字：仪器最小分度直接决定测量结果可以写到哪一位，多写无效小数是伪精度。"
+      ],
+      "role": "instrument_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Vernier_caliper.svg",
+      "units": [
+        "PR01",
+        "PR03"
+      ],
+      "width": 3040
+    },
+    {
+      "author": "Original: Anonymous NASA author (editor: Nancy Hall) Vectorization by User:Kraaiennest Edits by Olivier Cleynen",
+      "bytes": 18822,
+      "caption_zh": "球体阻力系数 C_D 随无量纲雷诺数 Re 变化的典型趋势（NASA 公开教学图）。",
+      "height": 341,
+      "id": "fig_pr01_reynolds",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_pr01_reynolds.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "横纵坐标均采用对数刻度（横轴雷诺数 Re 跨越约 6 个数量级、纵轴阻力系数 C_D 跨越约 1.2 个数量级）——若不用无量纲数 Re，不同流体、不同球径的数据根本无法折叠到同一条曲线。",
+        "注意 Re ≈ 3×10⁵ 处的“阻力危机”骤降：这说明量纲分析虽能归并变量，但无法自动预测边界层转捩等机制突变。"
+      ],
+      "role": "scaling_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Drag_coefficient_on_a_sphere_vs._Reynolds_number_-_main_trends.svg",
+      "units": [
+        "PR01"
+      ],
+      "width": 655
+    },
+    {
+      "author": "Galileo Galilei",
+      "bytes": 29853,
+      "caption_zh": "伽利略“钉子阻挡单摆”历史实验插图：无论摆线中途被钉子挡住改变弧线形状，摆球回升高度几乎与出发高度相同。",
+      "height": 501,
+      "id": "fig_pr01_galileo",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_pr01_galileo.png",
+      "mime": "image/png",
+      "observation_points_zh": [
+        "把注意力放在左端释放高度与右端最高点的水平连线：能量守恒让最终高度只取决于势能，而与路径弯曲无关。",
+        "从量纲角度想一想：单摆周期为什么只与 √(L/g) 有关，而与摆球质量 m 无关？"
+      ],
+      "role": "historical_experiment",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pendolointerrotto.png",
+      "units": [
+        "PR01",
+        "M08"
+      ],
+      "width": 840
+    },
+    {
+      "author": "Brad219",
+      "bytes": 41033,
+      "caption_zh": "黎曼矩形求和随网格步长 h 加密向精确积分面积收敛的几何示意。",
+      "height": 200,
+      "id": "fig_pr02_riemann",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_pr02_riemann.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "比较左侧粗网格与右侧细网格：矩形顶端的“锯齿缺口/多出部分”就是截断误差。",
+        "把步长减半时，矩形截断误差按 h 的幂次缩小；但在有限精度的计算机里，步长是不是越小越好？到下方交互实验室亲自验证。"
+      ],
+      "role": "numerical_convergence",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Riemann_sum_convergence.svg",
+      "units": [
+        "PR02",
+        "B02",
+        "M02"
+      ],
+      "width": 200
+    },
+    {
+      "author": "DarkEvil",
+      "bytes": 4241,
+      "caption_zh": "高精密度（弹着点紧密聚集）与低准确度（整体偏离靶心）的经典区分示意。",
+      "height": 300,
+      "id": "fig_pr03_accuracy_precision",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_pr03_accuracy_precision.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "密集的落点说明随机误差（σ）很小，但整团偏向一侧意味着存在尚未校准的系统偏差。",
+        "仅靠重复测量取平均只能缩小落点团的半径，永远无法把偏掉的圆心拉回靶心。"
+      ],
+      "role": "conceptual_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:High_precision_Low_accuracy.svg",
+      "units": [
+        "PR03",
+        "PR04",
+        "M11"
+      ],
+      "width": 300
+    },
+    {
+      "author": "Splarka at English Wikipedia",
+      "bytes": 65661,
+      "caption_zh": "机械螺旋测微器（千分尺）实物照片：利用精密螺距把旋转角放大为微米级直线读数。",
+      "height": 840,
+      "id": "fig_pr03_micrometer",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_pr03_micrometer.jpg",
+      "mime": "image/jpeg",
+      "observation_points_zh": [
+        "思考 A 类与 B 类不确定度：多次重复夹持产生的读数波动属 A 类，而零点漂移与标尺刻线公差属 B 类。",
+        "量测前必须先合拢测砧检查零点误差，否则系统偏差会污染所有后续读数。"
+      ],
+      "role": "scientific_photo",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Micrometers.jpg",
+      "units": [
+        "PR03"
+      ],
+      "width": 840
+    },
+    {
+      "author": "Derek Jansen",
+      "bytes": 13534,
+      "caption_zh": "右偏分布直方图：少数极端大值把算术平均值向右拉离中位数与众数。",
+      "height": 440,
+      "id": "fig_pr04_hist_skew",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "local_path": "assets/media/fig_pr04_hist_skew.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "在非对称分布中，“均值 ± 标准差”会严重误导你对典型值的判断，应同时报告中位数与四分位距（IQR）。",
+        "遇到异常长尾时，先检查是否存在混杂分组或物理上界/下界（如时间、浓度恒非负）。"
+      ],
+      "role": "statistical_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Histogram_shape_-_skewed_right.svg",
+      "units": [
+        "PR04",
+        "M05"
+      ],
+      "width": 640
+    },
+    {
+      "author": "Derek Jansen",
+      "bytes": 14525,
+      "caption_zh": "双峰分布直方图：汇总统计把两个原本不同的子总体混成一个虚假的“平均中心”。",
+      "height": 440,
+      "id": "fig_pr04_hist_bimodal",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "local_path": "assets/media/fig_pr04_hist_bimodal.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "双峰中间的低谷往往正好落在算术均值附近——意味着几乎没有样本真正长在“平均值”上！",
+        "科研画图铁律：永远先画出原始分布（直方图/散点/小提琴图），不要只给柱状图加误差棒。"
+      ],
+      "role": "statistical_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Histogram_shape_-_bimodal.svg",
+      "units": [
+        "PR04",
+        "M11"
+      ],
+      "width": 640
+    },
+    {
+      "author": "Tarnoob",
+      "bytes": 54440,
+      "caption_zh": "向量加法的几何首尾相接与结合律示意：无论先合并哪两段位移，最终终点向量完全一致。",
+      "height": 648,
+      "id": "fig_b01_vec_add",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_b01_vec_add.png",
+      "mime": "image/png",
+      "observation_points_zh": [
+        "把每个箭头看成一次“走几步”的位移指令，向量加法就是连续走完多步后的净位移。",
+        "结合律 (u+v)+w = u+(v+w) 保证了多个力或位移合成时与分组顺序无关。"
+      ],
+      "role": "bridge_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Vector-addition-associativity.png",
+      "units": [
+        "B01",
+        "M01"
+      ],
+      "width": 840
+    },
+    {
+      "author": "Users: Ferbr1, Thenewdawn and Shim'on.",
+      "bytes": 206988,
+      "caption_zh": "动图：切线沿曲线滑动的过程——导数 f'(x) 就是切线在每一点的瞬时斜率。",
+      "height": 250,
+      "id": "fig_b02_tangent_anim",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_b02_tangent_anim.gif",
+      "mime": "image/gif",
+      "observation_points_zh": [
+        "盯着切线的倾斜方向：上坡处斜率 f'(x) > 0，下坡处 f'(x) < 0，山顶与谷底处切线水平、f'(x) = 0。",
+        "从高中“平均变化率 Δy/Δx”过渡到大学“极限导数”，本质就是让割线两端点无限靠近成一条切线。"
+      ],
+      "role": "animation",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Graph_of_sliding_derivative_line_no_text.gif",
+      "units": [
+        "B02",
+        "M02"
+      ],
+      "width": 250
+    },
+    {
+      "author": "Lucas Vieira",
+      "bytes": 109222,
+      "caption_zh": "动图：矩阵奇异值分解 A = U Σ Vᵀ 的几何分解——任意线性变换都可拆成“先旋转（或镜像反射）Vᵀ → 沿正交轴拉伸 Σ → 再旋转（或镜像反射）U”。",
+      "height": 330,
+      "id": "fig_m01_svd_anim",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m01_svd_anim.gif",
+      "mime": "image/gif",
+      "observation_points_zh": [
+        "紧盯单位圆变成椭圆的全过程：圆上互相垂直的两根主轴经变换后依然保持垂直，它们的长度就是奇异值 σ₁, σ₂（正交阵 U、Vᵀ 代表刚体旋转或镜像反射）。",
+        "试着思考并在下方交互实验室观察：当矩阵两列越来越接近平行时，这个椭圆的形状以及长短半轴之比（条件数）会发生什么变化？"
+      ],
+      "role": "animation",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Singular_value_decomposition.gif",
+      "units": [
+        "M01"
+      ],
+      "width": 400
+    },
+    {
+      "author": "Author not machine-tagged (see Wikimedia Commons file page)",
+      "bytes": 119555,
+      "caption_zh": "二元曲面与等高线图上的梯度箭头：梯度 ∇f 处处垂直于等高线，并指向函数值上升最快的方向。",
+      "height": 624,
+      "id": "fig_m02_gradient",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m02_gradient.png",
+      "mime": "image/png",
+      "observation_points_zh": [
+        "看底部的等高线投影：等高线越密集的地方，坡度越陡，梯度箭头的长度越长。",
+        "对比高中单变量导数：多变量只是把“往前/往后”扩展成平面上 360° 的方向选择，而梯度指出了最陡上坡方位。"
+      ],
+      "role": "geometric_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gradient_ascent_(surface).png",
+      "units": [
+        "M02",
+        "B02"
+      ],
+      "width": 760
+    },
+    {
+      "author": "Nexcis",
+      "bytes": 141929,
+      "caption_zh": "三维拉格朗日乘数法几何示意：在约束曲线 g(x,y)=c 上寻找目标曲面 f(x,y) 的最高点。",
+      "height": 546,
+      "id": "fig_m02_lagrange3d",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m02_lagrange3d.png",
+      "mime": "image/png",
+      "observation_points_zh": [
+        "观察约束曲线在平面上的投影与 f(x,y) 等高线的交点：只要两者相交而非相切，沿约束线还能继续爬升。",
+        "只有在相切点处，两者的梯度共线（∇f = λ∇g），约束极值才可能出现。"
+      ],
+      "role": "geometric_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:LagrangeMultipliers3D.png",
+      "units": [
+        "M02"
+      ],
+      "width": 840
+    },
+    {
+      "author": "Maschen",
+      "bytes": 56086,
+      "caption_zh": "旋度与斯托克斯定理示意：把曲面切分成无数微小回路，相邻内部边抵消后，总旋度通量等于最外圈边界的环流。",
+      "height": 178,
+      "id": "fig_m03_curl_em",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_m03_curl_em.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "注意相邻小方格公共边上的箭头方向正好相反，相加必然抵消——只剩下最外圈边界没被抵消。",
+        "这就是微积分基本定理（牛顿-莱布尼茨公式）在三维曲面上的直接推广！"
+      ],
+      "role": "conceptual_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Curl_theorem_in_EM.svg",
+      "units": [
+        "M03",
+        "B06"
+      ],
+      "width": 184
+    },
+    {
+      "author": "Subjektivisti",
+      "bytes": 25566,
+      "caption_zh": "复平面（阿甘平面）的直角坐标 (a, b) 与极坐标 (r, φ) 表示：z = a + bi = r(cos φ + i sin φ) = r e^(iφ)。",
+      "height": 163,
+      "id": "fig_m04_complex_polar",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_m04_complex_polar.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "把复数当成二维平面上的箭头：实部是横向投影，虚部是纵向投影，模长 r 是箭长，辐角 φ 是逆时针转角。",
+        "记住复数乘法的几何灵魂：两个复数相乘，就是“长度相乘、角度相加”——所以乘以 i 就是逆时针转 90°。"
+      ],
+      "role": "geometric_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Complex_number_in_polar_coordinates.svg",
+      "units": [
+        "M04",
+        "B03"
+      ],
+      "width": 165
+    },
+    {
+      "author": "Reinerpope at English Wikibooks",
+      "bytes": 22312,
+      "caption_zh": "复平面坐标系示意：横轴为实轴 Re(z)，纵轴为虚轴 Im(z)，虚数单位 i 位于单位圆正上方 (0, 1)。",
+      "height": 537,
+      "id": "fig_m04_argand",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m04_argand.png",
+      "mime": "image/png",
+      "observation_points_zh": [
+        "高中曾觉得 √(-1)“不存在”，放到平面上它其实只是“旋转 90° 的操作”，连续转两次就变成 -1（旋转 180°）。",
+        "借助欧拉公式 e^(iωt)，简谐振动与交流电相位计算瞬间变成简单的指数运算。"
+      ],
+      "role": "geometric_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Argand_plane.png",
+      "units": [
+        "M04",
+        "B03"
+      ],
+      "width": 829
+    },
+    {
+      "author": "w: Francis Galton",
+      "bytes": 78744,
+      "caption_zh": "高尔顿钉板（Quincunx）历史原图（Galton, 1889）：大量小球每遇一根钉子独立向左或向右落，底部自然堆积成钟形正态曲线。",
+      "height": 577,
+      "id": "fig_m05_galton",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m05_galton.png",
+      "mime": "image/png",
+      "observation_points_zh": [
+        "每一层钉子就像抛一次硬币（二项分布），经过多层独立随机扰动叠加后，整体分布收敛到高斯钟形曲线。",
+        "这就是中心极限定理（CLT）最直观的物理实验：单步并不正态，大量独立同分布小步之和却趋向正态。"
+      ],
+      "role": "historical_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Quincunx_(Galton_Box)_-_Galton_1889_diagram.png",
+      "units": [
+        "M05",
+        "B04"
+      ],
+      "width": 744
+    },
+    {
+      "author": "Inductiveload",
+      "bytes": 62916,
+      "caption_zh": "不同均值 μ 与方差 σ² 下的正态分布概率密度曲线：μ 决定钟形中心位置，σ 决定曲线胖瘦与峰值高度。",
+      "height": 460,
+      "id": "fig_m05_normal_pdf",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m05_normal_pdf.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "比较曲线下方面积：无论多高多瘦，所有合法概率密度曲线下方总面积都严格等于 1。",
+        "注意 σ 越大曲线越扁平，代表不确定性更大；标准正态曲线（μ=0, σ=1）是查表与 z 分数的统一基准。"
+      ],
+      "role": "statistical_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Normal_Distribution_PDF.svg",
+      "units": [
+        "M05",
+        "B04"
+      ],
+      "width": 720
+    },
+    {
+      "author": "Cdang",
+      "bytes": 57660,
+      "caption_zh": "掷 1 到 5 颗六面骰子点数之和的概率分布演变：从 1 颗的平顶均匀分布，到 2 颗的三角形，再到 5 颗时已非常接近正态钟形。",
+      "height": 396,
+      "id": "fig_m05_dice_sum",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_m05_dice_sum.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "只需 5 颗骰子相加，分布轮廓就已经几乎平滑如钟形曲线，直观展示中心极限定理的收敛速度。",
+        "每多加一颗独立骰子，总方差线性增加（Var = n·σ₁²），而标准差仅按 √n 增长。"
+      ],
+      "role": "statistical_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Somme_n_tirages_d6_1_a_5.svg",
+      "units": [
+        "M05",
+        "B04"
+      ],
+      "width": 508
+    },
+    {
+      "author": "Lucas Vieira",
+      "bytes": 408452,
+      "caption_zh": "动图：傅里叶变换的时域-频域双视角——一条复杂波形其实是若干不同频率正弦波的叠加，旋转视角就能在频谱轴上看到每根频率尖峰。",
+      "height": 400,
+      "id": "fig_m06_fourier_anim",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m06_fourier_anim.gif",
+      "mime": "image/gif",
+      "observation_points_zh": [
+        "先看红线（时域合成波形），再随视角旋转看蓝线（各个纯正弦分量）如何在频率轴上投影为离散尖峰。",
+        "傅里叶分析不是把信号变复杂，而是换一副“频率眼镜”把耦合的波形拆回互不干扰的纯音基元。"
+      ],
+      "role": "animation",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Fourier_transform_time_and_frequency_domains.gif",
+      "units": [
+        "M06",
+        "B06"
+      ],
+      "width": 500
+    },
+    {
+      "author": "Peretuset",
+      "bytes": 230377,
+      "caption_zh": "动图：用有限项奇次谐波正弦波逐步叠加逼近方波的过程示意。",
+      "height": 900,
+      "id": "fig_m06_square_anim",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "local_path": "assets/media/fig_m06_square_anim.gif",
+      "mime": "image/gif",
+      "observation_points_zh": [
+        "盯着平顶中段与跳变拐角两处变化：随着叠加项数增加，平顶的起伏如何演变？跳变角附近那对“小耳朵”的宽度与高度又分别怎么变？（先在下方交互实验室完成预测再对照验证）",
+        "思考：为什么光滑的正弦曲线在远离跳变点处能贴得很平，却在垂直跳变沿附近出现振铃？"
+      ],
+      "role": "animation",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:SquareWave.gif",
+      "units": [
+        "M06"
+      ],
+      "width": 1200
+    },
+    {
+      "author": "Kelvinsong",
+      "bytes": 32529,
+      "caption_zh": "三棱镜色散示意：白光进入色散介质后被自然拆解为不同波长的连续光谱——堪称光学世界里的“天然傅里叶变换器”。",
+      "height": 570,
+      "id": "fig_m06_prism",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_m06_prism.jpg",
+      "mime": "image/jpeg",
+      "observation_points_zh": [
+        "白光在空间上混为一束（类似时域叠加信号），三棱镜按波长把不同频率成分空间分开（类似频谱分析）。",
+        "对比声学和弦与光学光谱：数学上它们都在做同一种正交基展开。"
+      ],
+      "role": "scientific_illustration",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dispersive_prism.png",
+      "units": [
+        "M06",
+        "B06"
+      ],
+      "width": 840
+    },
+    {
+      "author": "Keenan Pepper",
+      "bytes": 20582,
+      "caption_zh": "理想无阻尼（ζ = 0）谐振子的双对数幅频响应曲线 A(ω) = 1/|1 − (ω/ω₀)²|（归一化 ω₀ = 1）：在固有频率 ω = ω₀ 处发散至无穷大，高频段按 ω⁻² 衰减。",
+      "height": 768,
+      "id": "fig_m07_gain_curve",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m07_gain_curve.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "图中单条红线展示理想无阻尼极限：低频段幅频增益趋于 1，在 ω = ω₀ 处无界发散，高频段（ω ≫ ω₀）在双对数坐标下以 −2 斜率按 ω⁻² 迅速衰减（高频隔振原理）。",
+        "思考并到下方交互实验室 M07（POE 探究）亲自检验：当阻尼比 ζ 从 0 逐渐增大（但仍保持欠阻尼 ζ < 1）时，峰值位置会如何移动？位移放大峰是否一定会存在？"
+      ],
+      "role": "physics_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Harmonic_oscillator_gain.svg",
+      "units": [
+        "M07",
+        "B05"
+      ],
+      "width": 1024
+    },
+    {
+      "author": "Barney Elliot",
+      "bytes": 183470,
+      "caption_zh": "1940 年塔科马海峡大桥剧烈扭转振动历史影像：气动自激振荡与结构低阻尼模态耦合导致桥面失稳坍塌。",
+      "height": 471,
+      "id": "fig_m07_tacoma",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_m07_tacoma.png",
+      "mime": "image/png",
+      "observation_points_zh": [
+        "历史常将其简化为“简单受迫共振”，但更准确地说它是流体-结构耦合引起的气动颤振（负有效阻尼自激失稳）。",
+        "从微分方程角度看，当有效阻尼系数由正变负时，平衡点特征值实部跨过零点进入右半平面，振幅呈指数发散！"
+      ],
+      "role": "historical_photo",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tacoma_bridge_torsional_instability.png",
+      "units": [
+        "M07"
+      ],
+      "width": 629
+    },
+    {
+      "author": "Stephen Rahn",
+      "bytes": 137567,
+      "caption_zh": "科学博物馆中的傅科摆实物照片：摆平面缓慢顺时针/逆时针进动，直接展示地球自转带来的科里奥利惯性力效应。",
+      "height": 1120,
+      "id": "fig_m08_foucault",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_m08_foucault.jpg",
+      "mime": "image/jpeg",
+      "observation_points_zh": [
+        "若站在宇宙惯性系看，摆的振动平面其实基本不动，是脚下的地球在转；若站在地面非惯性系看，就需要引入科里奥利力解释偏转。",
+        "这印证了经典力学核心思想：牛顿定律只在惯性系成立，换到旋转参考系必须显式补出惯性力。"
+      ],
+      "role": "scientific_photo",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Foucault_pendulum_in_Tellus_Science_Museum,_2013.jpg",
+      "units": [
+        "M08"
+      ],
+      "width": 840
+    },
+    {
+      "author": "WillowW",
+      "bytes": 217667,
+      "caption_zh": "动图：离心率 e = 0.6 的开普勒椭圆轨道运动——行星靠近近日点时速度加快、远离远日点时变慢，单位时间扫过的扇形面积恒定。",
+      "height": 270,
+      "id": "fig_m08_kepler_anim",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "local_path": "assets/media/fig_m08_kepler_anim.gif",
+      "mime": "image/gif",
+      "observation_points_zh": [
+        "把中心引力看成严格指向焦点的有心力：力矩 r × F = 0，因此角动量 L = r × p 严格守恒。",
+        "开普勒第二定律（等面积定律）并不是独立假设，而是角动量守恒在极坐标下的直接几何表达！"
+      ],
+      "role": "animation",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Classical_Kepler_orbit_80frames_e0.6_smaller.gif",
+      "units": [
+        "M08"
+      ],
+      "width": 360
+    },
+    {
+      "author": "Indolences",
+      "bytes": 901,
+      "caption_zh": "阿特伍德机经典装置图：用定滑轮连接两个不同质量的重物，是对比牛顿隔离法与拉格朗日广义坐标法的绝佳试金石。",
+      "height": 510,
+      "id": "fig_m08_atwood",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m08_atwood.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "用牛顿法需要分别列两个物体的受力方程再消去绳子张力 T；用拉格朗日法只需选一个坐标 x，约束内力自动消失！",
+        "检查极限情况验证公式：当 m₁ = m₂ 时加速度必须为 0；当 m₂ = 0 时加速度必须退化为自由落体 g。"
+      ],
+      "role": "physics_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Atwood_machine.svg",
+      "units": [
+        "M08"
+      ],
+      "width": 240
+    },
+    {
+      "author": "Derkleinebauer",
+      "bytes": 35629,
+      "caption_zh": "卡诺循环的压强-体积（p–V）图：由两条等温线与两条绝热线围成，闭合曲线围成的面积等于一个循环对外净做功。",
+      "height": 175,
+      "id": "fig_m09_carnot",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m09_carnot.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "顺着 1→2→3→4 四个过程看：高温等温吸热、绝热膨胀降温、低温等温放热、绝热压缩升温。",
+        "思考并到下方交互实验室验证：固定高低温热源 T_H 与 T_C 时，加大等温膨胀比 V₂/V₁ 会改变效率还是只改变每循环净功？"
+      ],
+      "role": "physics_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Carnot-cycle-p-V-diagram.svg",
+      "units": [
+        "M09"
+      ],
+      "width": 225
+    },
+    {
+      "author": "The original uploader was Pdbailey at English Wikipedia . Later versions were uploaded by Cryptic C62 at en.wikipedia . Convert into SVG by Lilyu from Image:MaxwellBoltzmann.gif .",
+      "bytes": 61755,
+      "caption_zh": "恒定室温下四种惰性气体（⁴He、²⁰Ne、⁴⁰Ar、¹³²Xe）的麦克斯韦-玻尔兹曼速率分布：因最概然速率 v_p = √(2k_B T / m)，质量 m 越小（效果与升高温度 T 同向），分布峰越向右移、越平坦且高速尾巴越长。",
+      "height": 288,
+      "id": "fig_m09_maxwell",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m09_maxwell.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "注意四条曲线下方面积严格归一化为 1：随着气体原子质量 m 减小（从 ¹³²Xe 到 ⁴He），最概然速率 v_p = √(2k_B T / m) 向右平移，峰值必然同步压低变平。",
+        "质量 m 减小与温度 T 升高对 v_p 和高速长尾的影响同向；高速尾巴的拉长解释了轻气体（如氦气）更易逃逸行星大气，以及升温时化学反应与蒸发速率成倍加快的统计机理。"
+      ],
+      "role": "physics_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:MaxwellBoltzmann-en.svg",
+      "units": [
+        "M09"
+      ],
+      "width": 432
+    },
+    {
+      "author": "Bernard H. Lavenda",
+      "bytes": 123191,
+      "caption_zh": "让·佩兰（Jean Perrin）藤黄微粒在重力与热运动平衡下的玻尔兹曼沉降分布实测图：底部颗粒密集、越往高处数密度按指数 exp(−m_eff g h / k_B T) 衰减，其中 m_eff = (ρ − ρ₀)V 为计入液体浮力后的有效质量。",
+      "height": 689,
+      "id": "fig_m09_brownian",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m09_brownian.jpg",
+      "mime": "image/jpeg",
+      "observation_points_zh": [
+        "若没有分子热运动，所有密度大于水的藤黄颗粒都会沉底成一层；正是热碰撞把颗粒向上“顶起”，与扣除浮力后的有效重力 m_eff g = (ρ − ρ₀)Vg 达成动态平衡。",
+        "对比底部与顶部的颗粒疏密：高度每增加一截，颗粒浓度按玻尔兹曼因子 exp(−m_eff g h / k_B T) 呈指数下降，佩兰由此精准测定了阿伏伽德罗常数！"
+      ],
+      "role": "historical_experiment",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Brownian_motion_gamboge.jpg",
+      "units": [
+        "M09"
+      ],
+      "width": 840
+    },
+    {
+      "author": "Inductiveload",
+      "bytes": 122184,
+      "caption_zh": "双缝近场二维干涉强度分布图（λ = 800 nm, d = 0.1 mm）：相干波程差 |r₁ − r₂| = mλ 形成向外发散的双曲明暗条纹族；在远场傍轴接收屏（L ≫ d）上才近似表现为等距平行条纹 Δx ≈ λL/d。",
+      "height": 420,
+      "id": "fig_m10_double_slit",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m10_double_slit.jpg",
+      "mime": "image/jpeg",
+      "observation_points_zh": [
+        "经典概率直接相加 |ψ₁|² + |ψ₂|² 只会得到平滑亮斑，不可能出现由双路径概率幅相干叠加 |ψ₁ + ψ₂|² 产生的全黑暗条纹！",
+        "注意区分近场与远场几何：图中的二维空间等程差轨迹是一族双曲线，只有当接收屏距离远大于缝间距（L ≫ d）且位于中心傍轴小角区时，条纹间距才近似恒定为 Δx ≈ λL/d。"
+      ],
+      "role": "physics_simulation",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Two_Slit_Interference,_800nm_wl,_0.1mm_d,_close_up_average.png",
+      "units": [
+        "M10",
+        "B06"
+      ],
+      "width": 840
+    },
+    {
+      "author": "PoorLeno ( talk )",
+      "bytes": 79921,
+      "caption_zh": "氢原子定态电子概率密度 |ψ(n, l, m)|² 截面图：不同量子数 (n, l, m) 对应离散的驻波花样与节面结构。",
+      "height": 691,
+      "id": "fig_m10_hydrogen",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m10_hydrogen.jpg",
+      "mime": "image/jpeg",
+      "observation_points_zh": [
+        "不要把电子想象成绕核转的小钢珠，而要把它看成三维势阱中不同阶次的“驻波云”，亮处代表找到电子的概率密度更高。",
+        "对比琴弦驻波：边界束缚条件自动迫使波长与能量量子化，这就是原子发射分立光谱线的根本原因。"
+      ],
+      "role": "physics_simulation",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hydrogen_Density_Plots.png",
+      "units": [
+        "M10"
+      ],
+      "width": 760
+    },
+    {
+      "author": "Klaus-Dieter Keller",
+      "bytes": 97272,
+      "caption_zh": "光电效应原理示意：只有入射光频率超过金属截止频率（单光子能量 hν 超过逸出功 W₀），才能立即打出光电子。",
+      "height": 370,
+      "id": "fig_m10_photoelectric",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "local_path": "assets/media/fig_m10_photoelectric.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "经典波动论以为只要光够强（振幅够大）就一定能打出电子，但实验发现低于截止频率的强红光颗粒无收，微弱紫外光却能瞬时打出电子。",
+        "爱因斯坦据此提出光量子假说 E = hν，为能量量子化奠定了最直接的实验基石。"
+      ],
+      "role": "physics_diagram",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Photoelectric_effect_diagram.svg",
+      "units": [
+        "M10"
+      ],
+      "width": 550
+    },
+    {
+      "author": "Justinkunimune",
+      "bytes": 37014,
+      "caption_zh": "良好线性模型拟合后的残差图：残差围绕 0 水平带均匀无规散布，未见弯曲趋势或喇叭口扩散。",
+      "height": 288,
+      "id": "fig_m11_residuals_good",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_m11_residuals_good.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "残差 e_i = y_i - ŷ_i 是检验模型假设的显微镜：看不到结构才说明模型把主要规律吸收干净了。",
+        "对比下一张抛物线残差图，体会为什么光看 R² = 0.95 根本不足以证明线性模型正确。"
+      ],
+      "role": "statistical_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Linear_regression_residuals.svg",
+      "units": [
+        "M11"
+      ],
+      "width": 288
+    },
+    {
+      "author": "Justinkunimune",
+      "bytes": 37019,
+      "caption_zh": "模型失配的典型警告信号：对非线性数据强行做直线拟合，残差呈现明显的“先正—中间负—后正”抛物线拱形。",
+      "height": 288,
+      "id": "fig_m11_residuals_parabolic",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_m11_residuals_parabolic.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "即使决定系数 R² 看起来很高，只要残差图出现系统弯曲，斜率置信区间和外推预测就会系统性失效。",
+        "科学测量诊断第一步：永远把残差画出来，而不是盲信单一汇总指标。"
+      ],
+      "role": "statistical_plot",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Linear_regression_residuals_parabolic.svg",
+      "units": [
+        "M11"
+      ],
+      "width": 288
+    },
+    {
+      "author": "NASA/METI/AIST/Japan Space Systems, and U.S./Japan ASTER Science Team",
+      "bytes": 72460,
+      "caption_zh": "LIGO 激光干涉引力波天文台卫星影像（NASA/ASTER 公开影像）：两根互相垂直、各长 4 公里的真空臂构成超高精度迈克尔逊干涉仪。",
+      "height": 280,
+      "id": "fig_m11_ligo",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m11_ligo.jpg",
+      "mime": "image/jpeg",
+      "observation_points_zh": [
+        "要探测比质子直径还小一千倍的长度变化，必须把地震噪声、热噪声、散粒噪声拆成完整误差预算并做多站联合符合测量。",
+        "两座相距三千公里的探测器（汉福德与利文斯顿）同步比对，是排除局域干扰、保证测量可比性的典范。"
+      ],
+      "role": "scientific_photo",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gravity_Wave_Detectors_(ASTER).jpg",
+      "units": [
+        "M11"
+      ],
+      "width": 840
+    },
+    {
+      "author": "Lucas Vieira",
+      "bytes": 298672,
+      "caption_zh": "动图：两列相向传播的简谐行波叠加形成驻波——空间上出现静止不动的波节（红点），所有质点同步做简谐振动。",
+      "height": 250,
+      "id": "fig_m12_standing_anim",
+      "license": "Public domain",
+      "license_url": "",
+      "local_path": "assets/media/fig_m12_standing_anim.gif",
+      "mime": "image/gif",
+      "observation_points_zh": [
+        "这幅图串联起线性代数、傅里叶分析与量子力学：两端固定弦的驻波就是厄米拉普拉斯算符的本征函数！",
+        "任何复杂琴弦振动都可以拆成这些互相正交的驻波本征模的线性叠加。"
+      ],
+      "role": "animation",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Standing_wave_2.gif",
+      "units": [
+        "M12",
+        "B06"
+      ],
+      "width": 750
+    },
+    {
+      "author": "Jacopo Bertolotti",
+      "bytes": 663697,
+      "caption_zh": "动图：四重耦合摆的简正模态——把复杂的四体耦合运动分解到特征向量基上后，每个模态中所有摆球都以同一固有频率同步摆动。",
+      "height": 219,
+      "id": "fig_m12_quad_pendulum",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "local_path": "assets/media/fig_m12_quad_pendulum.gif",
+      "mime": "image/gif",
+      "observation_points_zh": [
+        "把 M01 的矩阵特征值、M07 的微分方程与 M08 的拉格朗日力学合在一起看：广义特征值问题 K v = ω² M v 直接解出全部简正模态！",
+        "这就是 M12“跨学科大统一桥梁”的核心直觉：从分子振动到量子定态，数学骨架完全同构。"
+      ],
+      "role": "animation",
+      "source_type": "wikimedia_commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Quadruple_pendulum_normal_modes.gif",
+      "units": [
+        "M12",
+        "M01",
+        "M07"
+      ],
+      "width": 440
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 4717,
+      "caption_zh": "高中 → 大学 → 研究生三阶跃迁学习阶梯总览图（原创 SVG）。",
+      "height": 310,
+      "id": "diag_hs_to_grad_roadmap",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_hs_to_grad_roadmap.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "每一层都不直接跳入抽象公理，而是通过内置桥接短课 B01–B06 填平高中与大学之间的概念断层。",
+        "可沿着“问题直觉 → 符号词典 → 零跳步推导 → 互动实验 → 分层习题”五步循环反复加深理解。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "PR01",
+        "M01",
+        "M12"
+      ],
+      "width": 760
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 3906,
+      "caption_zh": "矩阵即空间变换：把二维单位正方形映射到平行四边形，两列分别代表基向量 e₁, e₂ 的新落点，面积缩放比即行列式 |det(A)|。",
+      "height": 300,
+      "id": "diag_b01_matrix_transform",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_b01_matrix_transform.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "牢记黄金口诀：矩阵的第 1 列是原来的横单位箭 (1,0) 变去哪，第 2 列是原来的竖单位箭 (0,1) 变去哪。",
+        "如果两列共线，平行四边形被压成一条线，面积 det(A) = 0，矩阵就不可逆。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "B01",
+        "M01"
+      ],
+      "width": 720
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 4119,
+      "caption_zh": "高中到大学微积分概念桥梁：割线斜率 → 导数 → 偏导数/梯度；矩形累加 → 定积分 → 微积分基本定理。",
+      "height": 290,
+      "id": "diag_b02_derivative_integral_bridge",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_b02_derivative_integral_bridge.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "偏导数 ∂f/∂x 并不神秘：它只是把 y 当成固定常数（沿着东西方向切一刀），再用高中单变量求导法求斜率。",
+        "导数与积分互为逆运算：把每小段的增量 f'(x)dx 加起来，净变化就等于终点减去起点 f(b) - f(a)。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "B02",
+        "M02"
+      ],
+      "width": 740
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 4363,
+      "caption_zh": "欧拉公式 e^(iθ) = cos θ + i sin θ 的单位圆几何图解：实部投影是余弦波，虚部投影是正弦波，乘以 i 等价于逆时针旋转 90°。",
+      "height": 310,
+      "id": "diag_b03_euler_circle",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_b03_euler_circle.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "把 e^(iωt) 想象成以角速度 ω 匀速逆时针旋转的钟表指针，它在横轴上的影子就是高中熟悉的简谐振动 cos(ωt)。",
+        "因为 e^(iπ) 正好旋转 180° 落到实轴 -1 处，所以有著名的欧拉恒等式 e^(iπ) + 1 = 0。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "B03",
+        "M04",
+        "M06"
+      ],
+      "width": 780
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 3673,
+      "caption_zh": "期望（概率分布的重心）与方差/标准差（绕重心的离散宽度），以及条件概率贝叶斯更新的直观图示。",
+      "height": 284,
+      "id": "diag_b04_expectation_variance",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_b04_expectation_variance.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "把概率分布想象成一根密度不均的细杆，期望 E[X] 就是让细杆恰好平衡的支点位置。",
+        "方差 Var(X) = E[(X-μ)²] 衡量质量离支点有多分散，标准差 σ = √Var(X) 把单位变回与 X 相同。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "B04",
+        "M05",
+        "PR03"
+      ],
+      "width": 760
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 4409,
+      "caption_zh": "微分方程的几何意义：方程 dy/dt = f(t, y) 在平面每一点画出一支“方向小箭头”（斜率场），解曲线就是顺着箭头滑行的流线。",
+      "height": 280,
+      "id": "diag_b05_ode_slope_field",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_b05_ode_slope_field.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "还没学会解公式之前，就能用斜率场直接看出解会往哪儿走：箭头向下处曲线下降，箭头水平处达到稳态平衡。",
+        "初始条件 y(0) 决定你从哪一个点放手，从而在无数条平行流线中唯一挑出属于这次实验的轨迹。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "B05",
+        "M07"
+      ],
+      "width": 700
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 3619,
+      "caption_zh": "波动与势能井的统一图景：行波 y(x,t)=A cos(kx-ωt) 的波长/频率关系，以及势能曲线 V(x) 的谷底如何决定平衡与回复力 F = -dV/dx。",
+      "height": 275,
+      "id": "diag_b06_wave_field_energy",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_b06_wave_field_energy.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "牢记两对基本关系：波数 k = 2π/λ、角频率 ω = 2πf、相速度 v = ω/k = λf。",
+        "看势能图最省力：小球受的力永远指向势能下坡方向（F = -dV/dx），谷底是稳定平衡，山顶是不稳定平衡。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "B06",
+        "M06",
+        "M08",
+        "M10"
+      ],
+      "width": 740
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 3025,
+      "caption_zh": "数值微分的双误差权衡示意：步长 h 过大受截断误差影响，步长 h 过小受浮点有限字长影响。",
+      "height": 290,
+      "id": "diag_pr02_roundoff_truncation",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_pr02_roundoff_truncation.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "在双对数坐标下，随着步长 h 从大变小，两条误差斜线朝相反方向倾斜，合在一起形成怎样的谷底？",
+        "前往下方交互实验室 PR02（POE 探究），亲自把步长拖到极小值 h = 10⁻¹³，对比前向差分与中心差分的误差表现。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "PR02"
+      ],
+      "width": 700
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 4533,
+      "caption_zh": "散度（源/汇喷泉）与旋度（微观叶轮旋转）的物理直觉对比，以及有孔平面上涡流场的拓扑检验示意。",
+      "height": 285,
+      "id": "diag_m03_div_curl_intuition",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_m03_div_curl_intuition.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "检验散度：把一个小气球放进水流里，变大就是正散度（源），缩小就是负散度（汇）。",
+        "检验旋度：把一个极小风车放进水流里，风车原地打转就有非零旋度；到下方交互实验室 M03 拖动积分圆，检验当圆圈套住或离开原点空洞时闭路环流会怎样变化。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "M03"
+      ],
+      "width": 740
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 4101,
+      "caption_zh": "二维线性动力系统 dx/dt = Ax 的特征值平面（复 λ 平面）与相图稳定分类：实部决定收敛/发散，虚部决定是否螺旋旋转。",
+      "height": 290,
+      "id": "diag_m07_stability_eigenvalues",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_m07_stability_eigenvalues.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "记住一条最省脑子的口诀：看特征值实部 Re(λ)！全在左半平面（Re < 0）就稳定衰减，只要有一个落入右半平面（Re > 0）就会指数失稳。",
+        "若特征值正好落在虚轴（Re = 0），线性化给出中心点，此时非线性高阶项将决定真实轨线向内还是向外缓慢漂移。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "M07",
+        "M01"
+      ],
+      "width": 720
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 3616,
+      "caption_zh": "一维方势垒量子隧穿示意：有限宽势垒内部（E < V₀）波函数不再振荡而是衰减，若势垒足够薄，右侧仍可透射出波长不变的平面波。",
+      "height": 312,
+      "id": "diag_m10_quantum_tunneling",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_m10_quantum_tunneling.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "经典粒子能量 E < V₀ 时会 100% 弹回，而量子波函数在有限宽势垒内呈非振荡衰减；前往下方交互实验室 M10（POE 探究），检验把势垒厚度减薄约 3 倍时透射概率会按线性还是急剧变化。",
+        "注意左右两侧波长 λ 完全相同：隧穿不会消耗粒子能量，只减小它在右侧出现的概率幅！"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "M10"
+      ],
+      "width": 780
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 5505,
+      "caption_zh": "跨学科大统一同构图：有限维实对称/厄米矩阵必有正交本征基与实特征值；有界区域并配齐次边界条件（或紧预解）的自伴微分算符同样具可数离散正交本征函数基与实本征谱（无界自由空间则对应连续谱积分展开）。",
+      "height": 320,
+      "id": "diag_m12_unified_isomorphism",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_m12_unified_isomorphism.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "横向对照四栏：有限维实对称/厄米矩阵保证正交本征基与实特征值；对连续场而言，在有界区域并配齐次边界条件（或紧预解）的自伴微分算符下存在可数离散正交本征函数基，而无界自由空间对应连续谱积分展开。",
+        "学懂这套通用骨架后，面对新学科的波动、热传导或量子问题时，只需辨认它的算符、内积和边界条件，无需从零重学。"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "M12",
+        "M01",
+        "M06",
+        "M08",
+        "M10"
+      ],
+      "width": 920
+    },
+    {
+      "author": "Math-Physics Atlas Contributors (Original Pedagogical Diagram)",
+      "bytes": 3818,
+      "caption_zh": "测量不确定度合成（方和根法）：独立误差源按正交分量平方相加 u_c = √(u_A² + u_B²)，而相关误差源必须计入带灵敏度符号的协方差交叉项。",
+      "height": 288,
+      "id": "diag_pr03_uncertainty_budget",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "local_path": "assets/diagrams/diag_pr03_uncertainty_budget.svg",
+      "mime": "image/svg+xml",
+      "observation_points_zh": [
+        "为什么独立误差不是直接相加而是按勾股定理求平方和开方？因为随机偏差有正有负，会部分互相抵消。",
+        "若两个测量共享同一温度漂移等正相关误差（ρ > 0），交叉项 2(∂f/∂x)(∂f/∂y)cov(x,y) 的正负取决于两项灵敏度偏导是否同号：同号（如求和 x+y）会放大总不确定度，异号（如求差或比值）则可能抵消共模误差——到 M11 交互实验室亲自检验！"
+      ],
+      "role": "original_pedagogical_svg",
+      "source_type": "original_svg",
+      "source_url": "https://github.com/Kralie/Math-Physics-Atlas",
+      "units": [
+        "PR03",
+        "M11"
+      ],
+      "width": 760
+    }
+  ],
+  "media_count": 51,
   "modules": [
     {
       "doc_path": "textbook/01_线性代数_变换谱分解与SVD.md",
@@ -1226,7 +2855,9 @@
     {
       "applicability": "有限维实或复向量空间上的线性算子，过渡矩阵 P 必须可逆（列向量构成新基）。",
       "core_formula": "B = P⁻¹ A P; tr(B)=tr(A); det(B)=det(A)",
-      "direct_prerequisites": [],
+      "direct_prerequisites": [
+        "B01-01"
+      ],
       "doc_path": "textbook/01_线性代数_变换谱分解与SVD.md",
       "domain": "math",
       "enables": [
@@ -1321,7 +2952,9 @@
       "direct_prerequisites": [
         "M01-01",
         "PR01",
-        "PR02"
+        "PR02",
+        "B01-01",
+        "B02-01"
       ],
       "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
       "domain": "math",
@@ -1412,7 +3045,10 @@
       "core_formula": "∇Φ, ∇·F, ∇×F; ∇×(∇Φ)=0, ∇·(∇×A)=0",
       "direct_prerequisites": [
         "M02-01",
-        "PR02"
+        "PR02",
+        "B01-01",
+        "B02-01",
+        "B06-01"
       ],
       "doc_path": "textbook/02_微积分与矢量分析_局部线性化与三大定理.md",
       "domain": "math",
@@ -1478,7 +3114,9 @@
       "applicability": "任意实角与复平面向量表示；复对数与分数幂为多值函数，需显式选定主值支割线。",
       "core_formula": "z = r e^(iθ) = r(cosθ + i sinθ); e^(iπ) + 1 = 0",
       "direct_prerequisites": [
-        "PR02"
+        "PR02",
+        "B03-01",
+        "B02-01"
       ],
       "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
       "domain": "math",
@@ -1567,7 +3205,10 @@
       "applicability": "完备概率空间且证据边缘概率 P(D) > 0；贝叶斯推断需显式声明并敏感性检验先验分布设定。",
       "core_formula": "P(H|D) = P(D|H)P(H) / P(D)",
       "direct_prerequisites": [
-        "PR04"
+        "PR04",
+        "B04-01",
+        "B02-01",
+        "B03-01"
       ],
       "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
       "domain": "math",
@@ -1662,7 +3303,9 @@
       "direct_prerequisites": [
         "M01-02",
         "M04-01",
-        "PR02"
+        "PR02",
+        "B03-01",
+        "B06-01"
       ],
       "doc_path": "textbook/03_复数与傅里叶数学_相量频域与不确定性.md",
       "domain": "math",
@@ -1749,7 +3392,11 @@
       "applicability": "二维线性常系数自治系统；边界退化情形（如中心 Δ>0,τ=0）在引入微小非线性微扰时可能结构不稳定。",
       "core_formula": "x' = Ax; τ = tr(A), Δ = det(A); λ = (τ ± √(τ²-4Δ))/2",
       "direct_prerequisites": [
-        "M01-02"
+        "M01-02",
+        "B02-01",
+        "B03-01",
+        "B05-01",
+        "B01-01"
       ],
       "doc_path": "textbook/04_概率统计与常微分方程_随机收敛与动力系统.md",
       "domain": "math",
@@ -1818,7 +3465,11 @@
       "core_formula": "δS = δ∫ L(q,q̇,t)dt = 0 ⇒ d/dt(∂L/∂q̇ᵢ) - ∂L/∂qᵢ = 0",
       "direct_prerequisites": [
         "M02-04",
-        "PR01"
+        "PR01",
+        "B01-01",
+        "B02-01",
+        "B05-01",
+        "B06-01"
       ],
       "doc_path": "textbook/05_经典力学与热学统计基础.md",
       "domain": "physics",
@@ -1906,7 +3557,10 @@
       "applicability": "宏观热力学极限下的平衡态系统；非准静态不可逆过程仍满足第一定律 ΔU=Q-W，但 δQ ≠ TdS 且 δW ≠ PdV。",
       "core_formula": "dU = δQ - δW = TdS - PdV (可逆准静态过程)",
       "direct_prerequisites": [
-        "PR01"
+        "PR01",
+        "B02-01",
+        "B04-01",
+        "B05-01"
       ],
       "doc_path": "textbook/05_经典力学与热学统计基础.md",
       "domain": "physics",
@@ -1972,7 +3626,12 @@
       "direct_prerequisites": [
         "M01-02",
         "M04-01",
-        "PR01"
+        "PR01",
+        "B03-01",
+        "B05-01",
+        "B06-01",
+        "B01-01",
+        "B02-01"
       ],
       "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
       "domain": "physics",
@@ -2062,7 +3721,10 @@
       "direct_prerequisites": [
         "M05-04",
         "PR01",
-        "PR04"
+        "PR04",
+        "B04-01",
+        "B01-01",
+        "B02-01"
       ],
       "doc_path": "textbook/07_科学测量思维进阶.md",
       "domain": "measurement",
@@ -2151,7 +3813,12 @@
         "M01-02",
         "M10-03",
         "PR01",
-        "PR02"
+        "PR02",
+        "B01-01",
+        "B06-01",
+        "B02-01",
+        "B03-01",
+        "B05-01"
       ],
       "doc_path": "textbook/06_基础量子理论与跨学科同构.md",
       "domain": "bridge",
@@ -2239,7 +3906,9 @@
     {
       "applicability": "适用于数值微分与复合求积、多项式/样条插值及离散信号采集；高阶求积要求函数光滑，防混叠需在采样前加模拟低通滤波。",
       "core_formula": "ε_mach = 2⁻⁵² ≈ 2.22×10⁻¹⁶ (float64); h_opt ~ ε_mach^(1/3) (中心差分); E_trap = O(h²) vs E_simp = O(h⁴); f_s > 2 f_max",
-      "direct_prerequisites": [],
+      "direct_prerequisites": [
+        "B02-01"
+      ],
       "doc_path": "textbook/primers/PR02_数值误差与离散采样入门.md",
       "domain": "primer",
       "enables": [
@@ -2266,7 +3935,10 @@
     {
       "applicability": "适用于单实验室基础定量测量、独立输入不确定度初算与科研图表绘制；存在共享溯源相关性时须进阶至 M11 协方差传播。",
       "core_formula": "u_A = s/√n; u_c = √(u_A² + u_B²); u_c(y) = √(Σ (∂f/∂xᵢ)² u²(xᵢ))",
-      "direct_prerequisites": [],
+      "direct_prerequisites": [
+        "B04-01",
+        "B02-01"
+      ],
       "doc_path": "textbook/primers/PR03_测量不确定度与诚实图表入门.md",
       "domain": "primer",
       "enables": [
@@ -2289,7 +3961,9 @@
     {
       "applicability": "适用于实验设计、探索性数据分析、统计显著性解读与可追溯计算/实验工作流的透明归档核验。",
       "core_formula": "P(data | H₀) ≠ P(H₀ | data); FPRP = (1−π)α / [π(1−β)+(1−π)α]; FWER = 1 − (1−α)^m; r_XY ≠ 0 ⇏ X → Y",
-      "direct_prerequisites": [],
+      "direct_prerequisites": [
+        "B04-01"
+      ],
       "doc_path": "textbook/primers/PR04_科学可复现性与统计直觉防坑.md",
       "domain": "primer",
       "enables": [
@@ -2308,6 +3982,149 @@
         "Q43",
         "Q44"
       ],
+      "tier": "L0"
+    },
+    {
+      "applicability": "适用于仅具备高中平面向量与二元一次方程组基础的学习者；矩阵乘法 AB 要求左矩阵列数等于右矩阵行数。",
+      "core_formula": "u · v = u₁v₁ + u₂v₂ = ‖u‖‖v‖ cos θ; Ax = x₁a₁ + x₂a₂; det(A) = a₁₁a₂₂ − a₁₂a₂₁",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/bridges/B01_向量点积与矩阵乘法入门.md",
+      "domain": "桥接短课",
+      "enables": [
+        "M01-01",
+        "M02-01",
+        "M03-01",
+        "M08-01",
+        "M12-01",
+        "M07-01",
+        "M10-01",
+        "M11-01"
+      ],
+      "label_en": "Vectors, Dot Products & Matrix Multiplication Bridge",
+      "label_zh": "向量点积与矩阵乘法入门",
+      "module_id": "B01",
+      "node_id": "B01-01",
+      "one_liner": "从高中平面向量与物理做功出发，将点积理解为投影夹角尺子、将矩阵乘法理解为列向量线性组合与平面几何变换。",
+      "pitfall": "把矩阵乘法误作对应元素相乘，或默认矩阵乘法满足交换律 AB = BA 与无零因子律。",
+      "quiz_ids": [],
+      "tier": "L0"
+    },
+    {
+      "applicability": "适用于光滑可微的一元与二元函数；在尖点不可微处不可求导，小步长一阶线性逼近仅在局部有效。",
+      "core_formula": "f'(x) = lim(h→0)[f(x+h)−f(x)]/h; ∫_a^b f(x)dx = F(b)−F(a); ∇f = (∂f/∂x, ∂f/∂y)",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/bridges/B02_极限导数定积分与偏导数入门.md",
+      "domain": "桥接短课",
+      "enables": [
+        "PR02",
+        "M02-01",
+        "M03-01",
+        "M07-01",
+        "M08-01",
+        "M09-01",
+        "PR03",
+        "M04-01",
+        "M05-01",
+        "M10-01",
+        "M11-01",
+        "M12-01"
+      ],
+      "label_en": "Limits, Derivatives, Definite Integrals & Partial Derivatives Bridge",
+      "label_zh": "极限、导数、定积分与偏导数入门",
+      "module_id": "B02",
+      "node_id": "B02-01",
+      "one_liner": "由高中平均速度与 v-t 面积自然过渡到极限导数、牛顿-莱布尼茨定积分以及冻结其余变量的偏导数与梯度向量。",
+      "pitfall": "将一阶导数为零直接等同于极值（忽略 x³ 拐点），或求偏导时忘记把其余变量冻结为常数。",
+      "quiz_ids": [],
+      "tier": "L0"
+    },
+    {
+      "applicability": "适用于任意复平面旋转、交流相量与简谐波复数化表示；欧拉公式及其求导严格要求辐角 θ 采用弧度制。",
+      "core_formula": "z = a + bi = r e^(iθ); e^(iθ) = cos θ + i sin θ; z·z* = |z|² = a² + b²",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/bridges/B03_虚数复平面与欧拉公式入门.md",
+      "domain": "桥接短课",
+      "enables": [
+        "M04-01",
+        "M06-01",
+        "M07-01",
+        "M10-01",
+        "M05-01",
+        "M12-01"
+      ],
+      "label_en": "Imaginary Numbers, Complex Plane & Euler's Formula Bridge",
+      "label_zh": "虚数、复平面与欧拉公式入门",
+      "module_id": "B03",
+      "node_id": "B03-01",
+      "one_liner": "把虚数 i 还原为复平面逆时针旋转 90° 的几何操作，以极坐标与欧拉公式将三角振动一键化作复指数乘除与旋转指针。",
+      "pitfall": "误用 z² 代替模长平方 |z|² = z·z*，在 e^(iθ) 中误代角度制数值，或忽略辐角 2π 周期性导致开方漏根。",
+      "quiz_ids": [],
+      "tier": "L0"
+    },
+    {
+      "applicability": "方差可加与 1/√n 律要求样本相互独立且方差有限；贝叶斯后验要求边缘证据概率 P(D) > 0 且明确先验基础率。",
+      "core_formula": "Var(X) = E[X²] − μ²; SD(X̄ₙ) = σ/√n; P(H|D) = P(D|H)P(H)/P(D)",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/bridges/B04_随机变量期望方差与贝叶斯入门.md",
+      "domain": "桥接短课",
+      "enables": [
+        "PR03",
+        "PR04",
+        "M05-01",
+        "M09-01",
+        "M11-01"
+      ],
+      "label_en": "Random Variables, Expectation, Variance & Bayes' Theorem Bridge",
+      "label_zh": "随机变量、期望、方差与贝叶斯入门",
+      "module_id": "B04",
+      "node_id": "B04-01",
+      "one_liner": "用重心直觉阐明期望与方差、导出独立重复测量 1/√n 收缩律，并借一万人自然频率表打通贝叶斯条件概率更新。",
+      "pitfall": "对独立随机变量求和时直接把标准差相加而非方差相加，将零相关等同于独立，或混淆 P(D|H) 与 P(H|D)。",
+      "quiz_ids": [],
+      "tier": "L0"
+    },
+    {
+      "applicability": "分离变量法适用于 dy/dt = g(t)h(y) 可分离一阶方程；n 阶常微分方程需要 n 个独立初始条件以唯一锁定特解。",
+      "core_formula": "dy/dt = −ky ⇒ y(t) = y₀ e^(−kt); t_(1/2) = ln(2)/k; x'' + ω₀²x = 0",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/bridges/B05_常微分方程与解曲线入门.md",
+      "domain": "桥接短课",
+      "enables": [
+        "M07-01",
+        "M08-01",
+        "M09-01",
+        "M10-01",
+        "M12-01"
+      ],
+      "label_en": "Ordinary Differential Equations & Solution Curves Bridge",
+      "label_zh": "常微分方程与解曲线入门",
+      "module_id": "B05",
+      "node_id": "B05-01",
+      "one_liner": "以斜率场小箭头和平衡点直觉看懂解曲线命运，零跳步掌握分离变量指数衰减与二阶简谐振子初值求解。",
+      "pitfall": "取指数消对数时把 e^(−kt+C) 错写成 e^(−kt)+C，混淆时间常数 1/k 与半衰期 ln(2)/k，或解完忘记求导代回验算。",
+      "quiz_ids": [],
+      "tier": "L0"
+    },
+    {
+      "applicability": "相干相量叠加要求同频且相位差恒定；势能关系 F = −dV/dx 仅适用于保守力（摩擦力等耗散力无标量势函数）。",
+      "core_formula": "y(x,t) = A cos(kx−ωt); v = ω/k = λf; F(x) = −dV/dx",
+      "direct_prerequisites": [],
+      "doc_path": "textbook/bridges/B06_简谐波相量势能与场入门.md",
+      "domain": "桥接短课",
+      "enables": [
+        "M03-01",
+        "M06-01",
+        "M08-01",
+        "M10-01",
+        "M12-01"
+      ],
+      "label_en": "Harmonic Waves, Phasors, Potential Energy & Fields Bridge",
+      "label_zh": "简谐波、相量、势能与场入门",
+      "module_id": "B06",
+      "node_id": "B06-01",
+      "one_liner": "串联高中机械波、相量叠加、驻波节距与势能曲线负斜率 F = −dV/dx，平滑衔接矢量场论、傅里叶分析与量子力学。",
+      "pitfall": "看到 cos(kx+ωt) 误判为向 +x 传播，混淆波速 ω/k 与质点振动速度 Aω，或试图为摩擦力定义势能函数。",
+      "quiz_ids": [],
       "tier": "L0"
     }
   ],
@@ -4222,8 +6039,8 @@
       "year_or_edition": "2024 (Pure Appl. Chem. 96, 113–134)"
     }
   ],
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "title": "数学物理知识图谱与交互教材",
   "title_en": "Math & Physics Knowledge Atlas",
-  "version": "1.0.0-rc.4"
+  "version": "2.0.0-rc.4"
 }

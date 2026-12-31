@@ -1,35 +1,47 @@
-# Math-Physics Atlas
+# Math-Physics Atlas (`Kralie/Math-Physics-Atlas`)
 
-> **Version**: `v1.0.0-rc.4` · **Maintainer**: [Kralie](https://github.com/Kralie) · [中文版 README](README.md) · [Agent Integration Guide](docs/AGENT_GUIDE.md)
+> **Version**: `v2.0.0-rc.4` · **Maintainer**: [Kralie](https://github.com/Kralie) · **Software License**: [PolyForm-Noncommercial-1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt) · **Original Educational Content, Bridges, Original SVGs & Exercises**: [CC-BY-NC-SA-4.0](LICENSES/CC-BY-NC-SA-4.0.txt) · **Third-Party Visual Media**: Original Wikimedia Commons `PD`/`CC0`/`CC BY` Licenses Preserved · **Source-Available Noncommercial (Not OSI Open Source)** · [中文版 README](README.md) · [Agent Integration Guide](docs/AGENT_GUIDE.md)
 
-> **Language Notice:** The textbook prose (`textbook/`), the 44-item diagnostic quiz bank (`8` L0 + `36` L1–L3), the progressive Socratic hints (`data/tutor_hints.json`), and the offline `dist/index.html` user interface are currently authored in **Simplified Chinese (`zh-CN`)**. English repository metadata, bilingual concept titles, documentation (`README.en.md`, `docs/`, `LICENSE`, `NOTICE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`), JSON Schemas (`schemas/`), Agent Skill interfaces (`skills/math-physics-tutor/`), and Python code/test comments are provided, and noncommercial internationalization (i18n) / translation contributions are warmly welcomed.
+> **Language Notice:** The textbook prose (`textbook/`, `20` chapters including `B01`–`B06` bridges and `PR01`–`PR04` primers), the 16 structured lesson guides with POE labs (`data/lesson_guides.json`), the 44-item diagnostic quiz bank (`8` L0 + `36` L1–L3) plus 12 bridge self-check items, the progressive Socratic hints (`data/tutor_hints.json`), and the offline `dist/index.html` user interface are currently authored in **Simplified Chinese (`zh-CN`)**. English repository metadata, bilingual concept titles, documentation (`README.en.md`, `docs/`, `LICENSE`, `NOTICE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`), JSON Schemas (`schemas/`), Agent Skill interfaces (`skills/math-physics-tutor/`), and Python code/test comments are provided, and noncommercial internationalization (i18n) / translation contributions are warmly welcomed.
 
-**Math-Physics Atlas** is a **public, zero-dependency, 100% offline** interactive knowledge graph, textbook, classroom lab suite, and **Agent-Native Socratic tutoring resource** for foundational mathematics, classical/statistical/quantum physics, and scientific measurement thinking. It is built for **STEM undergraduates/graduate students**, **curious general or interdisciplinary readers**, and **AI tutoring agents** that need verifiable curriculum grounding without spoiling answers for learners.
+**Math-Physics Atlas** is a **public, zero-dependency, 100% offline, source-available noncommercial** interactive knowledge graph, **high-school zero-jump bridge curriculum**, textbook, visual **Predict-Observe-Explain (POE)** classroom lab suite, and **Agent-Native Socratic tutoring resource** for foundational mathematics, classical/statistical/quantum physics, and scientific measurement thinking. It is built for **high-school-level self-learners**, **STEM undergraduates/graduate students and instructors**, and **AI tutoring agents** that need verifiable curriculum grounding without spoiling answers for learners.
 
-Every topic relies exclusively on timeless academic classroom prototypes (coupled oscillators, punctured-plane irrotational vortices, RLC phasors, square-wave Gibbs overshoot, symplectic Kepler orbits, Carnot cycles, 1D quantum barrier tunneling, nonlinear pendulum model bias, and inter-laboratory dark uncertainty $\tau$), structured around a consistent **7-element pedagogical loop**: *public intuition hook -> one-line intuition -> core equations & derivations -> toggleable worked examples -> validity & failure boundaries -> common misconceptions & counterexamples -> cross-disciplinary isomorphisms*.
+> **Noncommercial Scope Notice (Not OSI Open Source):** Commercial use is restricted. Original software is licensed under **PolyForm Noncommercial License 1.0.0**, and original educational prose, bridge courses, lesson guides, original SVG diagrams (`assets/diagrams/*.svg`), exercises, hints, schemas, skills, and structured datasets are licensed under **CC BY-NC-SA 4.0**. Because commercial use is prohibited, this project is **not** OSI-approved Open Source and **not** a Free Cultural Work. Bundled third-party Wikimedia Commons visual assets (`assets/media/*`, `38` files) and `CODE_OF_CONDUCT.md` retain their exact original licenses and attributions verbatim and are **never** relicensed.
+
+Every topic relies exclusively on timeless academic classroom prototypes (coupled oscillators, punctured-plane irrotational vortices, RLC phasors, square-wave Gibbs overshoot, symplectic Kepler orbits, Carnot cycles, 1D quantum barrier tunneling, nonlinear pendulum model bias, and inter-laboratory dark uncertainty $\tau$), structured around a consistent **7-element pedagogical loop** with high-school entry stories, plain-language symbol glossaries, zero-skip derivations, POE interactive labs, and 51 offline-embedded visual figures. In `v2.0.0-rc.4`, a focused pedagogical revision adds the `M06` two-point hand-calculation bridge ($f_2(\pi/2)=2/3$, $f_2(\pi/6)=5/6$) before $4/\pi$ scaling, fixed y-axis `[-1.45, +1.45]` neutral `M=4/16/45` comparisons, `±2` vs `±1` jump-vs-plateau (`8.95%` vs `17.90%`) checks, a collapsible advanced panel for Gaussian/Parseval details, and cross-unit 3-layer POE anti-spoiler gating across all 16 units. **Empirical Scope Disclosure:** While all equations, numerical kernels, and anti-spoiler workflows are verified automatically, **real high-school student testing has not been performed yet**.
+
+---
+
+## v2.0.0-rc.4 · Pre-release candidate
+
+**What's new?** All 16 interactive learning units offer two modes: strict predict-first (default) keeps the intuition, hand calculations and prediction question visible before unlocking experiments, formulas, derivations and worked examples; free self-study browsing opens the complete lesson immediately. Open `dist/index.html` offline in a modern browser; no Python installation is required for reading.
+
+- M06 Fourier square-wave lesson: high-school-level two-point hand-calculation bridge, fixed-axis comparisons and clear separation of two overshoot ratios.
+- Strict mode does not force prediction: explicitly skip the current unit's prediction or return to free browsing at any time.
+- Agent CLI and MCP support the strict predict-first option while retaining backward-compatible default calls.
+
+Independently validated on Windows / Edge offline. Real high-school student outcomes have not yet been studied; software tests are not evidence of learning effectiveness. [Changelog](CHANGELOG.md) · [Pre-release downloads](https://github.com/Kralie/Math-Physics-Atlas/releases/tag/v2.0.0-rc.4)
 
 ---
 
 ## 30-Second Offline Quickstart (Choose Your Track)
 
-Download the original ZIP from the [complete archive](https://github.com/Kralie/Math-Physics-Atlas/releases/tag/v1.0.0-rc.4-archive) assets, or the source from the [rc.4 release](https://github.com/Kralie/Math-Physics-Atlas/releases/tag/v1.0.0-rc.4). Extract it to use the textbook and Agent interface.
-
 No Node.js, no frontend bundler, no internet connection, and zero telemetry:
 
 | Audience | Fastest Zero-Friction Entry | Recommended First Step |
 | :--- | :--- | :--- |
-| **Curious Public / Interdisciplinary Readers** | Download and extract the latest `math-physics-atlas-v1.0.0-rc.4.zip` archive from **GitHub Releases**, then double-click `dist/index.html` (no `git` or terminal required) | Start **`P0` (Public Curiosity On-Ramp)**: read `PR01 → PR02 → PR03 → PR04` in the built-in offline chapter reader, tour `M01/M05/M08/M10`, and try the `8` `L0` intuition quizzes |
-| **STEM Undergraduates / Graduates / Instructors** | Clone the repository and launch `python3 scripts/serve.py --port 8000` (or open `dist/index.html`), pairing the textbook with `examples/` scripts and `tests/` verification suites | Follow **`P1 → P2/P3/P4`** with hand derivations, complete all `36` `L1`–`L3` diagnostic quizzes, and run the reproducible Python classroom benchmarks |
-| **AI Tutoring Agents / Agent Clients** | Connect via the zero-dependency CLI (`scripts/atlas_cli.py`), local MCP stdio server (`scripts/atlas_mcp.py`), portable Skill (`skills/math-physics-tutor/SKILL.md`), or spoiler-free catalogs (`dist/agent_catalog.json`, `dist/llms.txt`) | Follow [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md) and [`skills/math-physics-tutor/SKILL.md`](skills/math-physics-tutor/SKILL.md) to run DAG prerequisite planning, 3-tier Socratic hinting, and distractor diagnosis without solving problems for the learner |
+| **High-School / Zero-Jump Self-Learners** | Download and extract the latest `math-physics-atlas-v2.0.0-rc.4.zip` archive from **GitHub Releases**, then double-click `dist/index.html` (no `git` or terminal required) | Start **`P5` (High-School Zero-Jump Complete On-Ramp)**: `PR01 → B01 → B02 → B03 → B04 → B05 → B06 → M01 → M02 → M07` (or **`P0`** Public Curiosity On-Ramp), using the 6 bridge courses, POE lab cards, lightbox figures, and built-in offline chapter reader |
+| **STEM Undergraduates / Graduates / Instructors** | Clone the repository and launch `python3 scripts/serve.py --port 8000` (or open `dist/index.html`), pairing the 20-chapter textbook with `examples/` scripts and `tests/` verification suites | Follow **`P1 → P2/P3/P4`** with hand derivations, complete all `44` balanced diagnostic quizzes (`8` `L0` + `36` `L1`–`L3`), and run the reproducible Python classroom benchmarks |
+| **AI Tutoring Agents / Agent Clients** | Connect via the zero-dependency CLI (`scripts/atlas_cli.py`), local MCP stdio server (`scripts/atlas_mcp.py`), portable Skill (`skills/math-physics-tutor/SKILL.md`), or spoiler-free catalogs (`dist/agent_catalog.json`, `dist/llms.txt`) | Follow [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md) and [`skills/math-physics-tutor/SKILL.md`](skills/math-physics-tutor/SKILL.md) to query bridge courses, lesson guides, media catalogs, DAG prerequisite planning, 3-tier Socratic hints, and distractor diagnosis without solving problems for the learner |
 
 ### Option A: Download Release `.zip` & Open Directly in Any Browser (Zero Commands)
-Download and unzip `math-physics-atlas-v1.0.0-rc.4.zip` from GitHub Releases, then double-click or open the compiled single-file offline web application:
+Download and unzip `math-physics-atlas-v2.0.0-rc.4.zip` from GitHub Releases, then double-click or open the compiled single-file offline web application:
 
 ```text
 dist/index.html
 ```
 
-> **Zero Dead Links on `file://`:** `dist/index.html` includes **URL hash routing**, **local bookmarks**, and an **embedded offline chapter reader modal**, so every primer and textbook chapter opens directly in-app even when opened from local disk (`file://`) with no web server.
+> **Zero Dead Links & Zero Remote Image Calls on `file://`:** `dist/index.html` embeds all **20 textbook chapters** (core, primers, and bridges) and all **51 visual assets** as Base64 data URIs alongside **URL hash routing**, **local bookmarks**, **POE lab workflows**, **bridge views**, and a **figure lightbox**, working identically from local disk (`file://`) with zero internet access.
 
 ### Option B: Local Offline Preview Server (Python 3.9+ Standard Library)
 ```bash
@@ -41,12 +53,15 @@ python3 scripts/serve.py --port 8000
 
 ### Option C: Zero-Dependency AI Tutoring Agent Integration (CLI / MCP / Skill)
 ```bash
-# 1. Structured CLI (13 read-only subcommands; --format json|md and --compact)
+# 1. Structured CLI (--format json|md and --compact; v2 adds bridges, bridge, and media commands)
 python3 scripts/atlas_cli.py catalog --format md
+python3 scripts/atlas_cli.py bridges
+python3 scripts/atlas_cli.py bridge B01                          # Spoiler-free by default (self-check answerIndex withheld)
+python3 scripts/atlas_cli.py media --unit M06
 python3 scripts/atlas_cli.py search "tunneling" --limit 5
 python3 scripts/atlas_cli.py prereqs M10-04 --mastered PR01,PR02,M01
 python3 scripts/atlas_cli.py plan M10-04 --mastered PR01,PR02,M01 --max-minutes 90
-python3 scripts/atlas_cli.py lesson M10 --section intuition
+python3 scripts/atlas_cli.py lesson M01 --section all            # Includes lesson_guide (symbolGlossary + spoiler-free poeLab)
 python3 scripts/atlas_cli.py quiz Q30                            # Spoiler-free by default (answer & explanation withheld)
 python3 scripts/atlas_cli.py hint Q30 --tier 1 --choice B        # Progressive 3-tier Socratic hints
 python3 scripts/atlas_cli.py check Q30 --choice B --attempt 1    # Misconception diagnosis + prerequisite backtrack
@@ -72,40 +87,39 @@ python3 scripts/export_release.py
 
 ---
 
-## Key Features
+## Key Features (`v2.0.0-rc.4`)
 
-- **Zero-Network Offline, Built-In Chapter Reader & Strict CSP**: No CDN fonts, remote scripts, backend servers, or analytics. `dist/index.html` supports URL hash routing, local bookmarks, and an embedded offline chapter reader modal, working identically via `file://` or loopback `scripts/serve.py`.
-- **Four-Layer Zero-Dependency Agent-Native Interface (Strict Anti-Spoiler Guardrails)**:
-  - **Machine-Readable Catalogs & Draft 2020-12 Schemas**: Spoiler-free `dist/agent_catalog.json`, `dist/llms.txt`, and `schemas/*.schema.json`;
-  - **Structured CLI (`scripts/atlas_cli.py`)**: 13 read-only subcommands with deterministic JSON/Markdown output and structured exit-code-2 errors;
-  - **Zero-Dependency Local MCP Stdio Server (`scripts/atlas_mcp.py`)**: Exposes 13 read-only `tools/*`, 19 static `resources/*` + 3 URI templates, and 3 Socratic `prompts/*` over JSON-RPC 2.0 (`stdio`) with zero third-party SDKs;
-  - **Portable Agent Skill (`skills/math-physics-tutor/`) & Socratic Hint Bank (`data/tutor_hints.json`)**: `132` progressive 3-tier hints, `132` distractor misconception diagnostics mapped to prerequisite remediation nodes, and `44` post-mastery transfer probes—withholding answers and redacting Chapter 08 solutions by default so agents guide learners rather than doing their homework.
-- **Accessibility First**: Semantic HTML5 landmarks, keyboard navigation across graph/tabs/sliders/quizzes, ARIA live textual readouts alongside plots, WCAG-aware light/dark themes, and `prefers-reduced-motion` support.
-- **Portable Learner Progress**: Study progress, bookmarks, and quiz state stay locally in browser `localStorage` with one-click JSON export and schema-validated import.
-- **48-Node / 108-Edge Acyclic Knowledge Graph (DAG)**: `44` core concept nodes across `M01`–`M12` plus `4` original primers (`PR01`–`PR04`) linked by `108` directed edges, verified cycle-free on prerequisite edges with zero tier-monotonicity violations.
-- **44 Psychometrically Balanced Diagnostic Quizzes (`8` `L0` Public + `36` `L1`–`L3` Graduate)**: Synchronized 100% between app, textbook, and `data/tutor_hints.json` (`L0/L1/L2/L3 = 8/12/12/12`; balanced answer keys `A/B/C/D = 11/11/11/11`; audited against option-length cues).
+- **6 High-School Zero-Jump Bridge Courses (`B01`–`B06`, Tier `L0`)**: Dedicated stepping-stone chapters (`textbook/bridges/B01`–`B06`) and structured JSON (`data/bridge_courses.json`) bridging high-school intuition into linear algebra, calculus/partial derivatives, complex numbers/Euler's formula, probability/Bayes, ODE slope fields, and waves/phasors/potentials, with 12 self-check items.
+- **16 Zero-Skip Lesson Guides & Predict-Observe-Explain (POE) Interactive Labs (`data/lesson_guides.json`)**: Every primer (`PR01`–`PR04`) and core module (`M01`–`M12`) includes a high-school entry story, plain-language symbol glossary, step-by-step zero-skip derivations, and a structured POE lab workflow paired with the 16 real-time numerical kernels.
+- **51 Verified Offline-Embedded Visual Assets (`data/media_manifest.json`)**: `38` third-party Wikimedia Commons scientific figures and animations (`assets/media/*`, strictly verified `Public domain`, `CC0`, or `CC BY 2.5/3.0/4.0` — never relicensed) plus `13` original pedagogical SVG diagrams (`assets/diagrams/*.svg`, `CC-BY-NC-SA-4.0`), all embedded as offline Base64 data URIs with click-to-zoom lightbox support and SHA-256 provenance tracking.
+- **Modern Editorial Offline UI, Built-In 20-Chapter Reader & Strict CSP**: No CDN fonts, remote scripts, remote `<img src="http(s)://...">` tags, backend servers, or analytics. Includes URL hash routing, local bookmarks, WCAG 2.1 AA light/dark themes, keyboard navigation, and ARIA live readouts.
+- **54-Node / 149-Edge Acyclic Knowledge Graph (DAG)**: `44` core concept nodes across `M01`–`M12`, `4` original primers (`PR01`–`PR04`), and `6` bridge nodes (`B01-01`..`B06-01`, `L0`) linked by `149` directed edges (including `41` `bridge_for` edges matched 1-to-1 to `bridge_courses.json` `unlocksModules`), verified strictly cycle-free on `prerequisite ∪ primer_for ∪ bridge_for` with zero tier-monotonicity violations.
+- **44 Psychometrically Balanced Diagnostic Quizzes (`8` `L0` + `36` `L1`–`L3`) + 12 Bridge Self-Check Items**: Main quiz bank 100% synced across app, textbook Chapter 08, and `data/tutor_hints.json` (`L0/L1/L2/L3 = 8/12/12/12`; `A/B/C/D = 11/11/11/11`; `132` progressive hints, `132` distractor diagnostics, `44` transfer probes).
+- **Four-Layer Zero-Dependency Agent-Native Interface (Strict Anti-Spoiler Guardrails)**: Spoiler-free static catalogs (`dist/agent_catalog.json`, `dist/llms.txt`, `schemas/*.schema.json`), structured CLI (`scripts/atlas_cli.py` including `bridges`, `bridge`, `media`), local MCP stdio server (`scripts/atlas_mcp.py` including `atlas_list_bridges`, `atlas_get_bridge`, `atlas_list_media`), and portable Agent Skill (`skills/math-physics-tutor/`), withholding quiz answers, Chapter 08 solutions, POE answer keys (`predictAnswerIndex`/`checkAnswerIndex`), and bridge self-check `answerIndex` by default.
 
 ---
 
-## 5 Structured Learning Paths (`P0`–`P4`, 29 Steps) & Path Transition Map
+## 6 Structured Learning Paths (`P0`–`P5`, 39 Steps) & Path Transition Map
 
 > **Two Study-Time Metrics:**
-> - **Interactive Browsing & Exploration (`~1.5–3 h` per path):** Reading public intuition hooks, experimenting with interactive simulation sliders, and taking quick quizzes inside `dist/index.html`.
+> - **Interactive Browsing & Exploration (`~1.5–4 h` per path):** Reading entry hooks and figures, exploring POE interactive labs, and taking quick self-checks inside `dist/index.html`.
 > - **Full Rigorous Self-Study (`12–64 h` per path):** Working through hand derivations, reading full textbook chapters, running `examples/` Python scripts, and consulting external public references (`R01`–`R20`).
 
 | Path | Track Name | Audience | Steps / Full Self-Study Hours | Sequence |
 | :---: | :--- | :--- | :---: | :--- |
+| **P5** | High-School Zero-Jump Complete On-Ramp | Self-learners with high-school math/physics bridging smoothly into university core modules | 10 steps / 36 h | `PR01 → B01 → B02 → B03 → B04 → B05 → B06 → M01 → M02 → M07` |
 | **P0** | Public Curiosity On-Ramp | Curious general readers, interdisciplinary learners & early undergraduates (zero-calculus entry) | 8 steps / 12 h (~2.5 h interactive) | `PR01 → PR02 → PR03 → PR04 → M01 → M05 → M08 → M10` (last 4 as intuition tour) |
 | **P1** | Core Mathematics & Analytical Foundations | STEM learners building rigorous linear algebra, calculus, complex & probability foundations | 6 steps / 50 h | `PR01 → M01 → M02 → M03 → M04 → M05` |
 | **P2** | Frequency Domain, Dynamical Systems & Numerical Bridge | Learners modeling oscillations, spectra, ODE stability & numerical discretization | 5 steps / 44 h | `PR02 → M04 → M06 → M07 → M12` |
 | **P3** | Classical Physics, Statistical Mechanics, Quantum & Unified Bridges | Self-learners unifying analytical mechanics, thermodynamics, Fourier/quantum theory & isomorphisms | 6 steps / 64 h | `PR01 → M08 → M09 → M06 → M10 → M12` |
 | **P4** | Scientific Measurement Thinking & Reproducible Research | Experimentalists and graduate researchers mastering metrology, covariance & reproducibility | 4 steps / 38 h | `PR03 → PR04 → M05 → M11` |
 
-### Path Transition Map (`P0 → P1 → P2 / P3 / P4`)
+### Path Transition Map (`P5 / P0 → P1 → P2 / P3 / P4`)
 
 ```text
-P0 (Zero-Calculus Public On-Ramp: PR01 → PR02 → PR03 → PR04 → M01 → M05 → M08 → M10)
-  │  Build dimensional, numerical, probabilistic & physical intuition
+P5 (High-School Zero-Jump On-Ramp: PR01 → B01..B06 Bridges → M01 → M02 → M07)
+   or P0 (Zero-Calculus Public On-Ramp: PR01..PR04 → M01/M05/M08/M10)
+  │  Bridge high-school math/physics into university notation & analytical intuition
   ▼
 P1 (Core Mathematics Base: PR01 → M01 Linear Algebra → M02/M03 Calculus → M04 Complex → M05 Probability)
   ├──► P2 (Frequency & Dynamics: PR02 → M04 → M06 Fourier → M07 ODEs → M12 Bridges)
@@ -113,11 +127,20 @@ P1 (Core Mathematics Base: PR01 → M01 Linear Algebra → M02/M03 Calculus → 
   └──► P4 (Scientific Measurement: PR03 → PR04 → M05 Statistics → M11 Advanced Measurement)
 ```
 
-> **Cross-Path Jump-Read Note:** `P0` starts with all four standalone `L0` primers (`PR01`–`PR04`) followed by an intuition tour of `M01/M05/M08/M10` without multivariable calculus prerequisites, whereas `P2`, `P3`, and `P4` assume basic calculus/linear-algebra readiness or familiarity with `P1` (readers may jump back to `P1` whenever formal derivations are needed).
-
 ---
 
-## Curriculum Overview: 4 Primers + 12 Core Modules
+## Curriculum Overview: 6 Bridges + 4 Primers + 12 Core Modules (20 Textbook Chapters)
+
+### 6 High-School Zero-Jump Bridge Courses (`B01`–`B06`, Tier `L0`)
+
+| ID | Topic | Unlocks Units | Bridge Chapter |
+| :---: | :--- | :--- | :--- |
+| **B01** | Vector Dot Products & Matrix Multiplication Primer | `M01`, `M02`, `M03`, `M08`, `M12` | [B01_向量点积与矩阵乘法入门.md](textbook/bridges/B01_向量点积与矩阵乘法入门.md) |
+| **B02** | Limits, Derivatives, Definite Integrals & Partial Derivatives Primer | `PR02`, `M02`, `M03`, `M07`, `M08`, `M09` | [B02_极限导数定积分与偏导数入门.md](textbook/bridges/B02_极限导数定积分与偏导数入门.md) |
+| **B03** | Imaginary Numbers, Complex Plane & Euler's Formula Primer | `M04`, `M06`, `M07`, `M10` | [B03_虚数复平面与欧拉公式入门.md](textbook/bridges/B03_虚数复平面与欧拉公式入门.md) |
+| **B04** | Random Variables, Expectation, Variance & Bayes Primer | `PR03`, `PR04`, `M05`, `M09`, `M11` | [B04_随机变量期望方差与贝叶斯入门.md](textbook/bridges/B04_随机变量期望方差与贝叶斯入门.md) |
+| **B05** | Ordinary Differential Equations & Solution Curves Primer | `M07`, `M08`, `M09`, `M10` | [B05_常微分方程与解曲线入门.md](textbook/bridges/B05_常微分方程与解曲线入门.md) |
+| **B06** | Harmonic Waves, Phasors, Potential Energy & Fields Primer | `M03`, `M06`, `M08`, `M10`, `M12` | [B06_简谐波相量势能与场入门.md](textbook/bridges/B06_简谐波相量势能与场入门.md) |
 
 ### 4 Standalone Original Primers (`PR01`–`PR04`, Tier `L0`)
 
@@ -145,7 +168,7 @@ P1 (Core Mathematics Base: PR01 → M01 Linear Algebra → M02/M03 Calculus → 
 | **M11** | `measurement` | Advanced Scientific Measurement: pendulum model mismatch, correlated GUM covariance, inter-lab $E_n$ & dark uncertainty $\tau$ | [textbook/07](textbook/07_科学测量思维进阶.md) |
 | **M12** | `bridge` | Cross-Disciplinary Isomorphisms: Hermitian eigenmodes $O(1/N^2)$ continuum limit, Green/transfer duality & variational unity | [textbook/06](textbook/06_基础量子理论与跨学科同构.md) |
 
-> Also included: [textbook/00](textbook/00_前言与全书符号约定.md) (Preface & Unified Notation), [textbook/08](textbook/08_分层题库与全解解析.md) (44 Balanced Quizzes with Full Solutions: `8` L0 + `36` L1–L3), and [textbook/09](textbook/09_原始公开参考来源与延伸阅读.md) (20 Verified External Public References `R01`–`R20`).
+> Also included: [textbook/00](textbook/00_前言与全书符号约定.md) (Preface & Unified Notation), [textbook/08](textbook/08_分层题库与全解解析.md) (44 Balanced Quizzes with Full Solutions: `8` L0 + `36` L1–L3), and [textbook/09](textbook/09_原始公开参考来源与延伸阅读.md) (20 Verified External Public References `R01`–`R20`), totaling **20 offline textbook chapters**.
 
 ---
 
@@ -153,26 +176,27 @@ P1 (Core Mathematics Base: PR01 → M01 Linear Algebra → M02/M03 Calculus → 
 
 ```text
 Math-Physics-Atlas/
-├── VERSION                      # Single Source of Truth semantic version (1.0.0-rc.4)
+├── VERSION                      # Single Source of Truth semantic version (2.0.0-rc.4)
 ├── .gitattributes               # Cross-platform LF line-ending & binary archive rules
 ├── README.md / README.en.md     # Chinese & English documentation
-├── CHANGELOG.md                 # Keep a Changelog history (v1.0.0-rc.4)
+├── CHANGELOG.md                 # Keep a Changelog history (v2.0.0-rc.4)
 ├── CONTRIBUTING.md              # Contribution, errata, accessibility & quiz fairness rules
 ├── CODE_OF_CONDUCT.md           # Contributor Covenant v2.1 (upstream CC-BY-4.0 preserved)
 ├── SECURITY.md                  # Offline CSP/XSS, serve.py allowlist, read-only MCP & errata policy
 ├── Makefile                     # Cross-platform build, check-build, serve, agent-cli/mcp, test, examples, release
-├── pyproject.toml               # PEP 621/639 metadata (zero runtime dependencies; non-PyPI standalone repo)
+├── pyproject.toml               # PEP 621/639 metadata (2.0.0rc4; zero runtime dependencies; non-PyPI standalone repo)
 ├── requirements-dev.txt         # Optional scientific verification deps (NumPy/SciPy/SymPy)
 ├── LICENSES/                    # Official verbatim PolyForm-Noncommercial-1.0.0.txt & CC-BY-NC-SA-4.0.txt
-├── data/                        # Canonical atlas_content.json, tutor_hints.json + 4 CSV tables
+├── assets/                      # 51 visual assets: media/ (38 Wikimedia PD/CC0/CC BY) + diagrams/ (13 original SVGs)
+├── data/                        # atlas_content, bridge_courses, lesson_guides, media_manifest, tutor_hints + 4 CSV tables
 ├── schemas/                     # Draft 2020-12 JSON Schemas (tutor_hints, agent_catalog, tool_io)
 ├── skills/                      # Portable Agent Skill (skills/math-physics-tutor/SKILL.md + references/)
-├── textbook/                    # 10 core chapters (00-09) + 4 primers (primers/PR01-PR04)
+├── textbook/                    # 20 chapters: 10 core (00-09) + 4 primers (primers/) + 6 bridges (bridges/)
 ├── src/                         # Modular static web app sources (templates/ styles/ js/)
 ├── scripts/                     # build.py, serve.py, export_release.py, atlas_core.py, atlas_cli.py, atlas_mcp.py
 ├── dist/                        # 5 compiled outputs (index.html, bundle JSON, merged book, agent_catalog.json, llms.txt)
 ├── examples/                    # 5 runnable classroom & agent-tutoring Python scripts (01-05) + README.md
-├── tests/                       # 5 automated verification suites (including verify_agent_interfaces.py)
+├── tests/                       # 5 automated verification suites (math/physics, graph, HTML, agent E2E, hygiene/media)
 └── docs/                        # ARCHITECTURE.md, VERIFICATION.md, AUDIT_REPORT.md, and AGENT_GUIDE.md
 ```
 
@@ -203,13 +227,14 @@ See [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md), [docs/ARCHITECTURE.md](docs/ARCH
 
 ---
 
-## License & Third-Party Attribution
+## Dual Noncommercial License & Third-Party Boundaries (Not OSI Open Source)
 
-Maintained by **Kralie** (<https://github.com/Kralie/Math-Physics-Atlas>) under clean-room principles (see [SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md) and [LICENSE](LICENSE) for the complete 77-file path-level manifest):
+Maintained by **Kralie** (<https://github.com/Kralie/Math-Physics-Atlas>) under clean-room principles (see [SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md) and [LICENSE](LICENSE) for the complete path-level manifest and 51-asset provenance tables):
 
 - **Original Software, Scripts, Tests & Repository Configuration** (`scripts/`, `src/`, `tests/`, `examples/*.py`, `Makefile`, `pyproject.toml`, `requirements-dev.txt`, `VERSION`, `.gitattributes`, `.gitignore`, `.editorconfig`, `.github/**`): **[PolyForm Noncommercial License 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt)** (`PolyForm-Noncommercial-1.0.0`, noncommercial use only).
-- **Original Educational Content, Diagrams, Exercises, Hints, Schemas, Agent Skills & Structured Data** (`textbook/`, `data/`, `schemas/`, `skills/`, `docs/`, `examples/README.md`, `README.md`, `README.en.md`, etc.): **[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](LICENSES/CC-BY-NC-SA-4.0.txt)** (`CC-BY-NC-SA-4.0`). The compiled standalone `dist/index.html` is dual-licensed (`PolyForm-Noncommercial-1.0.0` for embedded viewer code + `CC-BY-NC-SA-4.0` for embedded content and datasets); `dist/atlas_data_bundle.json`, `dist/textbook_compiled.md`, `dist/agent_catalog.json`, and `dist/llms.txt` are licensed under `CC-BY-NC-SA-4.0`.
-- **Third-Party Texts & External References (Original Licenses Preserved — Never Relicensed)**:
+- **Original Educational Content, Bridges, Lesson Guides, Original SVG Diagrams, Exercises, Hints, Schemas, Agent Skills & Structured Data** (`textbook/`, `assets/diagrams/*.svg`, `data/`, `schemas/`, `skills/`, `docs/`, `examples/README.md`, `README.md`, `README.en.md`, etc.): **[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](LICENSES/CC-BY-NC-SA-4.0.txt)** (`CC-BY-NC-SA-4.0`). The compiled standalone `dist/index.html` is a composite build (`PolyForm-Noncommercial-1.0.0` for embedded viewer code + `CC-BY-NC-SA-4.0` for embedded original content and datasets, while embedded Wikimedia Commons figures from `assets/media/*` retain their original `Public domain` / `CC0` / `CC BY` licenses verbatim); `dist/atlas_data_bundle.json`, `dist/textbook_compiled.md`, `dist/agent_catalog.json`, and `dist/llms.txt` are licensed under `CC-BY-NC-SA-4.0`.
+- **Third-Party Visual Media, Governance Texts & External References (Original Licenses Preserved — Never Relicensed)**:
+  - `assets/media/*` (`38` Wikimedia Commons scientific figures & animations): strictly verified `Public domain`, `CC0`, or `CC BY 2.5 / 3.0 / 4.0` with full author credit, license, source URL, and SHA-256 prefix documented in [SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md) §2.1 and [NOTICE](NOTICE);
   - `CODE_OF_CONDUCT.md` is adapted from Contributor Covenant v2.1 (`Copyright © 2014–2020 Coraline Ada Ehmke`), preserving its original upstream `CC-BY-4.0` license and attribution intact;
   - `LICENSES/` reproduces the official PolyForm Project and Creative Commons legal texts verbatim without modification;
   - External references (`R01`–`R20`: MIT OCW, OpenStax, NIST DLMF, JCGM GUM, JCGM VIM, NIST TN 1900, IUPAC 2024, etc.) are cited strictly via bibliographic metadata and external links without copying or redistributing third-party works.
@@ -218,9 +243,9 @@ Maintained by **Kralie** (<https://github.com/Kralie/Math-Physics-Atlas>) under 
 
 ```bibtex
 @software{math_physics_atlas_2026,
-  title   = {Math & Physics Knowledge Atlas: Standalone Offline Interactive Knowledge Atlas, Textbook, and Agent-Native Socratic Tutoring Resource for Foundational Mathematics, Physics, and Scientific Measurement},
+  title   = {Math & Physics Knowledge Atlas: Standalone Offline Interactive Knowledge Atlas, High-School Bridge Curriculum, Textbook, Visual POE Lab Suite, and Agent-Native Socratic Tutoring Resource for Foundational Mathematics, Physics, and Scientific Measurement},
   author  = {Kralie},
-  version = {1.0.0-rc.4},
+  version = {2.0.0-rc.4},
   year    = {2026},
   license = {PolyForm-Noncommercial-1.0.0 AND CC-BY-NC-SA-4.0},
   url     = {https://github.com/Kralie/Math-Physics-Atlas}

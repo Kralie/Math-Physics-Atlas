@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://math-physics-atlas.org/schemas/agent_catalog.schema.json",
   "title": "Math-Physics Atlas Spoiler-Free Agent Catalog",
-  "description": "Deterministic machine-readable curriculum index, prerequisite DAG, learning paths, chapters, and spoiler-free quiz catalog emitted to dist/agent_catalog.json.",
+  "description": "Deterministic machine-readable curriculum index, high-school bridge micro-courses, prerequisite DAG, learning paths, verified visual assets, chapters, and spoiler-free quiz catalog emitted to dist/agent_catalog.json.",
   "type": "object",
   "required": [
     "version",
@@ -13,13 +13,17 @@
     "conventions",
     "anti_spoiler_policy",
     "counts",
+    "bridges",
     "primers",
     "modules",
+    "lesson_guides_count",
+    "media_count",
     "learning_paths",
     "chapters",
     "nodes",
     "edges",
     "quizzes_spoiler_free",
+    "media",
     "references",
     "interfaces"
   ],
@@ -48,8 +52,11 @@
     "counts": {
       "type": "object",
       "required": [
+        "bridges",
         "primers",
         "modules",
+        "lesson_guides",
+        "media",
         "nodes",
         "edges",
         "learning_paths",
@@ -59,6 +66,77 @@
         "verified_references"
       ],
       "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "lesson_guides_count": { "type": "integer", "minimum": 0 },
+    "media_count": { "type": "integer", "minimum": 0 },
+    "bridges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "titleEn",
+          "tier",
+          "readMinutes",
+          "hsStartingPoint",
+          "unlocksModules",
+          "docPath",
+          "figureIds",
+          "selfCheckCount"
+        ],
+        "not": {
+          "anyOf": [
+            { "required": ["answerIndex"] },
+            { "required": ["answer_index"] },
+            { "required": ["answer_letter"] },
+            { "required": ["explanation"] },
+            { "required": ["selfCheckQuiz"] }
+          ]
+        },
+        "properties": {
+          "id": { "type": "string", "pattern": "^B\\d{2}$" },
+          "title": { "type": "string", "minLength": 1 },
+          "titleEn": { "type": "string" },
+          "tier": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+          "readMinutes": { "type": "integer", "minimum": 1 },
+          "hsStartingPoint": { "type": "string" },
+          "unlocksModules": { "type": "array", "items": { "type": "string" } },
+          "docPath": { "type": "string" },
+          "figureIds": { "type": "array", "items": { "type": "string" } },
+          "selfCheckCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source_type",
+          "local_path",
+          "mime",
+          "license",
+          "author",
+          "source_url",
+          "units",
+          "caption_zh",
+          "observation_points_zh"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "source_type": { "type": "string", "enum": ["original_svg", "wikimedia_commons"] },
+          "local_path": { "type": "string", "minLength": 1 },
+          "mime": { "type": "string", "minLength": 1 },
+          "license": { "type": "string", "minLength": 1 },
+          "author": { "type": "string", "minLength": 1 },
+          "source_url": { "type": "string" },
+          "units": { "type": "array", "items": { "type": "string" } },
+          "caption_zh": { "type": "string" },
+          "observation_points_zh": { "type": "array", "items": { "type": "string" } }
+        }
+      }
     },
     "quizzes_spoiler_free": {
       "type": "array",

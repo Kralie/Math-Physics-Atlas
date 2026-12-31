@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math-physics-atlas.org/schemas/lesson_guides.schema.json",
+  "title": "Math-Physics Atlas Zero-Skip Lesson Guides & POE Labs",
+  "description": "Schema for data/lesson_guides.json covering all 16 curriculum units (PR01..PR04 and M01..M12).",
+  "type": "object",
+  "required": ["schemaVersion", "unitCount", "units"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "minLength": 1 },
+    "unitCount": { "type": "integer", "minimum": 1 },
+    "units": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^(PR\\d{2}|M\\d{2})$": {
+          "type": "object",
+          "required": [
+            "id",
+            "readingTime",
+            "hsEntryStory",
+            "prerequisites",
+            "symbolGlossary",
+            "ladderSteps",
+            "zeroSkipDerivations",
+            "conditionsAndCounterexamples",
+            "workedExamples",
+            "figureIds",
+            "poeLab"
+          ],
+          "properties": {
+            "id": { "type": "string", "pattern": "^(PR\\d{2}|M\\d{2})$" },
+            "readingTime": { "type": "string", "minLength": 1 },
+            "hsEntryStory": { "type": "string", "minLength": 1 },
+            "prerequisites": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "label", "type", "why"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "label": { "type": "string", "minLength": 1 },
+                  "type": { "type": "string", "minLength": 1 },
+                  "why": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "symbolGlossary": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["symbol", "name", "unitOrType", "plainMeaning", "hsAnalogy"],
+                "properties": {
+                  "symbol": { "type": "string", "minLength": 1 },
+                  "name": { "type": "string", "minLength": 1 },
+                  "unitOrType": { "type": "string", "minLength": 1 },
+                  "plainMeaning": { "type": "string", "minLength": 1 },
+                  "hsAnalogy": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "ladderSteps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["stage", "title", "body", "example"],
+                "properties": {
+                  "stage": { "type": "string", "minLength": 1 },
+                  "title": { "type": "string", "minLength": 1 },
+                  "body": { "type": "string", "minLength": 1 },
+                  "example": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "zeroSkipDerivations": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["title", "goal", "steps", "sanityCheck"],
+                "properties": {
+                  "title": { "type": "string", "minLength": 1 },
+                  "goal": { "type": "string", "minLength": 1 },
+                  "sanityCheck": { "type": "string", "minLength": 1 },
+                  "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": ["step", "action", "math", "why"],
+                      "properties": {
+                        "step": { "type": "integer", "minimum": 1 },
+                        "action": { "type": "string", "minLength": 1 },
+                        "math": { "type": "string", "minLength": 1 },
+                        "why": { "type": "string", "minLength": 1 }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "conditionsAndCounterexamples": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["condition", "whyNecessary", "counterexample"],
+                "properties": {
+                  "condition": { "type": "string", "minLength": 1 },
+                  "whyNecessary": { "type": "string", "minLength": 1 },
+                  "counterexample": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "workedExamples": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["title", "level", "problem", "steps", "answer", "check"],
+                "properties": {
+                  "title": { "type": "string", "minLength": 1 },
+                  "level": { "type": "string", "minLength": 1 },
+                  "problem": { "type": "string", "minLength": 1 },
+                  "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "type": "string", "minLength": 1 }
+                  },
+                  "answer": { "type": "string", "minLength": 1 },
+                  "check": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "figureIds": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "poeLab": {
+              "type": "object",
+              "required": [
+                "title",
+                "predictQuestion",
+                "predictChoices",
+                "predictAnswerIndex",
+                "predictExplanation",
+                "presets",
+                "observePrompts",
+                "explainSynthesis",
+                "checkQuestion",
+                "checkChoices",
+                "checkAnswerIndex",
+                "checkExplanation"
+              ],
+              "properties": {
+                "title": { "type": "string", "minLength": 1 },
+                "predictQuestion": { "type": "string", "minLength": 1 },
+                "predictChoices": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "predictAnswerIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
+                "predictExplanation": { "type": "string", "minLength": 1 },
+                "presets": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": ["name", "values", "hint"],
+                    "properties": {
+                      "name": { "type": "string", "minLength": 1 },
+                      "values": { "type": "object" },
+                      "chips": {
+                        "type": "object",
+                        "additionalProperties": { "type": "string" }
+                      },
+                      "hint": { "type": "string", "minLength": 1 }
+                    }
+                  }
+                },
+                "observePrompts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "explainSynthesis": { "type": "string", "minLength": 1 },
+                "checkQuestion": { "type": "string", "minLength": 1 },
+                "checkChoices": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "checkAnswerIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
+                "checkExplanation": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

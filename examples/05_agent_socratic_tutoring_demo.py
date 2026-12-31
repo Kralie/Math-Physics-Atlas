@@ -42,6 +42,7 @@ def run_cli(*args: str) -> Dict[str, Any]:
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=30,
         check=False,
     )
@@ -121,6 +122,7 @@ def demo_mcp_stdio_workflow() -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        encoding="utf-8",
     )
     assert proc.stdin is not None and proc.stdout is not None
 
@@ -244,6 +246,9 @@ def demo_mcp_stdio_workflow() -> None:
 
 
 def main() -> int:
+    # Emit readable UTF-8 test/demo output when stdout is a Windows pipe.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     demo_cli_workflow()
     demo_mcp_stdio_workflow()
     print("\nALL END-TO-END AGENT SOCRATIC TUTORING CHECKS PASSED!")

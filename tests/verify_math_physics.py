@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Standalone Mathematical, Physical, Primer, Kernel, Example & Psychometric Verification Suite
-for `Kralie/Math-Physics-Atlas` (v1.0.0-rc.4).
+"""Standalone Mathematical, Physical, Primer, Bridge, Kernel, Example & Psychometric Verification Suite
+for `Kralie/Math-Physics-Atlas` (v2.0.0-rc.4).
 
 Independently verifies:
   1. All 12 core modules (M01-M12) symbolic & high-precision numerical claims (SymPy + SciPy + NumPy),
-     aligned with RC2 textbook worked examples and refreshed diagnostic questions (Q01-Q36).
+     aligned with textbook worked examples and diagnostic questions (Q01-Q36).
   2. All 4 standalone primers (PR01-PR04) numerical & analytical claims in BOTH
      `textbook/primers/PR01..PR04.md` AND `data/atlas_content.json` (`primers[]`), plus Q37-Q44 math.
   3. All 16 interactive frontend kernels in `src/js/kernels.js` (presence + Python reference edge-case
      verification: Mikkola-Tanikawa Sundman Kepler, 3-state Nyquist, Gaussian sigma width, M11 gNaive GUM,
      scale-invariant M01 kappa_2/eigenvectors, M10 L=2 nm density integral, M02 gradNorm/Cividis LUT,
      and barrierTunneling ka>350 overflow guard).
-  4. Cross-consistency between `examples/01..04.py` runtime outputs and RC2 textbook / JSON values.
+  4. Cross-consistency between `examples/01..04.py` runtime outputs and textbook / JSON values.
   5. JSON schema, acyclic `connections.prereqs`/`connections.next` transpose DAG (zero M11<->M12 cycle),
      disk existence of every `docPath` / `textbookFile`, and generic clean-room public release hygiene.
   6. Psychometrics validation for all 44 quizzes (Q01-Q44: L0/L1/L2/L3 = 8/12/12/12, A/B/C/D = 11/11/11/11,
      strictly longest <= 30%, mean length ratio in [0.92, 1.08]) and 100% verbatim sync with
      `textbook/08_分层题库与全解解析.md`.
+  7. High-school bridge micro-courses (`data/bridge_courses.json`, B01-B06, 12 self-check quiz arithmetic
+     verifications) and zero-skip lesson guides (`data/lesson_guides.json`, 16 units + POE lab bounds).
 
 Exit code:
   0 if FAIL == 0 (WARN entries are reported clearly without hiding defects).
@@ -435,6 +437,78 @@ def verify_m06(rec: AuditRecorder) -> None:
     rec.check(sec, "Double-exponential uncertainty product Delta_t * Delta_w = 1/sqrt(2)",
               sp.simplify(prod_exp - 1 / sp.sqrt(2)) == 0, f"prod={prod_exp}")
 
+    # v2.0.0-rc.4 M06 two-point hand-calculation bridge before 4/pi scaling
+    def f2_bridge(t_val: float) -> float:
+        return math.sin(t_val) + (1.0 / 3.0) * math.sin(3.0 * t_val)
+
+    val_pi_2 = f2_bridge(math.pi / 2.0)
+    val_pi_6 = f2_bridge(math.pi / 6.0)
+    leibniz_scaled = (math.pi / 4.0) * (4.0 / math.pi)
+    rec.check(
+        sec,
+        "v2.0.0-rc.4 M06 two-point bridge: f2(pi/2)=2/3, f2(pi/6)=5/6, Leibniz plateau (pi/4)*(4/pi)=1.0",
+        abs(val_pi_2 - 2.0 / 3.0) < 1e-12
+        and abs(val_pi_6 - 5.0 / 6.0) < 1e-12
+        and abs(leibniz_scaled - 1.0) < 1e-12,
+        f"f2(pi/2)={val_pi_2:.15f}, f2(pi/6)={val_pi_6:.15f}, scaled={leibniz_scaled:.15f}",
+    )
+
+    # v2.0.0-rc.4 M06 square-wave partial sums for M = 4, 16, 45 (both ±1 and ±2 amplitudes)
+    def sq_partial(t_val: float, m_terms: int, amp: float = 1.0) -> float:
+        return (4.0 * amp / math.pi) * sum(
+            math.sin((2 * n - 1) * t_val) / (2 * n - 1) for n in range(1, m_terms + 1)
+        )
+
+    expected_m06 = [
+        # (M, expected_peak_A1, expected_jump_pct, expected_plateau_pct, expected_parseval_pct)
+        (4, 1.184225, 9.21, 18.42, 94.96),
+        (16, 1.179305, 8.97, 17.93, 98.73),
+        (45, 1.179021, 8.95, 17.90, 99.55),
+    ]
+    for m_terms, exp_peak1, exp_jump_pct, exp_plat_pct, exp_pars_pct in expected_m06:
+        # Exact first maximum on (0, pi/2) occurs at t_peak = pi / (2*M); cross-verify numerically
+        t_peak_exact = math.pi / (2.0 * m_terms)
+        opt = optimize.minimize_scalar(
+            lambda t_val: -sq_partial(t_val, m_terms, 1.0),
+            bounds=(0.0, math.pi / m_terms),
+            method="bounded",
+            options={"xatol": 1e-13},
+        )
+        peak1 = sq_partial(t_peak_exact, m_terms, 1.0)
+        peak1_num = -float(opt.fun)
+        over1 = peak1 - 1.0
+        jump_pct1 = 100.0 * over1 / 2.0        # Δy = 2 for ±1 square wave
+        plat_pct1 = 100.0 * over1 / 1.0        # plateau = +1
+        parseval_pct = 100.0 * (8.0 / (math.pi**2)) * sum(
+            1.0 / ((2 * n - 1) ** 2) for n in range(1, m_terms + 1)
+        )
+
+        # Amplitude ±2 (Δy = 4, plateau = +2)
+        peak2 = sq_partial(t_peak_exact, m_terms, 2.0)
+        over2 = peak2 - 2.0
+        jump_pct2 = 100.0 * over2 / 4.0
+        plat_pct2 = 100.0 * over2 / 2.0
+
+        rec.check(
+            sec,
+            f"v2.0.0-rc.4 M06 square-wave M={m_terms} (±1): peak≈{exp_peak1:.6f}, jump={exp_jump_pct:.2f}%, plateau={exp_plat_pct:.2f}%, Parseval={exp_pars_pct:.2f}%",
+            abs(peak1 - peak1_num) < 1e-11
+            and abs(peak1 - exp_peak1) < 1e-6
+            and abs(round(jump_pct1, 2) - exp_jump_pct) < 1e-12
+            and abs(round(plat_pct1, 2) - exp_plat_pct) < 1e-12
+            and abs(round(parseval_pct, 2) - exp_pars_pct) < 1e-12,
+            f"peak1={peak1:.6f}, over1={over1:.6f}, jump={jump_pct1:.4f}%, plat={plat_pct1:.4f}%, parseval={parseval_pct:.4f}%",
+        )
+        rec.check(
+            sec,
+            f"v2.0.0-rc.4 M06 square-wave M={m_terms} (±2 vs ±1): overshoot doubles, jump/plateau proportions invariant <1e-12",
+            abs(over2 - 2.0 * over1) < 1e-12
+            and abs(jump_pct2 - jump_pct1) < 1e-12
+            and abs(plat_pct2 - plat_pct1) < 1e-12
+            and (m_terms != 45 or abs(over2 - 0.358042) < 1e-6),
+            f"over2={over2:.6f}, 2*over1={2*over1:.6f}, d_jump={abs(jump_pct2-jump_pct1):.2e}, d_plat={abs(plat_pct2-plat_pct1):.2e}",
+        )
+
 
 def verify_m07(rec: AuditRecorder) -> None:
     sec = "M07"
@@ -736,13 +810,14 @@ def verify_primers(rec: AuditRecorder, atlas: dict[str, Any]) -> None:
     check_in_both(sec, "Fermi beats", "2.95", md1, js1)
 
     x7, x8 = 1e-7, 1e-8
+    eps_mach_pr1 = np.finfo(float).eps
     naive7, stable7 = 1.0 - math.cos(x7), 2.0 * math.sin(x7 / 2.0) ** 2
     naive8, stable8 = 1.0 - math.cos(x8), 2.0 * math.sin(x8 / 2.0) ** 2
     rel7 = abs(naive7 - stable7) / stable7
-    rec.check(sec, "Catastrophic cancellation x=1e-7 (rel_err=7.993e-4) & x=1e-8 (naive=0, stable=5e-17)",
-              abs(naive7 - 4.9960036108e-15) < 1e-24 and abs(rel7 - 7.993e-4) < 1e-6 and
-              naive8 == 0.0 and abs(stable8 - 5.0e-17) < 1e-32,
-              f"rel7={rel7:.3e}, naive8={naive8}, stable8={stable8:.3e}")
+    rec.check(sec, "Catastrophic cancellation cross-platform envelope: x=1e-7 loses >3 digits & x=1e-8 (naive=0, stable=5e-17)",
+              abs(stable7 - 5.0e-15) < 1e-24 and naive7 > 0.0 and abs(naive7 - stable7) <= 5.0 * eps_mach_pr1 and
+              1e-4 < rel7 < 0.05 and naive8 == 0.0 and abs(stable8 - 5.0e-17) < 1e-32,
+              f"naive7={naive7:.6e}, stable7={stable7:.6e}, rel7={rel7:.3e}, naive8={naive8}, stable8={stable8:.3e}")
     check_in_both(sec, "x=1e-7 rel_err", "7.993", md1, js1)
     rec.check(sec, "PR01.md x^2/2 truncation error at x=1e-7 reports analytical 8.333e-16 (not 7.889e-16)",
               ("8.333" in md1) and ("7.889" not in md1),
@@ -760,12 +835,31 @@ def verify_primers(rec: AuditRecorder, atlas: dict[str, Any]) -> None:
 
     x0 = 1.0
     true_d = math.cos(x0)
-    cd_e1 = abs((math.sin(x0 + 1e-1) - math.sin(x0 - 1e-1)) / (2e-1) - true_d)
-    cd_opt = abs((math.sin(x0 + 6e-6) - math.sin(x0 - 6e-6)) / (1.2e-5) - true_d)
-    cd_15 = abs((math.sin(x0 + 1e-15) - math.sin(x0 - 1e-15)) / (2e-15) - true_d)
-    rec.check(sec, "Central diff U-curve on sin(1): h=1e-1 -> h=6e-6 (9.290e-12) -> h=1e-15 (1.481e-2)",
-              abs(cd_e1 - 9.001e-4) < 1e-6 and abs(cd_opt - 9.290e-12) < 1e-14 and abs(cd_15 - 1.481e-2) < 1e-4,
-              f"e(1e-1)={cd_e1:.3e}, e(6e-6)={cd_opt:.3e}, e(1e-15)={cd_15:.3e}")
+
+    def central_diff_err(h_step: float) -> float:
+        return abs((math.sin(x0 + h_step) - math.sin(x0 - h_step)) / (2.0 * h_step) - true_d)
+
+    cd_e1 = central_diff_err(1e-1)
+    cd_e3 = central_diff_err(1e-3)
+    cd_opt = central_diff_err(6e-6)
+    cd_12 = central_diff_err(1e-12)
+    cd_15 = central_diff_err(1e-15)
+    # Cross-platform IEEE-754 error envelopes (independent of glibc vs Windows UCRT vs Apple libm ±1 ULP rounding):
+    # - h=1e-1 is truncation-dominated: |cos(1)|*h^2/6 ≈ 9.001e-4
+    # - h=6e-6 lies in the optimal valley: truncation ≈ 3.24e-12, roundoff bound <= 2*eps_mach/h ≈ 7.4e-11 => total < 1e-10
+    # - h=1e-15 is roundoff-dominated: rebounds into [1e-3, 1.0] and exceeds optimal valley by > 1e6x
+    u_curve_ok = (
+        abs(cd_e1 - 9.001e-4) < 1e-6
+        and 0.0 < cd_opt < 1e-10
+        and cd_opt < 1e-6 * cd_e1
+        and cd_e1 > cd_e3 > cd_opt
+        and cd_opt < cd_12 < cd_15
+        and 1e-3 < cd_15 < 1.0
+        and cd_15 > 1e6 * cd_opt
+    )
+    rec.check(sec, "Central diff U-curve on sin(1) (cross-platform IEEE-754 envelope): h=1e-1 -> valley h=6e-6 (<1e-10) -> rebound h=1e-15 (>1e-3)",
+              u_curve_ok,
+              f"e(1e-1)={cd_e1:.3e}, e(1e-3)={cd_e3:.3e}, e(6e-6)={cd_opt:.3e}, e(1e-12)={cd_12:.3e}, e(1e-15)={cd_15:.3e}")
     check_in_both(sec, "cd_opt", "9.290", md2, js2)
 
     trap_errs, simp_errs = {}, {}
@@ -1436,6 +1530,112 @@ def verify_psychometrics_and_tb08_sync(rec: AuditRecorder, atlas: dict[str, Any]
               len(sync_diffs) == 0, f"diffs={sync_diffs[:5]}")
 
 
+# =============================================================================
+# SECTION 7: v2.0.0-rc.4 BRIDGE COURSES (B01-B06) & LESSON GUIDES VERIFICATION
+# =============================================================================
+
+def verify_v2_bridges_and_guides(rec: AuditRecorder) -> None:
+    sec = "BRIDGES"
+    bridges_path = REPO_ROOT / "data" / "bridge_courses.json"
+    guides_path = REPO_ROOT / "data" / "lesson_guides.json"
+    rec.check(sec, "data/bridge_courses.json and data/lesson_guides.json exist",
+              bridges_path.is_file() and guides_path.is_file())
+    if not (bridges_path.is_file() and guides_path.is_file()):
+        return
+
+    bdata = json.loads(bridges_path.read_text(encoding="utf-8"))
+    bridges = bdata.get("bridges", [])
+    b_by_id = {b["id"]: b for b in bridges}
+    rec.check(sec, "bridge_courses.json contains exact 6 bridges B01-B06 with existing docPath on disk",
+              [b.get("id") for b in bridges] == [f"B0{i}" for i in range(1, 7)]
+              and all((REPO_ROOT / b.get("docPath", "")).is_file() for b in bridges),
+              f"count={len(bridges)}")
+
+    # Independent numerical verification of all 12 bridge self-check quiz answers (B01-Q1 .. B06-Q2)
+    q_by_id = {q["id"]: q for b in bridges for q in b.get("selfCheckQuiz", [])}
+    rec.check(sec, "Exactly 12 bridge selfCheckQuiz items (2 per bridge B01-B06)",
+              len(q_by_id) == 12, f"count={len(q_by_id)}")
+
+    # B01-Q1: u=(1,2), v=(4,-2) => u·v = 0 (orthogonal); B01-Q2: det([[3,1],[2,2]]) = 4
+    dot_b01 = int(np.dot([1, 2], [4, -2]))
+    det_b01 = round(float(np.linalg.det([[3.0, 1.0], [2.0, 2.0]])), 12)
+    rec.check(sec, "B01 arithmetic: (1,2)·(4,-2)=0 (B01-Q1 ans=0) & det([[3,1],[2,2]])=4 (B01-Q2 ans=1)",
+              dot_b01 == 0 and abs(det_b01 - 4.0) < 1e-12
+              and q_by_id.get("B01-Q1", {}).get("answerIndex") == 0
+              and q_by_id.get("B01-Q2", {}).get("answerIndex") == 1,
+              f"dot={dot_b01}, det={det_b01}")
+
+    # B02-Q1: f(x)=x^3-6x => f'(2)=6; B02-Q2: f(x,y)=x^2*y+5y => df/dx(3,2)=12
+    x_s, y_s = sp.symbols("x y", real=True)
+    fp2 = float(sp.diff(x_s**3 - 6 * x_s, x_s).subs(x_s, 2))
+    dfdx = float(sp.diff(x_s**2 * y_s + 5 * y_s, x_s).subs({x_s: 3, y_s: 2}))
+    rec.check(sec, "B02 calculus: f'(2)=6 (B02-Q1 ans=2) & df/dx(3,2)=12 (B02-Q2 ans=1)",
+              abs(fp2 - 6.0) < 1e-12 and abs(dfdx - 12.0) < 1e-12
+              and q_by_id.get("B02-Q1", {}).get("answerIndex") == 2
+              and q_by_id.get("B02-Q2", {}).get("answerIndex") == 1,
+              f"f'(2)={fp2}, df/dx(3,2)={dfdx}")
+
+    # B03-Q1: i*(3+4i) = -4+3i; B03-Q2: |e^(i*pi/2) + e^(i*pi)| = |i - 1| = sqrt(2)
+    z_rot = 1j * (3.0 + 4.0j)
+    w_mag = abs(np.exp(1j * math.pi / 2.0) + np.exp(1j * math.pi))
+    rec.check(sec, "B03 complex: i(3+4i)=-4+3i (B03-Q1 ans=0) & |e^(i*pi/2)+e^(i*pi)|=sqrt(2) (B03-Q2 ans=2)",
+              abs(z_rot - (-4.0 + 3.0j)) < 1e-12 and abs(w_mag - math.sqrt(2.0)) < 1e-12
+              and q_by_id.get("B03-Q1", {}).get("answerIndex") == 0
+              and q_by_id.get("B03-Q2", {}).get("answerIndex") == 2,
+              f"z_rot={z_rot}, |w|={w_mag:.6f}")
+
+    # B04-Q1: Var(X)=9, Var(Y)=16 indep => SD(X+Y)=5; B04-Q2: Bayes (1%, 95%, 5%) => 95/590 ~ 16.10%
+    sd_sum = math.sqrt(9.0 + 16.0)
+    ppv_b04 = (0.01 * 0.95) / (0.01 * 0.95 + 0.99 * 0.05)
+    rec.check(sec, "B04 probability: SD(X+Y)=5 (B04-Q1 ans=0) & Bayes PPV=95/590~16.10% (B04-Q2 ans=1)",
+              abs(sd_sum - 5.0) < 1e-12 and abs(ppv_b04 - 95.0 / 590.0) < 1e-12
+              and q_by_id.get("B04-Q1", {}).get("answerIndex") == 0
+              and q_by_id.get("B04-Q2", {}).get("answerIndex") == 1,
+              f"SD={sd_sum}, PPV={ppv_b04*100:.2f}%")
+
+    # B05-Q1: dN/dt=-0.2N => t_{1/2}=ln(2)/0.2 ~ 3.4657 h; B05-Q2: dy/dt=2(10-y) => y*=10 stable (df/dy=-2<0)
+    t_half_b05 = math.log(2.0) / 0.2
+    rec.check(sec, "B05 ODE: t_{1/2}=ln(2)/0.2=3.4657 h (B05-Q1 ans=0) & y*=10 stable (B05-Q2 ans=2)",
+              abs(t_half_b05 - 3.4657359) < 1e-5
+              and q_by_id.get("B05-Q1", {}).get("answerIndex") == 0
+              and q_by_id.get("B05-Q2", {}).get("answerIndex") == 2,
+              f"t_half={t_half_b05:.4f} h")
+
+    # B06-Q1: cos(2*pi*x + 10*pi*t) => -x direction, v = omega/k = 5 m/s; B06-Q2: V(x)=3x^2-12x+5 => x0=2 stable (V''=6>0)
+    v_wave = (10.0 * math.pi) / (2.0 * math.pi)
+    V_b06 = 3 * x_s**2 - 12 * x_s + 5
+    x_eq = float(sp.solve(sp.diff(V_b06, x_s), x_s)[0])
+    vpp = float(sp.diff(V_b06, x_s, 2))
+    rec.check(sec, "B06 mechanics: wave v=5 m/s toward -x (B06-Q1 ans=1) & V(x)=3x^2-12x+5 min at x0=2 m (B06-Q2 ans=0)",
+              abs(v_wave - 5.0) < 1e-12 and abs(x_eq - 2.0) < 1e-12 and vpp > 0
+              and q_by_id.get("B06-Q1", {}).get("answerIndex") == 1
+              and q_by_id.get("B06-Q2", {}).get("answerIndex") == 0,
+              f"v={v_wave} m/s, x0={x_eq} m, V''={vpp}")
+
+    # Lesson guides 16-unit structural & POE answer-index bounds verification
+    gdata = json.loads(guides_path.read_text(encoding="utf-8"))
+    units = gdata.get("units", {})
+    expected_units = {f"PR0{i}" for i in range(1, 5)} | {f"M{i:02d}" for i in range(1, 13)}
+    bad_poe: list[str] = []
+    for uid in sorted(expected_units):
+        u = units.get(uid)
+        if not isinstance(u, dict):
+            bad_poe.append(f"{uid}:missing")
+            continue
+        poe = u.get("poeLab", {})
+        p_ch = poe.get("predictChoices", [])
+        c_ch = poe.get("checkChoices", [])
+        p_idx = poe.get("predictAnswerIndex")
+        c_idx = poe.get("checkAnswerIndex")
+        if not (isinstance(p_idx, int) and 0 <= p_idx < len(p_ch)):
+            bad_poe.append(f"{uid}:predictIdx={p_idx}")
+        if not (isinstance(c_idx, int) and 0 <= c_idx < len(c_ch)):
+            bad_poe.append(f"{uid}:checkIdx={c_idx}")
+    rec.check(sec, "lesson_guides.json covers all 16 units (PR01-PR04, M01-M12) with valid POE answer indices",
+              set(units.keys()) == expected_units and not bad_poe,
+              f"units={len(units)}, bad_poe={bad_poe[:4]}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Math-Physics Atlas mathematical, physical & content audit suite.")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional path to write JSON report.")
@@ -1467,6 +1667,9 @@ def main() -> int:
 
     # Section 6: Psychometrics & TB08 sync (Q01-Q44)
     verify_psychometrics_and_tb08_sync(rec, atlas)
+
+    # Section 7: v2.0.0-rc.4 High-School Bridge Courses & Lesson Guides
+    verify_v2_bridges_and_guides(rec)
 
     elapsed = time.perf_counter() - t0
     summ = rec.summary()

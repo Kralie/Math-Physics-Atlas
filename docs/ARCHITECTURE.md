@@ -1,29 +1,31 @@
-# Architecture Guide (`Kralie/Math-Physics-Atlas` v1.0.0-rc.4)
+# Architecture Guide (`Kralie/Math-Physics-Atlas` v2.0.0-rc.4)
 
-This document explains the source layout, deterministic build pipeline, data schemas, four-layer Agent-Native tutoring architecture (CLI, MCP stdio server, Agent Skill, spoiler-free catalogs), offline Content Security Policy (CSP), embedded chapter reader and hash routing, accessibility architecture, and extension workflow of `math-physics-atlas`.
+This document explains the source layout, deterministic build pipeline, data schemas (including high-school zero-jump bridges, POE lesson guides, and 51-asset media provenance), four-layer Agent-Native tutoring architecture (CLI, MCP stdio server, Agent Skill, spoiler-free catalogs), offline Content Security Policy (CSP), embedded 20-chapter reader, lightbox viewer, hash routing, accessibility architecture, and extension workflow of `Math-Physics-Atlas`.
 
 ---
 
 ## 1. End-to-End Build & Data Flow
 
-`math-physics-atlas` separates **structured scientific data** (`data/`), **long-form Markdown textbooks** (`textbook/`), **modular web frontend sources** (`src/`), and **shared zero-dependency Agent interfaces** (`scripts/atlas_core.py`, `scripts/atlas_cli.py`, `scripts/atlas_mcp.py`, `schemas/`, `skills/`). A single zero-dependency Python compiler (`scripts/build.py`, Python 3.9+ stdlib only) deterministically assembles all five offline and agent-ready distribution artifacts under `dist/`.
+`Math-Physics-Atlas` separates **structured scientific data** (`data/`), **verified local visual media & original SVG diagrams** (`assets/`), **long-form Markdown textbooks** (`textbook/`), **modular web frontend sources** (`src/`), and **shared zero-dependency Agent interfaces** (`scripts/atlas_core.py`, `scripts/atlas_cli.py`, `scripts/atlas_mcp.py`, `schemas/`, `skills/`). A single zero-dependency Python compiler (`scripts/build.py`, Python 3.9+ stdlib only) deterministically assembles all five offline and agent-ready distribution artifacts under `dist/`.
 
 ```mermaid
 flowchart LR
-    D["data/\n• atlas_content.json\n• tutor_hints.json\n• knowledge_graph_nodes.csv\n• knowledge_graph_edges.csv\n• learning_paths.csv\n• verified_references.csv"]
+    D["data/\n• atlas_content.json\n• bridge_courses.json\n• lesson_guides.json\n• media_manifest.json\n• tutor_hints.json\n• knowledge_graph_nodes.csv\n• knowledge_graph_edges.csv\n• learning_paths.csv\n• verified_references.csv"]
+    A["assets/\n• media/ (38 Wikimedia PD/CC0/CC BY)\n• diagrams/ (13 original SVGs)"]
     S["src/\n• templates/\n• styles/\n• js/"]
-    T["textbook/\n• 00..09 core chapters\n• primers/PR01..PR04"]
-    C["scripts/atlas_core.py\n(Shared query, DAG, planner & anti-spoiler engine)"]
+    T["textbook/\n• 00..09 core chapters\n• primers/PR01..PR04\n• bridges/B01..B06"]
+    C["scripts/atlas_core.py\n(Shared query, DAG, planner, bridges, media & anti-spoiler engine)"]
     B["scripts/build.py\n(Python 3.9+ stdlib)"]
-    CLI["scripts/atlas_cli.py\n(13 subcommands)"]
-    MCP["scripts/atlas_mcp.py\n(MCP stdio: 13 tools, resources, 3 prompts)"]
-    O1["dist/index.html\n(Offline human SPA + reader)"]
+    CLI["scripts/atlas_cli.py\n(16 subcommands)"]
+    MCP["scripts/atlas_mcp.py\n(MCP stdio: 16 tools, resources, 3 prompts)"]
+    O1["dist/index.html\n(Offline editorial SPA + 51 base64 visuals + 20-chapter reader)"]
     O2["dist/atlas_data_bundle.json\n& dist/textbook_compiled.md"]
     O3["dist/agent_catalog.json\n& dist/llms.txt (spoiler-free)"]
     R["scripts/export_release.py\n(.tar.gz, .zip, SHA256SUMS.txt)"]
 
     D --> C
     T --> C
+    A --> B
     C --> B
     C --> CLI
     C --> MCP
@@ -36,17 +38,17 @@ flowchart LR
     O3 --> R
 ```
 
-*Figure 1: Deterministic build and Agent-Native serving pipeline transforming structured curriculum data, Socratic hint maps, frontend sources, and Markdown chapters into offline human and AI-agent artifacts.*
+*Figure 1: Deterministic build and Agent-Native serving pipeline transforming structured curriculum data, high-school bridge courses, POE lesson guides, 51 verified visual assets, Socratic hint maps, frontend sources, and 20 Markdown chapters into offline human and AI-agent artifacts.*
 
 ### Build, Preview & Agent Runtime Commands
 
 | Command | Role | Runtime Dependencies |
 | :--- | :--- | :--- |
-| `python3 scripts/build.py` | Compiles `dist/index.html`, `dist/atlas_data_bundle.json`, `dist/textbook_compiled.md`, `dist/agent_catalog.json`, and `dist/llms.txt` | Python 3.9+ stdlib |
+| `python3 scripts/build.py` | Compiles `dist/index.html` (with base64 `mediaDataUris`), lightweight `dist/atlas_data_bundle.json`, `dist/textbook_compiled.md` (20 chapters), `dist/agent_catalog.json`, and `dist/llms.txt` | Python 3.9+ stdlib |
 | `python3 scripts/build.py --check` | Rebuilds in memory and verifies byte-for-byte parity against all 5 committed `dist/` outputs | Python 3.9+ stdlib |
-| `python3 scripts/serve.py --port 8000` | Serves allowlisted static assets (`dist/`, `textbook/`, `data/`, `docs/`, `examples/`, `schemas/`, `skills/`) over `127.0.0.1` with HTTP `403` guard | Python 3.9+ stdlib |
-| `python3 scripts/atlas_cli.py <cmd>` | Structured read-only CLI (`13` subcommands, JSON/Markdown, strict anti-spoiler quiz/hint/check engine) | Python 3.9+ stdlib |
-| `python3 scripts/atlas_mcp.py` | Local MCP JSON-RPC 2.0 stdio server (`13` tools, `resources/*`, `3` Socratic `prompts/*`; NDJSON & `Content-Length`) | Python 3.9+ stdlib |
+| `python3 scripts/serve.py --port 8000` | Serves allowlisted static assets (`dist/`, `assets/`, `textbook/`, `data/`, `docs/`, `examples/`, `schemas/`, `skills/`) over `127.0.0.1` with HTTP `403` guard | Python 3.9+ stdlib |
+| `python3 scripts/atlas_cli.py <cmd>` | Structured read-only CLI (`16` subcommands including `bridges`, `bridge`, `media`; JSON/Markdown; strict anti-spoiler quiz/POE/bridge engine) | Python 3.9+ stdlib |
+| `python3 scripts/atlas_mcp.py` | Local MCP JSON-RPC 2.0 stdio server (`16` tools including `atlas_list_bridges`, `atlas_get_bridge`, `atlas_list_media`, `resources/*`, `3` Socratic `prompts/*`) | Python 3.9+ stdlib |
 | `python3 scripts/export_release.py` | Runs `scripts/build.py --check`, reads `VERSION`, and exports deterministic `.tar.gz`, `.zip`, and `SHA256SUMS.txt` into `./releases/` (or `--out-dir`) | Python 3.9+ stdlib |
 
 ---
@@ -54,92 +56,97 @@ flowchart LR
 ## 2. Repository Layout & Data Schema Overview
 
 ```text
-math-physics-atlas/
-├── VERSION                      # Single Source of Truth semantic version (1.0.0-rc.4)
+Math-Physics-Atlas/
+├── VERSION                      # Single Source of Truth semantic version (2.0.0-rc.4)
 ├── .gitattributes               # Cross-platform LF line-ending & binary rules for deterministic archives
-├── data/                        # Single source of truth for modules, primers, graph, paths, references, hints
+├── assets/                      # 51 verified visual assets embedded into dist/index.html
+│   ├── media/                   # 38 third-party Wikimedia Commons figures (strictly PD / CC0 / CC BY 2.5/3.0/4.0; never relicensed)
+│   └── diagrams/                # 13 original vector diagrams (CC-BY-NC-SA-4.0)
+├── data/                        # Single source of truth for modules, primers, bridges, guides, media, graph, paths, refs, hints
 │   ├── atlas_content.json       # 4 primers (PR01-PR04) + 12 modules (M01-M12) + 44 quizzes (8 L0 + 36 L1-L3)
+│   ├── bridge_courses.json      # 6 high-school zero-jump bridges (B01-B06) + 12 self-check quizzes + unlocksModules
+│   ├── lesson_guides.json       # 16 unit guides (PR01-PR04, M01-M12): symbolGlossary, zeroSkipDerivations, poeLab
+│   ├── media_manifest.json      # 51-asset provenance manifest (IDs, local paths, byte sizes, SHA-256, licenses, authors, URLs)
 │   ├── tutor_hints.json         # 44 quizzes × (3 progressive Socratic hints + 3 distractor diagnostics + transfer probe)
-│   ├── knowledge_graph_nodes.csv# 48 nodes (44 core concept nodes + 4 primer nodes)
-│   ├── knowledge_graph_edges.csv# 108 directed relations (prerequisite DAG, tool_for, analogy, primer_for)
-│   ├── learning_paths.csv       # 5 structured paths / 29 steps: P0 (8 steps) + P1-P4 (6/5/6/4 steps)
+│   ├── knowledge_graph_nodes.csv# 54 nodes (44 core + 4 primers + 6 L0 bridges B01-01..B06-01)
+│   ├── knowledge_graph_edges.csv# 149 directed edges (55 prerequisite, 41 bridge_for, 22 primer_for, 20 tool_for, 11 analogy)
+│   ├── learning_paths.csv       # 6 structured paths / 39 steps: P0 (8), P1 (6), P2 (5), P3 (6), P4 (4), P5 (10)
 │   └── verified_references.csv  # 20 verified external open references (R01-R20, metadata links only)
 ├── schemas/                     # Draft 2020-12 JSON Schemas (tutor_hints, agent_catalog, tool_io)
 ├── skills/                      # Portable Agent Skill (skills/math-physics-tutor/SKILL.md + references/)
-├── textbook/                    # Human-editable Markdown textbook
+├── textbook/                    # Human-editable Markdown textbook (20 chapters total)
 │   ├── 00_*.md .. 09_*.md       # 10 core textbook chapters (preface, modules, quiz bank, references)
-│   └── primers/                 # 4 standalone original primer chapters (PR01-PR04)
+│   ├── primers/                 # 4 standalone original primer chapters (PR01-PR04)
+│   └── bridges/                 # 6 standalone high-school zero-jump bridge chapters (B01-B06)
 ├── src/                         # Modular frontend source (vanilla HTML5/CSS3/JS, zero bundler)
-│   ├── templates/               # Base HTML shell & strict offline CSP meta tags
-│   ├── styles/                  # Design tokens, light/dark themes, responsive & a11y styles
-│   └── js/                      # Graph layout, interactive math/physics kernels, reader modal, hash router, quiz & storage engine
+│   ├── templates/               # Base HTML shell, strict offline CSP meta tags, lightbox & chapter reader dialogs
+│   ├── styles/                  # Editorial design tokens, light/dark themes, responsive & a11y styles
+│   └── js/                      # Graph layout, 16 interactive kernels, POE lab controller, bridge view, lightbox, reader, hash router, quiz & storage engine
 ├── scripts/                     # build.py, serve.py, export_release.py, atlas_core.py, atlas_cli.py, atlas_mcp.py
-├── dist/                        # 5 compiled outputs (index.html, bundle JSON, merged book, agent_catalog.json, llms.txt)
+├── dist/                        # 5 compiled outputs (index.html, bundle JSON, merged 20-chapter book, agent_catalog.json, llms.txt)
 ├── examples/                    # 5 standalone runnable classroom & agent-tutoring scripts (01-05) + README.md
-├── tests/                       # 5 automated verification suites (math/physics, graph, HTML, agent E2E, hygiene)
+├── tests/                       # 5 automated verification suites (math/physics, graph, HTML, agent E2E, hygiene/media)
 ├── docs/                        # ARCHITECTURE.md, VERIFICATION.md, AUDIT_REPORT.md, and AGENT_GUIDE.md
-└── LICENSES/                    # Dual noncommercial license texts: PolyForm-Noncommercial-1.0.0.txt (software) and CC-BY-NC-SA-4.0.txt (educational content, verbatim official legal code)
+└── LICENSES/                    # Dual noncommercial license texts: PolyForm-Noncommercial-1.0.0.txt (software) and CC-BY-NC-SA-4.0.txt (original educational content)
 ```
 
 ### Core Data Contracts
 
 1. **`data/atlas_content.json`**:
-   - Holds metadata, structured 7-element pedagogical sections (public intuition hook, one-line intuition, core equations, toggleable worked examples, applicability/failure boundaries, common misconceptions/counterexamples, cross-module links), interactive simulation parameter presets, and the complete **44-question diagnostic bank** (`8` `L0` public items + `36` `L1`–`L3` graduate items; `L0/L1/L2/L3 = 8/12/12/12`, `A/B/C/D = 11/11/11/11`).
-   - Serves as the canonical content payload embedded into `dist/index.html` and mirrored in `dist/atlas_data_bundle.json`.
-2. **`data/tutor_hints.json` & `schemas/*.schema.json`**:
-   - Pairs all `44` quizzes (`Q01`–`Q44`) with `132` progressive 3-tier Socratic hints, `132` distractor-specific misconception records (exact 3 wrong options per quiz linked to valid prerequisite remediation nodes), and `44` post-mastery transfer probes.
-   - Governed by Draft 2020-12 JSON Schemas (`schemas/tutor_hints.schema.json`, `schemas/agent_catalog.schema.json`, `schemas/tool_io.schema.json`).
-   - Compiled into spoiler-free `dist/agent_catalog.json` and `dist/llms.txt` containing zero answer keys or solution explanations.
-3. **`data/knowledge_graph_nodes.csv` & `data/knowledge_graph_edges.csv`**:
-   - **48 nodes**: `44` concept nodes spanning `M01`–`M12` plus `4` standalone primer nodes (`PR01`–`PR04`).
-   - **108 directed edges**: Typed edges separating strict `prerequisite` and `primer_for` edges (forming an acyclic DAG verified by topological sorting with zero tier-monotonicity violations, mirrored by strictly acyclic `connections.prereqs`/`connections.next` in `atlas_content.json`) from lateral conceptual links (`analogy`, `tool_for`).
-4. **`data/learning_paths.csv`**:
-   - **5 paths (`29` steps total)**: `P0` (Public Curiosity On-Ramp, `8` steps: `PR01 → PR02 → PR03 → PR04 → M01 → M05 → M08 → M10`) for self-guided general readers, plus `P1`–`P4` (Graduate Mastery tracks: `P1` `6` steps, `P2` `5` steps, `P3` `6` steps `PR01 → M08 → M09 → M06 → M10 → M12`, and `P4` `4` steps).
-   - Every target referenced by a path step must resolve to a valid primer or module ID.
-5. **`data/verified_references.csv`**:
-   - **20 external open references (`R01`–`R20`)** citing authoritative open textbooks, university lecture series, and metrology standards. Only bibliographic metadata and public URLs are stored; copyrighted third-party content is never redistributed.
+   - Holds metadata, structured 7-element pedagogical sections across `PR01`–`PR04` and `M01`–`M12`, interactive simulation parameter presets, and the complete **44-question diagnostic bank** (`8` `L0` public items + `36` `L1`–`L3` graduate items; `L0/L1/L2/L3 = 8/12/12/12`, `A/B/C/D = 11/11/11/11`).
+2. **`data/bridge_courses.json`**:
+   - Defines all **6 high-school zero-jump bridge courses (`B01`–`B06`)** covering vector/matrix geometry, derivatives/integrals/partials, complex numbers/Euler phasors, probability/Bayes, differential equations/equilibrium, and waves/potential wells. Each bridge declares `unlocksModules`, worked checkpoints, and 2 `selfCheckQuiz` items (`12` total, with `answerIndex` stripped by default in Agent APIs).
+3. **`data/lesson_guides.json`**:
+   - Provides deep learning scaffolds for all **16 units (`PR01`–`PR04`, `M01`–`M12`)**: `hsEntryStory`, `symbolGlossary`, `ladderSteps`, `zeroSkipDerivations`, `conditionsAndCounterexamples`, `workedExamples`, `figureIds`, and a full **POE (Predict–Observe–Explain) lab** (`poeLab`) whose `predictAnswerIndex` and `checkAnswerIndex` are withheld by default in Agent APIs.
+4. **`data/media_manifest.json` & `assets/`**:
+   - Registers all **51 verified local visual assets** (`38` third-party Wikimedia Commons files under `assets/media/` strictly verified as `Public domain`, `CC0`, or `CC BY 2.5/3.0/4.0`, plus `13` original vector diagrams under `assets/diagrams/` licensed `CC-BY-NC-SA-4.0`), recording exact byte sizes, SHA-256 digests, authors, licenses, and canonical source URLs.
+   - At build time, `scripts/build.py` base64-encodes all 51 files into `ATLAS_DATA.mediaDataUris` inside `dist/index.html` (ensuring zero remote `<img src="http(s)://...">` requests) while keeping `dist/atlas_data_bundle.json` lightweight by omitting `mediaDataUris`.
+5. **`data/tutor_hints.json` & `schemas/*.schema.json`**:
+   - Pairs all `44` quizzes (`Q01`–`Q44`) with `132` progressive 3-tier Socratic hints, `132` distractor-specific misconception records, and `44` post-mastery transfer probes, governed by Draft 2020-12 JSON Schemas.
+6. **`data/knowledge_graph_nodes.csv` & `data/knowledge_graph_edges.csv`**:
+   - **54 nodes**: `44` core concept nodes (`M01`–`M12`) + `4` primer nodes (`PR01`–`PR04`, `L0`) + `6` bridge nodes (`B01-01`–`B06-01`, `L0`).
+   - **149 directed edges**: `55` `prerequisite`, `41` `bridge_for` (100% synced with `bridge_courses.json` `unlocksModules`), `22` `primer_for` (100% synced with `primers[].bridgesTo`), `20` `tool_for`, and `11` `analogy`. Strict DAG acyclicity and tier monotonicity (`tier(src) <= tier(tgt)`) hold across `prerequisite ∪ primer_for ∪ bridge_for`.
+7. **`data/learning_paths.csv`**:
+   - **6 paths (`39` steps total)**: `P0` (`8` steps), `P1` (`6`), `P2` (`5`), `P3` (`6`), `P4` (`4`), and **`P5` (High-School Zero-Jump Track, `10` steps: `PR01 → B01 → B02 → B03 → B04 → B05 → B06 → M01 → M02 → M07`)**, with zero within-path ordering inversions.
+8. **`data/verified_references.csv`**:
+   - **20 external open references (`R01`–`R20`)** storing bibliographic metadata and public URLs only; copyrighted third-party textbook prose is never redistributed.
 
 ---
 
-## 3. Offline-First Design, Agent-Native Guardrails, Embedded Chapter Reader & CSP
+## 3. Offline-First Design, Agent-Native Guardrails, Embedded Reader, Lightbox & CSP
 
 The compiled `dist/index.html` and local Agent interfaces (`scripts/atlas_cli.py`, `scripts/atlas_mcp.py`) run identically with **zero internet access**:
 
-- **Zero External Requests**: No CDN fonts, no remote MathJax/KaTeX scripts, no remote icons, no analytics beacons, and no remote API/SDK calls from the CLI or MCP server.
-- **Anti-Spoiler Socratic State Machine (`scripts/atlas_core.py`)**: All agent entry points (`dist/agent_catalog.json`, `catalog`, `search`, `quizzes`, `quiz`, `hint`, and `check` on wrong attempts) withhold answer keys and solution explanations by default. Premature reveal without `--learner-attempted` is rejected with a policy notice; wrong attempts return distractor misconception diagnostics, Socratic follow-up probes, and prerequisite remediation nodes, unlocking explanations on wrong answers only when `attempt >= 3` and explicit `reveal_on_wrong=True` is passed (see [`docs/AGENT_GUIDE.md`](AGENT_GUIDE.md)).
-- **Embedded Offline Chapter Reader Modal**: At build time, `scripts/build.py` embeds the primer and textbook Markdown chapters into the single-file bundle so clicking any chapter link inside `dist/index.html` opens an accessible, keyboard-navigable **in-app chapter reader modal** (Escape-to-close, focus trapping, and clean local rendering) instead of triggering broken relative `file://` file links.
-- **URL Hash Routing & Deep Linking**: View state (active tab, selected module/primer, or active learning path) synchronizes with `window.location.hash` (sanitized against an explicit ID allowlist before DOM updates), enabling browser Back/Forward navigation and shareable offline deep links without server-side routing.
-- **Strict CSP & Hardened Local Preview (`scripts/serve.py`)**:
-  - `dist/index.html` embeds a restrictive `Content-Security-Policy` meta tag (`default-src 'none'` with minimal inline/data allowances required for single-file static HTML, and zero `connect-src` / remote `script-src`).
-  - `scripts/serve.py` binds exclusively to `127.0.0.1` and enforces an explicit static-asset allowlist (`dist/`, `textbook/`, `data/`, `docs/`, `examples/`, `schemas/`, `skills/`, and root docs) with an **HTTP `403` guard** blocking dotfiles, parent traversal, and non-public repository scripts/tests.
-- **Safe Local State Persistence & Bookmarks**: Learner progress (completed modules, quiz scores, active theme, active learning path, and local bookmarks) is saved solely in browser `localStorage` under a versioned namespace. Users can export their state as a plain JSON file and re-import it on another device; imported JSON is strictly schema-validated and rendered through safe DOM APIs (never raw HTML injection).
+- **Zero External Requests & Base64 Offline Media**: No CDN fonts, no remote MathJax/KaTeX scripts, no remote `<img src="http(s)://...">` tags, no analytics beacons, and no remote API/SDK calls from the CLI or MCP server. All 51 figures render locally from `data:image/...;base64,...` URIs with an accessible lightbox modal displaying full title, caption, author, license, and source link.
+- **Anti-Spoiler Socratic State Machine (`scripts/atlas_core.py`)**: All agent entry points withhold `Q01`–`Q44` answers, `B01`–`B06` `selfCheckQuiz` `answerIndex`, and `PR01`–`M12` `poeLab` `predictAnswerIndex`/`checkAnswerIndex` by default. Premature reveal without `--learner-attempted` is rejected with a policy notice; wrong attempts return misconception diagnostics and remediation nodes (see [`docs/AGENT_GUIDE.md`](AGENT_GUIDE.md)).
+- **Embedded Offline 20-Chapter Reader Modal**: `scripts/build.py` embeds all `20` Markdown chapters (`00`, `PR01`–`PR04`, `B01`–`B06`, `01`–`09`) inside `dist/index.html` for keyboard-accessible in-app reading (Escape-to-close, focus trapping, math-aware pipe-table parsing, allowlisted `<details>`/`<summary>`).
+- **URL Hash Routing & Deep Linking**: View state (active tab including Bridges, selected unit, or active learning path) synchronizes with `window.location.hash` against an explicit ID allowlist before DOM updates.
+- **Strict CSP & Hardened Local Preview (`scripts/serve.py`)**: `dist/index.html` embeds `default-src 'none'` with zero `http:`/`https:` loads; `scripts/serve.py` binds exclusively to `127.0.0.1` with an explicit allowlist and HTTP `403` guard blocking dotfiles, traversal, and directory listings.
+- **Safe Local State Persistence & Bookmarks**: Learner progress, quiz scores, POE lab completions, theme preference, and bookmarks are saved strictly in browser `localStorage` under a versioned namespace with schema-validated JSON import/export.
 
 ---
 
 ## 4. Accessibility Architecture
 
-`math-physics-atlas` is designed to be usable across assistive technologies, keyboards, and diverse visual preferences:
-
-- **Semantic HTML5 Landmarks**: `<header>`, `<nav>`, `<main>`, `<section>`, `<dialog>` / modal ARIA roles, and `<footer>` structure with a skip-to-content link and logical heading hierarchy (`<h1>` -> `<h2>` -> `<h3>`).
-- **Full Keyboard Navigation**: Tab/arrow-key focus management for module tabs, knowledge-graph nodes, quiz radio options, collapsible proof disclosures, chapter reader modal controls, and simulation parameter sliders, with visible focus rings.
-- **ARIA Live Readouts**: Interactive simulation metrics (eigenvalues, Gibbs overshoot percentage, orbital energy drift, tunneling probability, pendulum model bias) expose textual readouts alongside `<canvas>`/`<svg>` plots so numerical results remain accessible to screen readers.
-- **Visual Ergonomics**: High-contrast light and dark color schemes (WCAG AA contrast targets), responsive single-column mobile layout, scalable typography, and `prefers-reduced-motion` support to pause animations when requested by the OS.
+- **Semantic HTML5 Landmarks**: `<header>`, `<nav>`, `<main>`, `<section>`, `<dialog>` / modal ARIA roles (`#chapter-modal` and figure lightbox), and `<footer>` with skip-to-content link and logical heading hierarchy (`<h1>` -> `<h2>` -> `<h3>`).
+- **Full Keyboard Navigation**: Roving `tabindex` on top navigation tabs, focus restoration across modals/graph/quizzes/examples, `PageUp`/`PageDown` stepping on dense lab sliders, and visible focus rings.
+- **ARIA Live Readouts**: All 16 interactive simulation canvases link `aria-describedby="lab-readouts"` so screen readers announce live quantitative outputs alongside visual plots.
+- **Visual Ergonomics**: High-contrast editorial light and dark color schemes (WCAG 2.1 AA text `>= 4.5:1`, UI border `>= 3.0:1`), zero `light-dark()` CSS calls for Safari 15/16 compatibility, responsive mobile layout (`<= 640px`), and dark-mode-safe `@media print` token resets.
 
 ---
 
-## 5. Extending the Atlas (Adding a New Primer or Module)
+## 5. Extending the Atlas (Adding a New Bridge, Primer, or Module)
 
-To add a new Primer (`PR05`) or Core Module (`M13`) cleanly:
+To add a new Bridge (`B07`), Primer (`PR05`), or Core Module (`M13`) cleanly:
 
 1. **Author Content & Data**:
-   - Add the structured entry (including the public intuition hook, 2 independent worked examples, and applicability boundaries) to `data/atlas_content.json`.
-   - Write the matching Markdown chapter in `textbook/primers/` or `textbook/`.
-   - Register concept node(s) in `data/knowledge_graph_nodes.csv`, typed edges in `data/knowledge_graph_edges.csv` (preserving prerequisite DAG acyclicity), and path placement in `data/learning_paths.csv`.
-   - Add authoritative open references to `data/verified_references.csv` if new sources are introduced.
-2. **Maintain Quiz Balance**:
-   - Add balanced diagnostic questions (`L0` for primers; `L1`, `L2`, `L3` for core modules) to both `data/atlas_content.json` and `textbook/08`, keeping overall answer-key counts (`A`/`B`/`C`/`D`) balanced and avoiding length-bias cues.
+   - Add the structured entry to `data/bridge_courses.json` or `data/atlas_content.json` plus a matching guide in `data/lesson_guides.json`.
+   - Write the matching Markdown chapter in `textbook/bridges/`, `textbook/primers/`, or `textbook/`.
+   - Register concept node(s) in `data/knowledge_graph_nodes.csv`, typed edges in `data/knowledge_graph_edges.csv` (preserving `prerequisite ∪ primer_for ∪ bridge_for` DAG acyclicity and tier monotonicity), and path placement in `data/learning_paths.csv`.
+   - If adding any visual asset, verify strict third-party license compatibility (`Public domain`, `CC0`, or `CC BY 2.0/2.5/3.0/4.0` — never `SA`/`NC`/`ND`/`GFDL`/`Fair`/`Copyrighted`), register exact size & SHA-256 in `data/media_manifest.json`, and tabulate provenance in `SOURCES_AND_LICENSES.md`.
+2. **Maintain Quiz & Anti-Spoiler Balance**:
+   - Keep `Q01`–`Q44` tier/key balance and update `data/tutor_hints.json` & `textbook/08` if adding diagnostic items; ensure Agent interfaces strip all answer keys by default.
 3. **Add Interactive Kernel & Tests**:
-   - Implement the simulation kernel under `src/js/` with bounded numerical parameters and accessible text readouts.
-   - Add independent SymPy/SciPy/NumPy verification cases in `tests/verify_math_physics.py` and `tests/verify_html_app.py`.
+   - Add independent SymPy/SciPy/NumPy verification cases in `tests/verify_math_physics.py`, graph/path checks in `tests/verify_atlas_graph.py`, and HTML/agent/media checks in `tests/verify_html_app.py`, `tests/verify_agent_interfaces.py`, and `tests/verify_release_hygiene.py`.
 4. **Rebuild & Verify**:
-   - Run `make build && make check-build && make test && make examples && make release` and verify zero errors before committing.
+   - Run `make build && make check-build && make test && make examples && make release` and confirm zero errors before committing.

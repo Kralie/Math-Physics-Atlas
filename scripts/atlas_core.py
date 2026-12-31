@@ -32,7 +32,7 @@ TIER_ORDER: Dict[str, int] = {"L0": 0, "L1": 1, "L2": 2, "L3": 3}
 VALID_DOMAINS: Tuple[str, ...] = ("math", "physics", "measurement", "primer", "bridge")
 OPTION_LETTERS: Tuple[str, ...] = ("A", "B", "C", "D")
 PREREQ_EDGE_TYPES_CORE: Set[str] = {"prerequisite"}
-PREREQ_EDGE_TYPES_WITH_PRIMERS: Set[str] = {"prerequisite", "primer_for"}
+PREREQ_EDGE_TYPES_WITH_PRIMERS: Set[str] = {"prerequisite", "primer_for", "bridge_for"}
 
 CHAPTER_SORT_KEYS: Dict[str, Tuple[int, str]] = {
     "00": (0, "00"),
@@ -40,6 +40,12 @@ CHAPTER_SORT_KEYS: Dict[str, Tuple[int, str]] = {
     "PR02": (2, "PR02"),
     "PR03": (3, "PR03"),
     "PR04": (4, "PR04"),
+    "B01": (5, "B01"),
+    "B02": (6, "B02"),
+    "B03": (7, "B03"),
+    "B04": (8, "B04"),
+    "B05": (9, "B05"),
+    "B06": (10, "B06"),
 }
 
 
@@ -189,6 +195,9 @@ def _chapter_id_from_path(rel_posix: str) -> str:
     m_pr = re.match(r"^(PR\d{2})_", name)
     if m_pr:
         return m_pr.group(1)
+    m_br = re.match(r"^(B\d{2})_", name)
+    if m_br:
+        return m_br.group(1)
     m_num = re.match(r"^(\d{2})_", name)
     if m_num:
         return m_num.group(1)
@@ -198,8 +207,11 @@ def _chapter_id_from_path(rel_posix: str) -> str:
 def _chapter_sort_key(ch_id: str) -> Tuple[int, str]:
     if ch_id in CHAPTER_SORT_KEYS:
         return CHAPTER_SORT_KEYS[ch_id]
+    m_br = re.fullmatch(r"B(\d{2})", ch_id)
+    if m_br:
+        return (4 + int(m_br.group(1)), ch_id)
     if ch_id.isdigit():
-        return (10 + int(ch_id), ch_id)
+        return (20 + int(ch_id), ch_id)
     return (99, ch_id)
 
 
@@ -224,6 +236,27 @@ class AtlasEngine:
         else:
             self.hints_doc = {"schemaVersion": "1.0.0", "items": []}
 
+        bridges_path = self.data_dir / "bridge_courses.json"
+        if bridges_path.is_file():
+            with bridges_path.open("r", encoding="utf-8") as f:
+                self.bridges_doc: Dict[str, Any] = json.load(f)
+        else:
+            self.bridges_doc = {"schemaVersion": "2.0.0", "bridges": []}
+
+        lesson_guides_path = self.data_dir / "lesson_guides.json"
+        if lesson_guides_path.is_file():
+            with lesson_guides_path.open("r", encoding="utf-8") as f:
+                self.lesson_guides_doc: Dict[str, Any] = json.load(f)
+        else:
+            self.lesson_guides_doc = {"schemaVersion": "2.0.0", "unitCount": 0, "units": {}}
+
+        media_path = self.data_dir / "media_manifest.json"
+        if media_path.is_file():
+            with media_path.open("r", encoding="utf-8") as f:
+                self.media_doc: Dict[str, Any] = json.load(f)
+        else:
+            self.media_doc = {"schemaVersion": "2.0.0", "count": 0, "totalBytes": 0, "items": []}
+
         self.nodes: List[Dict[str, str]] = _read_csv(self.data_dir / "knowledge_graph_nodes.csv")
         self.edges: List[Dict[str, str]] = _read_csv(self.data_dir / "knowledge_graph_edges.csv")
         self.path_rows: List[Dict[str, str]] = _read_csv(self.data_dir / "learning_paths.csv")
@@ -231,9 +264,18 @@ class AtlasEngine:
 
         # Primary lookup indices
         self.node_by_id: Dict[str, Dict[str, str]] = {n["node_id"]: n for n in self.nodes}
+        self.bridges: List[Dict[str, Any]] = list(self.bridges_doc.get("bridges", []))
+        self.bridge_by_id: Dict[str, Dict[str, Any]] = {b["id"]: b for b in self.bridges}
         self.module_by_id: Dict[str, Dict[str, Any]] = {m["id"]: m for m in self.content.get("modules", [])}
         self.primer_by_id: Dict[str, Dict[str, Any]] = {p["id"]: p for p in self.content.get("primers", [])}
-        self.unit_by_id: Dict[str, Dict[str, Any]] = {**self.primer_by_id, **self.module_by_id}
+        self.unit_by_id: Dict[str, Dict[str, Any]] = {
+            **self.bridge_by_id,
+            **self.primer_by_id,
+            **self.module_by_id,
+        }
+        self.lesson_guides_by_id: Dict[str, Dict[str, Any]] = dict(self.lesson_guides_doc.get("units", {}))
+        self.media_items: List[Dict[str, Any]] = list(self.media_doc.get("items", []))
+        self.media_by_id: Dict[str, Dict[str, Any]] = {m["id"]: m for m in self.media_items}
         self.quiz_by_id: Dict[str, Dict[str, Any]] = {q["id"]: q for q in self.content.get("quizzes", [])}
         self.hint_by_quiz: Dict[str, Dict[str, Any]] = {
             h["quiz_id"]: h for h in self.hints_doc.get("items", [])
@@ -300,6 +342,9 @@ class AtlasEngine:
             primers_dir = self.textbook_dir / "primers"
             if primers_dir.is_dir():
                 candidates.extend(sorted(primers_dir.glob("*.md")))
+            bridges_dir = self.textbook_dir / "bridges"
+            if bridges_dir.is_dir():
+                candidates.extend(sorted(bridges_dir.glob("*.md")))
         chapters: List[Dict[str, Any]] = []
         for path in candidates:
             rel = path.relative_to(self.repo_root).as_posix()
@@ -321,6 +366,132 @@ class AtlasEngine:
         return chapters
 
     # ------------------------------------------------------------------
+    # Internal Anti-Spoiler & Media Helpers
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _serialize_media_item(item: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "id": item["id"],
+            "source_type": item.get("source_type", ""),
+            "local_path": item.get("local_path", ""),
+            "mime": item.get("mime", ""),
+            "license": item.get("license", ""),
+            "license_url": item.get("license_url", ""),
+            "author": item.get("author", ""),
+            "source_url": item.get("source_url", ""),
+            "units": list(item.get("units", [])),
+            "role": item.get("role", ""),
+            "width": item.get("width"),
+            "height": item.get("height"),
+            "bytes": item.get("bytes"),
+            "caption_zh": item.get("caption_zh", ""),
+            "observation_points_zh": list(item.get("observation_points_zh", [])),
+        }
+
+    def _resolve_figures(self, figure_ids: Sequence[str]) -> List[Dict[str, Any]]:
+        resolved: List[Dict[str, Any]] = []
+        for fid in figure_ids:
+            item = self.media_by_id.get(fid)
+            if item is not None:
+                resolved.append(self._serialize_media_item(item))
+        return resolved
+
+    @staticmethod
+    def _sanitize_poe_lab(
+        poe_lab: Dict[str, Any],
+        include_poe_answers: bool = False,
+        strict_predict_first: bool = False,
+    ) -> Dict[str, Any]:
+        spoiler_keys = {
+            "predictAnswerIndex",
+            "predictExplanation",
+            "predictRationale",
+            "checkQuestion",
+            "checkOptions",
+            "checkChoices",
+            "checkAnswerIndex",
+            "checkExplanation",
+            "checkRationale",
+            "explainSynthesis",
+        }
+        out: Dict[str, Any] = {}
+        for k, v in poe_lab.items():
+            if not include_poe_answers and k in spoiler_keys:
+                continue
+            if k == "presets" and isinstance(v, list):
+                cleaned_presets: List[Dict[str, Any]] = []
+                for preset in v:
+                    if isinstance(preset, dict):
+                        if include_poe_answers:
+                            cleaned_presets.append(dict(preset))
+                        else:
+                            cleaned_presets.append(
+                                {pk: pv for pk, pv in preset.items() if pk != "hint"}
+                            )
+                    else:
+                        cleaned_presets.append(preset)
+                out[k] = cleaned_presets
+            else:
+                out[k] = v
+        hide_observe = bool(strict_predict_first) and not bool(include_poe_answers)
+        if hide_observe:
+            out["observePrompts"] = []
+        out["answers_revealed"] = bool(include_poe_answers)
+        out["explain_redacted"] = not bool(include_poe_answers)
+        out["preset_hints_redacted"] = not bool(include_poe_answers)
+        out["check_redacted"] = not bool(include_poe_answers)
+        out["observe_redacted"] = hide_observe
+        if not include_poe_answers:
+            out["poe_redaction_note"] = (
+                "Anti-spoiler guard active: predictAnswerIndex, predictExplanation, checkQuestion, "
+                "checkOptions, checkAnswerIndex, checkExplanation, explainSynthesis, and presets[].hint "
+                "are hidden by default"
+                + (" (and observePrompts + post-lab derivations/examples are withheld in strict_predict_first mode)" if hide_observe else "")
+                + "; pass include_poe_answers=true only after the learner completes Predict -> Operate -> Observe."
+            )
+        return out
+
+    def _build_sanitized_lesson_guide(
+        self,
+        uid: str,
+        include_poe_answers: bool = False,
+        strict_predict_first: bool = False,
+    ) -> Optional[Dict[str, Any]]:
+        raw = self.lesson_guides_by_id.get(uid)
+        if not raw:
+            return None
+        fig_ids = list(raw.get("figureIds", []))
+        has_poe = isinstance(raw.get("poeLab"), dict)
+        redact_post_lab = bool(strict_predict_first) and has_poe and not bool(include_poe_answers)
+        guide: Dict[str, Any] = {
+            "readingTime": raw.get("readingTime", ""),
+            "hsEntryStory": raw.get("hsEntryStory", ""),
+            "prerequisites": list(raw.get("prerequisites", [])),
+            "symbolGlossary": list(raw.get("symbolGlossary", [])),
+            "ladderSteps": list(raw.get("ladderSteps", [])),
+            "zeroSkipDerivations": [] if redact_post_lab else list(raw.get("zeroSkipDerivations", [])),
+            "conditionsAndCounterexamples": [] if redact_post_lab else list(raw.get("conditionsAndCounterexamples", [])),
+            "workedExamples": [] if redact_post_lab else list(raw.get("workedExamples", [])),
+            "figureIds": fig_ids,
+            "figures": self._resolve_figures(fig_ids),
+            "post_lab_redacted": redact_post_lab,
+        }
+        if redact_post_lab:
+            guide["withheld_counts"] = {
+                "zeroSkipDerivations": len(raw.get("zeroSkipDerivations", [])),
+                "conditionsAndCounterexamples": len(raw.get("conditionsAndCounterexamples", [])),
+                "workedExamples": len(raw.get("workedExamples", [])),
+            }
+        if has_poe:
+            guide["poeLab"] = self._sanitize_poe_lab(
+                raw["poeLab"],
+                include_poe_answers=include_poe_answers,
+                strict_predict_first=strict_predict_first,
+            )
+        return guide
+
+    # ------------------------------------------------------------------
     # Public Query API (all JSON-serializable, spoiler-free by default)
     # ------------------------------------------------------------------
 
@@ -328,7 +499,7 @@ class AtlasEngine:
         """Return compact machine-readable curriculum catalog (zero quiz answers)."""
         return {
             "version": self.version,
-            "schema_version": "1.0.0",
+            "schema_version": "2.0.0",
             "title": self.content.get("projectTitle", "数学物理知识图谱与交互教材"),
             "title_en": self.content.get("meta", {}).get(
                 "titleEn", "Math-Physics Interactive Knowledge Atlas & Open Textbook"
@@ -344,12 +515,16 @@ class AtlasEngine:
                 "rule": (
                     "Tutoring agents must present questions without solutions, elicit learner "
                     "attempts first, diagnose misconceptions, escalate hints from Tier 1 to Tier 3, "
-                    "and never complete graded assignments on the learner's behalf."
+                    "withhold bridge self-check and POE lab answers by default, and never complete "
+                    "graded assignments on the learner's behalf."
                 ),
             },
             "counts": {
+                "bridges": len(self.bridge_by_id),
                 "primers": len(self.primer_by_id),
                 "modules": len(self.module_by_id),
+                "lesson_guides": len(self.lesson_guides_by_id),
+                "media": len(self.media_items),
                 "nodes": len(self.nodes),
                 "edges": len(self.edges),
                 "learning_paths": len(self.paths_by_id),
@@ -358,6 +533,9 @@ class AtlasEngine:
                 "textbook_chapters": len(self.chapters),
                 "verified_references": len(self.references),
             },
+            "lesson_guides_count": len(self.lesson_guides_by_id),
+            "media_count": len(self.media_items),
+            "bridges": self.list_bridges()["bridges"],
             "primers": [
                 {
                     "id": p["id"],
@@ -410,6 +588,110 @@ class AtlasEngine:
             ],
         }
 
+    def list_units(self) -> Dict[str, Any]:
+        """List all curriculum units (6 bridges, 4 primers, 12 modules) with guide/media counts."""
+        cat = self.get_catalog()
+        return {
+            "counts": {
+                "bridges": len(self.bridge_by_id),
+                "primers": len(self.primer_by_id),
+                "modules": len(self.module_by_id),
+                "lesson_guides_count": len(self.lesson_guides_by_id),
+                "media_count": len(self.media_items),
+            },
+            "lesson_guides_count": len(self.lesson_guides_by_id),
+            "media_count": len(self.media_items),
+            "bridges": cat["bridges"],
+            "primers": cat["primers"],
+            "modules": cat["modules"],
+        }
+
+    def list_bridges(self) -> Dict[str, Any]:
+        """List all high-school bridge micro-courses (B01..B06) without quiz answers."""
+        items = [
+            {
+                "id": b["id"],
+                "title": b["title"],
+                "titleEn": b.get("titleEn", ""),
+                "tier": b.get("tier", "L0"),
+                "readMinutes": b.get("readMinutes", 10),
+                "hsStartingPoint": b.get("hsStartingPoint", ""),
+                "unlocksModules": list(b.get("unlocksModules", [])),
+                "docPath": b.get("docPath", ""),
+                "figureIds": list(b.get("figureIds", [])),
+                "selfCheckCount": len(b.get("selfCheckQuiz", [])),
+            }
+            for b in self.bridges
+        ]
+        return {"count": len(items), "bridges": items}
+
+    def get_bridge(self, bridge_id: str, include_answers: bool = False) -> Dict[str, Any]:
+        """Retrieve a full high-school bridge micro-course (spoiler-free selfCheckQuiz by default)."""
+        bid = _normalize_id(bridge_id)
+        if bid not in self.bridge_by_id:
+            raise AtlasError(
+                "BRIDGE_NOT_FOUND",
+                f"Unknown bridge course ID: {bridge_id!r} (expected B01..B06).",
+                {"valid_bridge_ids": sorted(self.bridge_by_id.keys())},
+            )
+        b = self.bridge_by_id[bid]
+        fig_ids = list(b.get("figureIds", []))
+        sanitized_quiz: List[Dict[str, Any]] = []
+        for q in b.get("selfCheckQuiz", []):
+            item: Dict[str, Any] = {
+                "id": q["id"],
+                "prompt": q["prompt"],
+                "choices": list(q.get("choices", [])),
+                "answer_revealed": bool(include_answers),
+            }
+            if include_answers:
+                ans_idx = int(q["answerIndex"])
+                item["answerIndex"] = ans_idx
+                item["answer_letter"] = OPTION_LETTERS[ans_idx]
+                item["explanation"] = q.get("explanation", "")
+            sanitized_quiz.append(item)
+
+        return {
+            "id": b["id"],
+            "title": b["title"],
+            "titleEn": b.get("titleEn", ""),
+            "tier": b.get("tier", "L0"),
+            "domain": b.get("domain", "桥接短课"),
+            "readMinutes": b.get("readMinutes", 10),
+            "docPath": b.get("docPath", ""),
+            "hsStartingPoint": b.get("hsStartingPoint", ""),
+            "unlocksModules": list(b.get("unlocksModules", [])),
+            "publicHook": b.get("publicHook", ""),
+            "intuition": b.get("intuition", ""),
+            "symbolGlossary": list(b.get("symbolGlossary", [])),
+            "coreConcepts": list(b.get("coreConcepts", [])),
+            "zeroSkipDerivations": list(b.get("zeroSkipDerivations", [])),
+            "workedExamples": list(b.get("workedExamples", [])),
+            "pitfalls": list(b.get("pitfalls", [])),
+            "figureIds": fig_ids,
+            "figures": self._resolve_figures(fig_ids),
+            "selfCheckCount": len(sanitized_quiz),
+            "selfCheckQuiz": sanitized_quiz,
+            "answers_revealed": bool(include_answers),
+        }
+
+    def list_media(self, unit_id: Optional[str] = None) -> Dict[str, Any]:
+        """List verified visual assets, optionally filtered by unit ID (B01..B06, PR01..PR04, M01..M12)."""
+        uid = _normalize_id(unit_id) if unit_id else None
+        if uid and uid not in self.unit_by_id:
+            raise AtlasError(
+                "UNIT_NOT_FOUND",
+                f"Unknown unit ID: {unit_id!r}.",
+                {"valid_unit_ids": sorted(self.unit_by_id.keys())},
+            )
+        items: List[Dict[str, Any]] = []
+        for raw in self.media_items:
+            units = [u.upper() for u in raw.get("units", [])]
+            if uid and uid not in units:
+                continue
+            items.append(self._serialize_media_item(raw))
+        return {"count": len(items), "unit_filter": uid, "items": items}
+
     def search(
         self,
         query: str,
@@ -418,13 +700,13 @@ class AtlasEngine:
         tier: Optional[str] = None,
         limit: int = 10,
     ) -> Dict[str, Any]:
-        """Search nodes, modules, primers, spoiler-free quizzes, chapters, and references."""
+        """Search nodes, modules, primers, bridges, spoiler-free quizzes, chapters, references, and media."""
         q_clean = query.strip() if isinstance(query, str) else ""
         if not q_clean:
             raise AtlasError("EMPTY_QUERY", "Search query must be a non-empty string.")
         limit = _require_int(limit, "limit", 1, 50, "INVALID_LIMIT")
 
-        allowed_types = {"node", "module", "primer", "quiz", "chapter", "reference"}
+        allowed_types = {"node", "module", "primer", "bridge", "quiz", "chapter", "reference", "media"}
         if types is not None:
             if isinstance(types, str) or not isinstance(types, (list, tuple, set)):
                 raise AtlasError("INVALID_TYPE", "types must be a list of entity type names.")
@@ -490,9 +772,17 @@ class AtlasEngine:
                     continue
                 if tier_filter and m["tier"].upper() != tier_filter:
                     continue
+                guide = self.lesson_guides_by_id.get(m["id"], {})
+                gloss_txt = " ".join(
+                    f"{g.get('symbol', '')} {g.get('name', '')} {g.get('plainMeaning', '')} {g.get('hsAnalogy', '')}"
+                    for g in guide.get("symbolGlossary", [])
+                )
                 primary = f"{m['id']} {m['title']} {m.get('enTitle', '')}"
                 eq_text = " ".join(e.get("label", "") + " " + e.get("expr", "") for e in m.get("coreEquations", []))
-                secondary = f"{m.get('publicHook', '')} {m.get('intuition', '')} {eq_text}"
+                secondary = (
+                    f"{m.get('publicHook', '')} {m.get('intuition', '')} {eq_text} "
+                    f"{guide.get('hsEntryStory', '')} {gloss_txt}"
+                )
                 sc = _score_text(q_lower, tokens, primary, secondary)
                 if sc > 0:
                     hits.append(
@@ -515,8 +805,16 @@ class AtlasEngine:
                     continue
                 if tier_filter and p["tier"].upper() != tier_filter:
                     continue
+                guide = self.lesson_guides_by_id.get(p["id"], {})
+                gloss_txt = " ".join(
+                    f"{g.get('symbol', '')} {g.get('name', '')} {g.get('plainMeaning', '')} {g.get('hsAnalogy', '')}"
+                    for g in guide.get("symbolGlossary", [])
+                )
                 primary = f"{p['id']} {p['title']} {p.get('titleEn', '')}"
-                secondary = f"{p.get('publicHook', '')} {p.get('intuition', '')}"
+                secondary = (
+                    f"{p.get('publicHook', '')} {p.get('intuition', '')} "
+                    f"{guide.get('hsEntryStory', '')} {gloss_txt}"
+                )
                 sc = _score_text(q_lower, tokens, primary, secondary)
                 if sc > 0:
                     hits.append(
@@ -529,6 +827,44 @@ class AtlasEngine:
                             "tier": p["tier"],
                             "snippet": p.get("publicHook", ""),
                             "doc_path": p["docPath"],
+                            "score": sc,
+                        }
+                    )
+
+        if "bridge" in target_types:
+            for b in self.bridges:
+                b_dom = b.get("domain", "桥接短课")
+                if dom_filter and b_dom.lower() != dom_filter:
+                    continue
+                if tier_filter and b.get("tier", "L0").upper() != tier_filter:
+                    continue
+                # Anti-spoiler: never index selfCheckQuiz answerIndex or explanation!
+                gloss_txt = " ".join(
+                    f"{g.get('symbol', '')} {g.get('name', '')} {g.get('plainMeaning', '')} {g.get('hsAnalogy', '')}"
+                    for g in b.get("symbolGlossary", [])
+                )
+                concept_txt = " ".join(
+                    f"{c.get('title', '')} {c.get('plainExplanation', '')} {c.get('formula', '')}"
+                    for c in b.get("coreConcepts", [])
+                )
+                primary = f"{b['id']} {b['title']} {b.get('titleEn', '')}"
+                secondary = (
+                    f"{b.get('hsStartingPoint', '')} {b.get('publicHook', '')} "
+                    f"{b.get('intuition', '')} {gloss_txt} {concept_txt}"
+                )
+                sc = _score_text(q_lower, tokens, primary, secondary)
+                if sc > 0:
+                    hits.append(
+                        {
+                            "type": "bridge",
+                            "id": b["id"],
+                            "title": b["title"],
+                            "title_en": b.get("titleEn", ""),
+                            "domain": b_dom,
+                            "tier": b.get("tier", "L0"),
+                            "snippet": b.get("hsStartingPoint", "") or b.get("publicHook", ""),
+                            "unlocks_modules": list(b.get("unlocksModules", [])),
+                            "doc_path": b.get("docPath", ""),
                             "score": sc,
                         }
                     )
@@ -597,6 +933,29 @@ class AtlasEngine:
                             "authors_or_org": r["authors_or_org"],
                             "covered_modules": r["covered_modules"].split(";"),
                             "url_or_doi": r["url_or_doi"],
+                            "score": sc,
+                        }
+                    )
+
+        if "media" in target_types and not dom_filter and not tier_filter:
+            for m_item in self.media_items:
+                units_str = " ".join(m_item.get("units", []))
+                primary = f"{m_item['id']} {units_str} {m_item.get('caption_zh', '')}"
+                secondary = " ".join(m_item.get("observation_points_zh", [])) + " " + m_item.get("author", "")
+                sc = _score_text(q_lower, tokens, primary, secondary)
+                if sc > 0:
+                    if target_types != {"media"}:
+                        sc = round(sc * 0.45, 3)
+                    cap = m_item.get("caption_zh", "")
+                    hits.append(
+                        {
+                            "type": "media",
+                            "id": m_item["id"],
+                            "title": cap[:96] + ("..." if len(cap) > 96 else ""),
+                            "units": list(m_item.get("units", [])),
+                            "local_path": m_item.get("local_path", ""),
+                            "source_type": m_item.get("source_type", ""),
+                            "license": m_item.get("license", ""),
                             "score": sc,
                         }
                     )
@@ -825,13 +1184,19 @@ class AtlasEngine:
             ),
         }
 
-    def get_lesson(self, unit_id: str, section: str = "summary") -> Dict[str, Any]:
-        """Retrieve layered concept lesson for a module (M01..M12) or primer (PR01..PR04)."""
+    def get_lesson(
+        self,
+        unit_id: str,
+        section: str = "summary",
+        include_poe_answers: bool = False,
+        strict_predict_first: bool = False,
+    ) -> Dict[str, Any]:
+        """Retrieve layered concept lesson for a module (M01..M12), primer (PR01..PR04), or bridge (B01..B06)."""
         uid = _normalize_id(unit_id)
         if uid not in self.unit_by_id:
             raise AtlasError(
                 "UNIT_NOT_FOUND",
-                f"Unknown module/primer ID: {unit_id!r}.",
+                f"Unknown module/primer/bridge ID: {unit_id!r}.",
                 {"valid_ids": sorted(self.unit_by_id.keys())},
             )
         sec = section.strip().lower()
@@ -843,7 +1208,101 @@ class AtlasEngine:
             )
 
         u = self.unit_by_id[uid]
+        is_bridge = uid in self.bridge_by_id
         is_primer = uid in self.primer_by_id
+
+        if is_bridge:
+            bridge_full = self.get_bridge(uid, include_answers=include_poe_answers)
+            equations = [
+                {
+                    "label": c.get("title", ""),
+                    "expr": c.get("formula", ""),
+                    "meaning": c.get("plainExplanation", ""),
+                    "sanity_check": c.get("sanityCheck", ""),
+                }
+                for c in bridge_full["coreConcepts"]
+            ]
+            deriv_steps = [
+                f"{d.get('title', '')} — Step {st.get('step', '')}: {st.get('action', '')} ({st.get('math', '')})"
+                for d in bridge_full["zeroSkipDerivations"]
+                for st in d.get("steps", [])
+            ]
+            connections = {
+                "unlocks_modules": bridge_full["unlocksModules"],
+                "hs_starting_point": bridge_full["hsStartingPoint"],
+            }
+            base: Dict[str, Any] = {
+                "unit_id": uid,
+                "kind": "bridge",
+                "title": bridge_full["title"],
+                "title_en": bridge_full["titleEn"],
+                "domain": bridge_full["domain"],
+                "tier": bridge_full["tier"],
+                "read_minutes": bridge_full["readMinutes"],
+                "doc_path": bridge_full["docPath"],
+                "section": sec,
+                "node_ids": list(self.nodes_by_unit.get(uid, [])),
+                "quiz_ids": list(self.quizzes_by_unit.get(uid, [])),
+            }
+            if sec == "summary":
+                base.update(
+                    {
+                        "hs_starting_point": bridge_full["hsStartingPoint"],
+                        "unlocks_modules": bridge_full["unlocksModules"],
+                        "public_hook": bridge_full["publicHook"],
+                        "intuition": bridge_full["intuition"],
+                        "core_equations": equations,
+                        "symbol_glossary": bridge_full["symbolGlossary"],
+                        "figures": bridge_full["figures"],
+                        "pitfall_count": len(bridge_full["pitfalls"]),
+                        "example_count": len(bridge_full["workedExamples"]),
+                        "derivation_step_count": len(deriv_steps),
+                        "self_check_quiz": bridge_full["selfCheckQuiz"],
+                    }
+                )
+            elif sec == "intuition":
+                base.update(
+                    {
+                        "hs_starting_point": bridge_full["hsStartingPoint"],
+                        "public_hook": bridge_full["publicHook"],
+                        "intuition": bridge_full["intuition"],
+                    }
+                )
+            elif sec == "derivations":
+                base.update(
+                    {
+                        "core_equations": equations,
+                        "derivation_steps": deriv_steps,
+                        "zero_skip_derivations": bridge_full["zeroSkipDerivations"],
+                    }
+                )
+            elif sec == "examples":
+                base["worked_examples"] = bridge_full["workedExamples"]
+            elif sec == "pitfalls":
+                base["pitfalls"] = bridge_full["pitfalls"]
+            elif sec == "connections":
+                base["connections"] = connections
+                base["prereq_summary"] = self.get_prerequisites(uid)["direct_prerequisite_ids"]
+            elif sec == "all":
+                base.update(
+                    {
+                        "hs_starting_point": bridge_full["hsStartingPoint"],
+                        "unlocks_modules": bridge_full["unlocksModules"],
+                        "public_hook": bridge_full["publicHook"],
+                        "intuition": bridge_full["intuition"],
+                        "symbol_glossary": bridge_full["symbolGlossary"],
+                        "core_equations": equations,
+                        "derivation_steps": deriv_steps,
+                        "zero_skip_derivations": bridge_full["zeroSkipDerivations"],
+                        "worked_examples": bridge_full["workedExamples"],
+                        "pitfalls": bridge_full["pitfalls"],
+                        "connections": connections,
+                        "figures": bridge_full["figures"],
+                        "self_check_quiz": bridge_full["selfCheckQuiz"],
+                    }
+                )
+            return base
+
         equations = u.get("keyFormulas", []) if is_primer else u.get("coreEquations", [])
         examples = [u["workedExample"]] if (is_primer and u.get("workedExample")) else u.get("workedExamples", [])
         connections = (
@@ -852,7 +1311,7 @@ class AtlasEngine:
             else u.get("connections", {})
         )
 
-        base: Dict[str, Any] = {
+        base = {
             "unit_id": uid,
             "kind": "primer" if is_primer else "module",
             "title": u["title"],
@@ -866,18 +1325,49 @@ class AtlasEngine:
             "quiz_ids": list(self.quizzes_by_unit.get(uid, [])),
         }
 
+        lesson_guide = self._build_sanitized_lesson_guide(
+            uid,
+            include_poe_answers=include_poe_answers,
+            strict_predict_first=strict_predict_first,
+        )
+        post_lab_redacted = bool(
+            strict_predict_first
+            and not include_poe_answers
+            and lesson_guide is not None
+            and isinstance(lesson_guide.get("poeLab"), dict)
+        )
+        base["strict_predict_first"] = bool(strict_predict_first)
+        base["post_lab_redacted"] = post_lab_redacted
+        if post_lab_redacted:
+            base["core_equations_count"] = len(equations)
+            base["strict_predict_note"] = (
+                "Strict Predict-First guard active: post-lab core_equations, derivation_steps, "
+                "zeroSkipDerivations, conditionsAndCounterexamples, workedExamples/worked_examples, "
+                "applicability, pitfalls, and observePrompts are withheld until Step 1 Predict is "
+                "completed. Re-call with include_poe_answers=true (post-prediction) or "
+                "strict_predict_first=false (free self-study browsing) for complete derivations."
+            )
+
+        vis_equations = [] if post_lab_redacted else equations
+        vis_derivs = [] if post_lab_redacted else u.get("derivationSteps", [])
+        vis_examples = [] if post_lab_redacted else examples
+        vis_app = [] if post_lab_redacted else u.get("applicability", [])
+        vis_pitfalls = [] if post_lab_redacted else u.get("pitfalls", [])
+
         if sec == "summary":
             base.update(
                 {
                     "public_hook": u.get("publicHook", ""),
                     "intuition": u.get("intuition", ""),
-                    "core_equations": equations,
-                    "applicability": u.get("applicability", []),
+                    "core_equations": vis_equations,
+                    "applicability": vis_app,
                     "pitfall_count": len(u.get("pitfalls", [])),
                     "example_count": len(examples),
                     "derivation_step_count": len(u.get("derivationSteps", [])),
                 }
             )
+            if lesson_guide is not None:
+                base["lesson_guide"] = lesson_guide
         elif sec == "intuition":
             base.update(
                 {
@@ -888,15 +1378,15 @@ class AtlasEngine:
         elif sec == "derivations":
             base.update(
                 {
-                    "core_equations": equations,
-                    "derivation_steps": u.get("derivationSteps", []),
-                    "applicability": u.get("applicability", []),
+                    "core_equations": vis_equations,
+                    "derivation_steps": vis_derivs,
+                    "applicability": vis_app,
                 }
             )
         elif sec == "examples":
-            base["worked_examples"] = examples
+            base["worked_examples"] = vis_examples
         elif sec == "pitfalls":
-            base["pitfalls"] = u.get("pitfalls", [])
+            base["pitfalls"] = vis_pitfalls
         elif sec == "connections":
             base["connections"] = connections
             base["prereq_summary"] = self.get_prerequisites(uid)["direct_prerequisite_ids"]
@@ -905,22 +1395,73 @@ class AtlasEngine:
                 {
                     "public_hook": u.get("publicHook", ""),
                     "intuition": u.get("intuition", ""),
-                    "core_equations": equations,
-                    "derivation_steps": u.get("derivationSteps", []),
-                    "worked_examples": examples,
-                    "applicability": u.get("applicability", []),
-                    "pitfalls": u.get("pitfalls", []),
+                    "core_equations": vis_equations,
+                    "derivation_steps": vis_derivs,
+                    "worked_examples": vis_examples,
+                    "applicability": vis_app,
+                    "pitfalls": vis_pitfalls,
                     "connections": connections,
                 }
             )
+            if lesson_guide is not None:
+                base["lesson_guide"] = lesson_guide
         return base
+
+    def get_unit(
+        self,
+        unit_id: str,
+        section: str = "all",
+        include_poe_answers: bool = False,
+        include_answers: bool = False,
+        strict_predict_first: bool = False,
+    ) -> Dict[str, Any]:
+        """Retrieve any curriculum unit: bridge (B01..B06), primer (PR01..PR04), or module (M01..M12).
+
+        For bridges, delegates to get_bridge() (spoiler-free unless include_answers=True).
+        For primers and modules, attaches the full sanitized zero-skip lesson_guide
+        (with POE lab answers stripped unless include_poe_answers=True).
+        """
+        uid = _normalize_id(unit_id)
+        if uid in self.bridge_by_id:
+            return self.get_bridge(uid, include_answers=include_answers)
+        payload = self.get_lesson(
+            uid,
+            section=section,
+            include_poe_answers=include_poe_answers,
+            strict_predict_first=strict_predict_first,
+        )
+        if "lesson_guide" not in payload:
+            guide = self._build_sanitized_lesson_guide(
+                uid,
+                include_poe_answers=include_poe_answers,
+                strict_predict_first=strict_predict_first,
+            )
+            if guide is not None:
+                payload["lesson_guide"] = guide
+        return payload
 
     def _visible_chapter_view(
         self, chap: Dict[str, Any], allow_solutions: bool
     ) -> Tuple[List[Dict[str, Any]], str, bool]:
         """Return (visible_sections, visible_text, solutions_redacted) for a chapter."""
         full_text: str = chap["_text"]
-        if chap["chapter_id"] != "08" or allow_solutions:
+        cid = chap["chapter_id"]
+        if allow_solutions:
+            return chap["sections"], full_text, False
+
+        if cid in {"B01", "B02", "B03", "B04", "B05", "B06"}:
+            placeholder = (
+                "> [ANTI-SPOILER REDACTED: 自测题答案与分步解析默认隐藏；请引导学习者先独立作答，"
+                "再在尝试后使用 include_solutions=true & learner_attempted=true 或 bridge 工具核对解析。]"
+            )
+            details_re = re.compile(r"<details\b[^>]*>.*?</details>", flags=re.S | re.I)
+            safe_text, n_redacted = details_re.subn(placeholder, full_text)
+            if n_redacted == 0:
+                return chap["sections"], full_text, False
+            visible_sections = _parse_markdown_sections(safe_text)
+            return visible_sections, safe_text, True
+
+        if cid != "08":
             return chap["sections"], full_text, False
 
         appendix_sec = next(
@@ -949,7 +1490,7 @@ class AtlasEngine:
         include_solutions: bool = False,
         learner_attempted: bool = False,
     ) -> Dict[str, Any]:
-        """Retrieve textbook chapter outline and bounded Markdown slice (token-budget safe, Ch.08 anti-spoiler)."""
+        """Retrieve textbook chapter outline and bounded Markdown slice (token-budget safe, Ch.08 & B01-B06 anti-spoiler)."""
         max_chars = _require_int(max_chars, "max_chars", 200, 30000, "INVALID_MAX_CHARS")
         offset = _require_int(offset, "offset", 0, 10_000_000, "INVALID_OFFSET")
 
@@ -1014,11 +1555,16 @@ class AtlasEngine:
                 hidden_secs = [s for s in chap["sections"] if s["index"] not in visible_ids]
                 hits_hidden = any(_score_text(sq, sq_tokens, s["title"]) > 0 for s in hidden_secs)
                 if hits_hidden or any(k in sq for k in ("全解", "解析附录", "标准答案", "solution", "answer")):
+                    redacted_label = (
+                        "Chapter 08 solutions appendix is"
+                        if chap["chapter_id"] == "08"
+                        else f"Bridge chapter {chap['chapter_id']} self-check solutions are"
+                    )
                     raise AtlasError(
                         "SOLUTION_REDACTED",
-                        "Chapter 08 solutions appendix is redacted by default to prevent answer spoilers. "
+                        f"{redacted_label} redacted by default to prevent answer spoilers. "
                         "Provide include_solutions=true AND learner_attempted=true after learner engagement, "
-                        "or use quiz/check/hint tools.",
+                        "or use quiz/check/hint/bridge tools.",
                         {"chapter_id": chap["chapter_id"]},
                     )
 
@@ -1066,15 +1612,15 @@ class AtlasEngine:
             "next_offset": (offset + len(chunk)) if truncated else None,
             "content": chunk,
         }
-        if chap["chapter_id"] == "08" and include_solutions and not learner_attempted:
+        if chap["chapter_id"] in {"08", "B01", "B02", "B03", "B04", "B05", "B06"} and include_solutions and not learner_attempted:
             res["policy_notice"] = (
-                "Anti-spoiler guard active: Chapter 08 solutions appendix requires both "
+                f"Anti-spoiler guard active: Chapter {chap['chapter_id']} solutions require both "
                 "include_solutions=true and learner_attempted=true after learner engagement."
             )
         return res
 
     def list_learning_paths(self, path_id: Optional[str] = None) -> Dict[str, Any]:
-        """List all 5 graded learning paths or inspect one path's ordered steps."""
+        """List all 6 graded learning paths (P0..P5) or inspect one path's ordered steps."""
         if path_id is None:
             return {"count": len(self.paths_by_id), "paths": list(self.paths_by_id.values())}
         pid = _normalize_id(path_id)
@@ -1505,6 +2051,7 @@ class AtlasEngine:
                 }
                 for q in self.content.get("quizzes", [])
             ],
+            "media": [self._serialize_media_item(m) for m in self.media_items],
             "references": [dict(r) for r in self.references],
             "interfaces": {
                 "cli": "python3 scripts/atlas_cli.py --help",
@@ -1515,6 +2062,9 @@ class AtlasEngine:
                     "schemas/agent_catalog.schema.json",
                     "schemas/tutor_hints.schema.json",
                     "schemas/tool_io.schema.json",
+                    "schemas/bridge_courses.schema.json",
+                    "schemas/lesson_guides.schema.json",
+                    "schemas/media_manifest.schema.json",
                 ],
             },
         }
@@ -1526,44 +2076,58 @@ class AtlasEngine:
         lines = [
             f"# Math-Physics Atlas (v{self.version})",
             "",
-            "> Standalone, offline-first, public source-available noncommercial (PolyForm-Noncommercial-1.0.0 software + CC-BY-NC-SA-4.0 educational content; NOT OSI Open Source) interactive knowledge atlas, textbook, and Socratic AI-tutoring resource for foundational mathematics, classical/quantum physics, and scientific measurement — maintained by Kralie (https://github.com/Kralie/Math-Physics-Atlas).",
+            "> Standalone, offline-first, public source-available noncommercial (PolyForm-Noncommercial-1.0.0 software + CC-BY-NC-SA-4.0 educational content; NOT OSI Open Source) interactive knowledge atlas, textbook, high-school bridge curriculum, zero-skip lesson guides with POE interactive labs, and Socratic AI-tutoring resource for foundational mathematics, classical/quantum physics, and scientific measurement — maintained by Kralie (https://github.com/Kralie/Math-Physics-Atlas).",
             "",
             "## Pedagogical Integrity Rule (Mandatory for Tutoring Agents)",
             "",
-            "- Never solve graded homework or spoil quiz answers before the learner makes a genuine attempt.",
-            "- Use the prerequisite DAG (`prereqs` / `get_prerequisites`) to diagnose knowledge boundaries before lecturing.",
-            "- Present intuition (`public_hook` + `intuition`) before derivations, matching tiers L0 -> L1 -> L2 -> L3.",
+            "- Never solve graded homework or spoil quiz, bridge self-check, or POE lab answers before the learner makes a genuine attempt.",
+            "- Use the prerequisite DAG (`prereqs` / `get_prerequisites`) to diagnose knowledge boundaries and route high-school math/physics gaps to built-in bridge micro-courses (`B01`–`B06`) before lecturing.",
+            "- Present intuition (`public_hook`, `hsEntryStory`, `symbolGlossary`, and `intuition`) before zero-skip derivations, matching tiers L0 -> L1 -> L2 -> L3.",
+            "- Coach interactive POE labs (`Predict -> Operate -> Observe -> Explain`) with `predictAnswerIndex`/`checkAnswerIndex`, `explainSynthesis`, and `presets[].hint` hidden by default, and reference verified figures with their `observation_points_zh`.",
             "- Administer quizzes via anti-spoiler endpoints (`quiz` / `get_quiz_item`), grade learner choices (`check` / `evaluate_learner_attempt`), and escalate hints gradually (`hint --tier 1` -> `2` -> `3`).",
-            "- Do NOT read internal engine files (`data/atlas_content.json`, `data/tutor_hints.json`, or raw `textbook/08_分层题库与全解解析.md` / `dist/textbook_compiled.md` solution appendix) during active tutoring sessions; use the CLI or MCP interfaces which enforce anti-spoiler boundaries automatically.",
+            "- Do NOT read internal engine files (`data/atlas_content.json`, `data/tutor_hints.json`, `data/bridge_courses.json`, `data/lesson_guides.json`, or raw `textbook/08_分层题库与全解解析.md` / `textbook/bridges/B01..B06` / `dist/textbook_compiled.md` solutions) during active tutoring sessions; use the CLI or MCP interfaces which enforce anti-spoiler boundaries automatically.",
             "",
             "## Agent Interfaces (Zero External Dependencies — Python 3.9+ stdlib)",
             "",
             "- [Agent Usage Guide](../docs/AGENT_GUIDE.md): Setup recipes for CLI, Agent Skill, MCP stdio server, and static JSON.",
             "- [Socratic Tutor Skill](../skills/math-physics-tutor/SKILL.md): Portable Agent Skill instructions and tutoring loop.",
             "- [Spoiler-Free Agent Catalog](./agent_catalog.json): Machine-readable index of "
-            f"{counts['nodes']} nodes, {counts['edges']} edges, {counts['primers']} primers, {counts['modules']} modules, "
-            f"{counts['learning_paths']} paths, {counts['quizzes']} spoiler-free quizzes, and {counts['verified_references']} verified open references.",
-            f"- [Compiled Textbook](./textbook_compiled.md): Full {counts['textbook_chapters']}-chapter offline Markdown textbook for human self-study (tutoring agents should read chapters via CLI `chapter` or MCP `get_textbook_chapter`, which redact Chapter 08 solutions by default).",
-            "- [Human Interactive Offline SPA](./index.html): Zero-CDN interactive graph, 16 visual micro-labs, and self-test UI.",
+            f"{counts['nodes']} nodes, {counts['edges']} edges, {counts['bridges']} high-school bridge micro-courses (`B01`–`B06`), "
+            f"{counts['primers']} primers (`PR01`–`PR04`), {counts['modules']} modules (`M01`–`M12`), "
+            f"{counts['lesson_guides']} zero-skip lesson guides with POE interactive labs, "
+            f"{counts['learning_paths']} learning paths (`P0`–`P5`), {counts['quizzes']} spoiler-free quizzes, "
+            f"{counts['media']} verified visual assets, and {counts['verified_references']} verified open references.",
+            f"- [Compiled Textbook](./textbook_compiled.md): Full {counts['textbook_chapters']}-chapter offline Markdown textbook (including 4 primers and 6 high-school bridges) for human self-study (tutoring agents should read chapters via CLI `chapter` or MCP `get_textbook_chapter`, which redact Chapter 08 solutions and `B01`–`B06` bridge self-check `<details>` answers by default).",
+            f"- [Human Interactive Offline SPA](./index.html): Zero-CDN self-contained interactive graph ({counts['nodes']} nodes, {counts['edges']} edges), {counts['bridges']} bridge micro-courses, {counts['lesson_guides']} zero-skip lesson guides & POE visual micro-labs, {counts['media']} embedded visual assets, and self-test UI.",
             "",
             "## Quick CLI Commands",
             "",
             "- `python3 scripts/atlas_cli.py catalog`",
+            "- `python3 scripts/atlas_cli.py bridges`",
+            "- `python3 scripts/atlas_cli.py bridge B01`",
+            "- `python3 scripts/atlas_cli.py media --unit M10`",
             "- `python3 scripts/atlas_cli.py search \"量子隧穿\"`",
             "- `python3 scripts/atlas_cli.py prereqs M10-04 --mastered PR01,M01-01`",
-            "- `python3 scripts/atlas_cli.py lesson M10 --section intuition`",
+            "- `python3 scripts/atlas_cli.py lesson M10 --section summary`",
             "- `python3 scripts/atlas_cli.py plan M10-04 --max-minutes 90`",
             "- `python3 scripts/atlas_cli.py quiz Q30`",
             "- `python3 scripts/atlas_cli.py check Q30 --choice B --attempt 1`",
             "- `python3 scripts/atlas_cli.py hint Q30 --tier 1`",
+            "- Full reference: All 16 CLI subcommands and 16 MCP tools (including `refs`, `bridges`, `bridge`, `media`, plus `unit` alias) are documented in `docs/AGENT_GUIDE.md` and `skills/math-physics-tutor/references/tool_reference.md`.",
             "",
             "## MCP Stdio Server",
             "",
-            "- Command: `python3 scripts/atlas_mcp.py` (JSON-RPC 2.0 over stdio; 13 tools, 5 static resources, 3 resource templates, and 3 Socratic prompts).",
+            "- Command: `python3 scripts/atlas_mcp.py` (JSON-RPC 2.0 over stdio; 16 read-only tools including `atlas_list_bridges`, `atlas_get_bridge`, and `atlas_list_media`, 27 static resources `atlas://catalog`, `atlas://llms.txt`, `atlas://paths`, `atlas://bridges`, `atlas://media` + 22 unit summaries, 3 resource templates, and 3 Socratic prompts).",
             "",
-            "## Modules & Primers Overview",
+            "## High-School Bridge Micro-Courses (B01–B06)",
             "",
         ]
+        for b in cat["bridges"]:
+            unlocks = ", ".join(b["unlocksModules"])
+            lines.append(
+                f"- `{b['id']}` ({b['tier']}, {b['readMinutes']} min, unlocks {unlocks}): {b['title']} — `{b['docPath']}`"
+            )
+        lines.extend(["", "## Modules & Primers Overview (PR01–PR04, M01–M12)", ""])
         for p in cat["primers"]:
             lines.append(f"- `{p['id']}` ({p['tier']}, {p['read_minutes']} min): {p['title']} — `{p['doc_path']}`")
         for m in cat["modules"]:

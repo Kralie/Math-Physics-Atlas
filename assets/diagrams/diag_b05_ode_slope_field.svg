@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="280" viewBox="0 0 700 280" role="img" aria-label="微分方程斜率场与初值解曲线">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="700" height="280" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" fill="#0f172a">
+
+    <text x="350" y="30" text-anchor="middle" font-size="17" font-weight="700">微分方程就是“速度指示牌”：以冷却方程 dT/dt = -k(T - T<tspan dy="3" font-size="75%">env</tspan><tspan dy="-3">) 为例</tspan></text>
+    <g transform="translate(55,54)">
+      <rect x="0" y="0" width="420" height="196" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <line x1="30" y1="170" x2="395" y2="170" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+      <line x1="30" y1="176" x2="30" y2="18" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+      <!-- Equilibrium line -->
+      <line x1="30" y1="110" x2="390" y2="110" stroke="#059669" stroke-width="2" stroke-dasharray="6,4"/>
+      <text x="322" y="102" font-size="11.5" fill="#059669" font-weight="700">稳态 T = T<tspan dy="3" font-size="75%">env</tspan></text>
+      <!-- Slope ticks (top steeper downward, bottom upward) -->
+      <g stroke="#94a3b8" stroke-width="1.5">
+        <line x1="55" y1="35" x2="73" y2="52"/><line x1="125" y1="35" x2="143" y2="52"/><line x1="195" y1="35" x2="213" y2="52"/><line x1="265" y1="35" x2="283" y2="52"/><line x1="335" y1="35" x2="353" y2="52"/>
+        <line x1="55" y1="74" x2="75" y2="83"/><line x1="125" y1="74" x2="145" y2="83"/><line x1="195" y1="74" x2="215" y2="83"/><line x1="265" y1="74" x2="285" y2="83"/><line x1="335" y1="74" x2="355" y2="83"/>
+        <line x1="55" y1="150" x2="75" y2="138"/><line x1="125" y1="150" x2="145" y2="138"/><line x1="195" y1="150" x2="215" y2="138"/><line x1="265" y1="150" x2="285" y2="138"/><line x1="335" y1="150" x2="355" y2="138"/>
+      </g>
+      <!-- Two solution curves -->
+      <path d="M 30 30 Q 110 96 385 109" fill="none" stroke="#dc2626" stroke-width="3"/>
+      <path d="M 30 162 Q 115 118 385 111" fill="none" stroke="#2563eb" stroke-width="3"/>
+      <circle cx="30" cy="30" r="4.5" fill="#dc2626"/>
+      <circle cx="30" cy="162" r="4.5" fill="#2563eb"/>
+      <text x="40" y="28" font-size="11.5" fill="#dc2626" font-weight="700">热咖啡初值 T(0) &gt; T<tspan dy="3" font-size="75%">env</tspan></text>
+      <text x="40" y="160" font-size="11.5" fill="#2563eb" font-weight="700">冰水初值 T(0) &lt; T<tspan dy="3" font-size="75%">env</tspan></text>
+      <text x="385" y="186" font-size="12" fill="#334155">t</text>
+      <text x="12" y="28" font-size="12" fill="#334155">T</text>
+    </g>
+    <rect x="492" y="54" width="184" height="196" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="506" y="82" font-size="13.5" font-weight="700" fill="#1e3a8a">读懂斜率场三步：</text>
+    <text x="506" y="108" font-size="12" fill="#1e293b">1. 找斜率为 0 的线</text>
+    <text x="506" y="126" font-size="11" fill="#475569">   即不动点/平衡态</text>
+    <text x="506" y="152" font-size="12" fill="#1e293b">2. 看两侧箭头指向</text>
+    <text x="506" y="170" font-size="11" fill="#475569">   都指向它 = 稳定吸收</text>
+    <text x="506" y="196" font-size="12" fill="#1e293b">3. 由初值选出一条线</text>
+    <text x="506" y="214" font-size="11" fill="#475569">   局部唯一性定理保证</text>
+    <text x="506" y="232" font-size="11" fill="#475569">   两条解轨线永不交叉</text>
+
+  </g>
+</svg>

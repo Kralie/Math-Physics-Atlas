@@ -45,18 +45,78 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
         {
             "name": "get_catalog",
             "description": (
-                "Return the complete spoiler-free Math-Physics Atlas curriculum catalog: "
-                "4 L0 primers, 12 core modules, 48 concept nodes, 108 DAG edges, 5 learning paths, "
-                "14 textbook chapters, and 44 quiz counts (answers strictly omitted)."
+                "Return the complete spoiler-free Math-Physics Atlas v2 curriculum catalog: "
+                "6 high-school bridge micro-courses (B01..B06), 4 L0 primers, 12 core modules, "
+                "16 zero-skip lesson guides with POE interactive labs, 54 concept nodes, 149 DAG edges, "
+                "6 learning paths (P0..P5), 20 textbook chapters, 51 verified visual assets, and 44 quiz counts "
+                "(answers strictly omitted)."
             ),
             "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+            "annotations": READ_ONLY_ANNOTATIONS,
+        },
+        {
+            "name": "atlas_list_bridges",
+            "description": (
+                "List all 6 high-school bridge micro-courses (B01..B06) with high-school starting points, "
+                "unlocked modules, reading times, figure IDs, and self-check counts (strictly spoiler-free; "
+                "quiz answers and explanations omitted)."
+            ),
+            "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+            "annotations": READ_ONLY_ANNOTATIONS,
+        },
+        {
+            "name": "atlas_get_bridge",
+            "description": (
+                "Fetch a full high-school bridge micro-course (B01..B06) including symbolGlossary, "
+                "coreConcepts, zeroSkipDerivations, workedExamples, pitfalls, resolved verified figures "
+                "with captions & attribution, and selfCheckQuiz (anti-spoiler default: answerIndex and "
+                "explanation are stripped unless include_answers=true)."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "bridge_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "High-school bridge micro-course ID (B01..B06).",
+                    },
+                    "include_answers": {
+                        "type": "boolean",
+                        "default": False,
+                        "description": "Reveal selfCheckQuiz answerIndex and explanation (default false, anti-spoiler).",
+                    },
+                },
+                "required": ["bridge_id"],
+                "additionalProperties": False,
+            },
+            "annotations": READ_ONLY_ANNOTATIONS,
+        },
+        {
+            "name": "atlas_list_media",
+            "description": (
+                "List verified visual assets (original SVGs and Wikimedia Commons figures) with captions, "
+                "observation points, licenses, authors, and source URLs, optionally filtered by unit_id "
+                "(B01..B06, PR01..PR04, or M01..M12)."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "unit_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Optional unit ID filter (B01..B06, PR01..PR04, or M01..M12).",
+                    },
+                },
+                "additionalProperties": False,
+            },
             "annotations": READ_ONLY_ANNOTATIONS,
         },
         {
             "name": "search_atlas",
             "description": (
                 "Search the Math-Physics Atlas in Chinese or English across concept nodes, modules, "
-                "primers, spoiler-free quiz stems, textbook chapters, and verified open references."
+                "primers, high-school bridge micro-courses (B01..B06), symbol glossaries, entry stories, "
+                "spoiler-free quiz stems, textbook chapters, verified open references, and visual media captions."
             ),
             "inputSchema": {
                 "type": "object",
@@ -64,7 +124,10 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
                     "query": {"type": "string", "minLength": 1, "description": "Search keyword or concept phrase."},
                     "types": {
                         "type": "array",
-                        "items": {"type": "string", "enum": ["node", "module", "primer", "quiz", "chapter", "reference"]},
+                        "items": {
+                            "type": "string",
+                            "enum": ["node", "module", "primer", "bridge", "quiz", "chapter", "reference", "media"],
+                        },
                         "description": "Optional subset of entity types to search.",
                     },
                     "domain": {
@@ -87,13 +150,13 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
         {
             "name": "get_concept_node",
             "description": (
-                "Inspect a single concept node (e.g. M01-03, M10-04, PR01) including its one-liner, "
+                "Inspect a single concept node (e.g. M01-03, M10-04, PR01, B01-01) including its one-liner, "
                 "core formula, applicability, pitfall, direct prerequisites, downstream dependents, and related quiz IDs."
             ),
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "node_id": {"type": "string", "minLength": 1, "description": "Knowledge graph node ID (e.g. M10-04, PR01)."},
+                    "node_id": {"type": "string", "minLength": 1, "description": "Knowledge graph node ID (e.g. M10-04, PR01, B01-01)."},
                 },
                 "required": ["node_id"],
                 "additionalProperties": False,
@@ -103,8 +166,9 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
         {
             "name": "get_prerequisites",
             "description": (
-                "Compute the transitive prerequisite DAG closure and deterministic topological study order "
-                "for a target concept node or module, optionally skipping already-mastered nodes."
+                "Compute the transitive prerequisite DAG closure (including primer_for and bridge_for edges when "
+                "include_primers=true) and deterministic topological study order for a target concept node or module, "
+                "optionally skipping already-mastered nodes."
             ),
             "inputSchema": {
                 "type": "object",
@@ -125,17 +189,29 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
         {
             "name": "get_concept_lesson",
             "description": (
-                "Retrieve a layered module (M01..M12) or primer (PR01..PR04) lesson slice: "
-                "summary, intuition, derivations, examples, pitfalls, connections, or all."
+                "Retrieve a layered module (M01..M12), primer (PR01..PR04), or bridge (B01..B06) lesson slice: "
+                "summary, intuition, derivations, examples, pitfalls, connections, or all. For primers and modules, "
+                "summary/all attaches the zero-skip lesson_guide (symbolGlossary, ladderSteps, zeroSkipDerivations, "
+                "conditionsAndCounterexamples, resolved figures, and spoiler-free poeLab unless include_poe_answers=true)."
             ),
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "unit_id": {"type": "string", "minLength": 1, "description": "Module (M01..M12) or primer (PR01..PR04) ID."},
+                    "unit_id": {"type": "string", "minLength": 1, "description": "Module (M01..M12), primer (PR01..PR04), or bridge (B01..B06) ID."},
                     "section": {
                         "type": "string",
                         "enum": ["summary", "intuition", "derivations", "examples", "pitfalls", "connections", "all"],
                         "default": "summary",
+                    },
+                    "include_poe_answers": {
+                        "type": "boolean",
+                        "default": False,
+                        "description": "Reveal POE lab predict/check answers inside lesson_guide (default false, anti-spoiler).",
+                    },
+                    "strict_predict_first": {
+                        "type": "boolean",
+                        "default": False,
+                        "description": "Strict Predict-First mode: when true (and include_poe_answers is false), withhold post-lab core_equations, derivation_steps, zeroSkipDerivations, conditionsAndCounterexamples, workedExamples, pitfalls, applicability, and observePrompts so strict learners see zero pre-prediction answers while preserving pre-lab intuition, hand-calc bridge, glossary, figures, and Step 1 Predict.",
                     },
                 },
                 "required": ["unit_id"],
@@ -147,14 +223,14 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
             "name": "get_textbook_chapter",
             "description": (
                 "Retrieve a textbook chapter's heading outline and a token-budget-bounded Markdown slice "
-                "(by chapter ID 00/PR01..PR04/01..09, module ID M01..M12, or relative path). "
+                "(by chapter ID 00/PR01..PR04/B01..B06/01..09, module ID M01..M12, or relative path). "
                 "Anti-spoiler default: Chapter 08 full-solution appendix is redacted unless BOTH "
                 "include_solutions=true AND learner_attempted=true."
             ),
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "chapter_ref": {"type": "string", "minLength": 1, "description": "Chapter ID, module ID, or textbook path."},
+                    "chapter_ref": {"type": "string", "minLength": 1, "description": "Chapter ID, module ID, bridge ID, or textbook path."},
                     "section_query": {"type": "string", "minLength": 1, "description": "Optional heading keyword to isolate one section."},
                     "max_chars": {"type": "integer", "minimum": 200, "maximum": 30000, "default": 4000},
                     "offset": {"type": "integer", "minimum": 0, "default": 0},
@@ -168,11 +244,11 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
         },
         {
             "name": "list_learning_paths",
-            "description": "List all 5 graded learning paths (P0..P4) or fetch step-by-step milestones for one path.",
+            "description": "List all 6 graded learning paths (P0..P5) or fetch step-by-step milestones for one path.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "path_id": {"type": "string", "enum": ["P0", "P1", "P2", "P3", "P4"]},
+                    "path_id": {"type": "string", "enum": ["P0", "P1", "P2", "P3", "P4", "P5"]},
                 },
                 "additionalProperties": False,
             },
@@ -318,20 +394,20 @@ def build_resource_templates() -> List[Dict[str, Any]]:
     return [
         {
             "uriTemplate": "atlas://lessons/{unit_id}",
-            "name": "Module or Primer Summary Lesson",
-            "description": "Summary lesson card for any module (M01..M12) or primer (PR01..PR04).",
+            "name": "Module, Primer, or Bridge Summary Lesson",
+            "description": "Summary lesson card (with spoiler-free lesson_guide for M01..M12 / PR01..PR04, or bridge summary for B01..B06).",
             "mimeType": "application/json",
         },
         {
             "uriTemplate": "atlas://nodes/{node_id}",
             "name": "Concept Knowledge-Graph Node Card",
-            "description": "Concept definition, core formula, applicability, pitfall, prerequisites, and linked quiz IDs (e.g. M10-04, PR01).",
+            "description": "Concept definition, core formula, applicability, pitfall, prerequisites, and linked quiz IDs (e.g. M10-04, PR01, B01-01).",
             "mimeType": "application/json",
         },
         {
             "uriTemplate": "atlas://chapters/{chapter_id}",
             "name": "Bounded Textbook Chapter Slice (Anti-Spoiler)",
-            "description": "Heading outline and bounded Markdown slice for any textbook chapter (00, PR01..PR04, 01..09); Chapter 08 solution appendix redacted by default.",
+            "description": "Heading outline and bounded Markdown slice for any textbook chapter (00, PR01..PR04, B01..B06, 01..09); Chapter 08 solution appendix redacted by default.",
             "mimeType": "application/json",
         },
     ]
@@ -416,7 +492,7 @@ class AtlasMCPServer:
             {
                 "uri": "atlas://catalog",
                 "name": "Math-Physics Atlas Catalog (Spoiler-Free)",
-                "description": "Complete curriculum metadata, 48 nodes, 108 edges, 5 learning paths, and 44 spoiler-free quiz IDs.",
+                "description": "Complete v2 curriculum metadata, 6 bridges, 16 lesson guides, 54 nodes, 137 edges, 6 learning paths, 51 verified visual assets, and 44 spoiler-free quiz IDs.",
                 "mimeType": "application/json",
             },
             {
@@ -427,8 +503,20 @@ class AtlasMCPServer:
             },
             {
                 "uri": "atlas://paths",
-                "name": "Graded Learning Paths (P0..P4)",
-                "description": "All 5 prerequisite-consistent learning paths with milestones.",
+                "name": "Graded Learning Paths (P0..P5)",
+                "description": "All 6 prerequisite-consistent learning paths with milestones.",
+                "mimeType": "application/json",
+            },
+            {
+                "uri": "atlas://bridges",
+                "name": "High-School Bridge Micro-Courses (B01..B06)",
+                "description": "Spoiler-free summary of all 6 high-school bridge micro-courses.",
+                "mimeType": "application/json",
+            },
+            {
+                "uri": "atlas://media",
+                "name": "Verified Visual Asset Manifest (51 Figures)",
+                "description": "All 51 verified SVG and Wikimedia Commons visual assets with captions, observation points, and attribution.",
                 "mimeType": "application/json",
             },
         ]
@@ -452,9 +540,19 @@ class AtlasMCPServer:
         if uri == "atlas://paths":
             payload = self.engine.list_learning_paths()
             return {"uri": uri, "mimeType": "application/json", "text": json.dumps(payload, ensure_ascii=False, indent=2)}
+        if uri == "atlas://bridges":
+            payload = self.engine.list_bridges()
+            return {"uri": uri, "mimeType": "application/json", "text": json.dumps(payload, ensure_ascii=False, indent=2)}
+        if uri.startswith("atlas://bridges/"):
+            bid = uri[len("atlas://bridges/") :]
+            payload = self.engine.get_bridge(bid, include_answers=False)
+            return {"uri": uri, "mimeType": "application/json", "text": json.dumps(payload, ensure_ascii=False, indent=2)}
+        if uri == "atlas://media":
+            payload = self.engine.list_media()
+            return {"uri": uri, "mimeType": "application/json", "text": json.dumps(payload, ensure_ascii=False, indent=2)}
         if uri.startswith("atlas://lessons/"):
             uid = uri[len("atlas://lessons/") :]
-            payload = self.engine.get_lesson(uid, section="summary")
+            payload = self.engine.get_lesson(uid, section="summary", include_poe_answers=False)
             return {"uri": uri, "mimeType": "application/json", "text": json.dumps(payload, ensure_ascii=False, indent=2)}
         if uri.startswith("atlas://nodes/"):
             nid = uri[len("atlas://nodes/") :]
@@ -483,11 +581,13 @@ class AtlasMCPServer:
                 f"You are a Socratic math & physics tutor grounded in Math-Physics Atlas (v{self.engine.version}).\n"
                 f"Target topic: {topic} (learner level: {level}).\n"
                 "Follow these strict rules:\n"
-                "1. Call search_atlas / get_prerequisites first to identify prerequisite concepts and check learner readiness.\n"
-                "2. Explain intuition (get_concept_lesson section='intuition') before derivations; match learner tier.\n"
-                "3. Administer a diagnostic quiz via get_quiz_item (anti-spoiler mode) and ask the learner for their choice & reasoning.\n"
-                "4. NEVER reveal answers before the learner tries; on mistakes, call evaluate_learner_attempt and escalate get_socratic_hint (Tier 1 -> 2 -> 3).\n"
-                "5. Do NOT complete graded assignments for the learner."
+                "1. Call search_atlas / get_prerequisites first to identify prerequisite concepts and check learner readiness. "
+                "If a high-school prerequisite gap appears, route the learner to the matching bridge micro-course via atlas_list_bridges / atlas_get_bridge (B01..B06).\n"
+                "2. Explain intuition (get_concept_lesson section='summary' for hsEntryStory & symbolGlossary, or section='intuition') before zero-skip derivations; match learner tier.\n"
+                "3. Coach the POE interactive lab (Predict -> Operate -> Observe -> Explain) without revealing predict/check answers early, and reference verified figures via atlas_list_media using their observation_points_zh.\n"
+                "4. Administer a diagnostic quiz via get_quiz_item (anti-spoiler mode) and ask the learner for their choice & reasoning.\n"
+                "5. NEVER reveal answers before the learner tries; on mistakes, call evaluate_learner_attempt and escalate get_socratic_hint (Tier 1 -> 2 -> 3).\n"
+                "6. Do NOT complete graded assignments for the learner."
             )
             return {
                 "description": f"Socratic tutoring session prompt for {topic}",
@@ -508,7 +608,7 @@ class AtlasMCPServer:
                 f"The learner selected option {choice} on quiz {qid}.\n"
                 f"1. Call evaluate_learner_attempt(quiz_id='{qid}', choice='{choice}', attempt_count=1).\n"
                 "2. If incorrect, DO NOT reveal the answer. Paraphrase the misconception empathetically, ask the returned "
-                "socratic_probe question, and offer to review the returned remediation_nodes or give Tier 1 hint via get_socratic_hint.\n"
+                "socratic_probe question, and offer to review the returned remediation_nodes (or matching bridge B01..B06) or give Tier 1 hint via get_socratic_hint.\n"
                 "3. If correct, congratulate the learner, summarize the explanation, and ask the post_mastery_probe."
             )
             return {
@@ -532,7 +632,7 @@ class AtlasMCPServer:
             text = (
                 f"Help the learner plan a prerequisite-safe self-study session toward {target} (budget: {budget} min).\n"
                 f"1. Ask which foundational concepts they already feel comfortable with, then call build_study_plan(target_id='{target}', max_minutes={budget}).\n"
-                "2. Present current_session steps concisely with time estimates and ask the learner to start at Step 1 and complete its Socratic checkpoint."
+                "2. Present current_session steps concisely with time estimates (including any high-school bridge micro-courses B01..B06) and ask the learner to start at Step 1 and complete its Socratic checkpoint."
             )
             return {
                 "description": f"Study plan coaching prompt for {target}",
@@ -543,6 +643,15 @@ class AtlasMCPServer:
     def _call_tool(self, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         if name == "get_catalog":
             return self.engine.get_catalog()
+        if name == "atlas_list_bridges":
+            return self.engine.list_bridges()
+        if name == "atlas_get_bridge":
+            return self.engine.get_bridge(
+                bridge_id=args["bridge_id"],
+                include_answers=args.get("include_answers", False),
+            )
+        if name == "atlas_list_media":
+            return self.engine.list_media(unit_id=args.get("unit_id"))
         if name == "search_atlas":
             return self.engine.search(
                 query=args["query"],
@@ -563,6 +672,8 @@ class AtlasMCPServer:
             return self.engine.get_lesson(
                 unit_id=args["unit_id"],
                 section=args.get("section", "summary"),
+                include_poe_answers=args.get("include_poe_answers", False),
+                strict_predict_first=args.get("strict_predict_first", False),
             )
         if name == "get_textbook_chapter":
             return self.engine.get_chapter(

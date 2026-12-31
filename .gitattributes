@@ -32,3 +32,6 @@ VERSION text eol=lf
 *.tar.gz binary
 *.tgz binary
 *.zip binary
+
+# Preserve attributed third-party SVG source bytes and manifest digests.
+assets/media/*.svg -text

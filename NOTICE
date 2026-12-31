@@ -2,7 +2,7 @@ NOTICE — Provenance, Path-Level Licensing & Third-Party Boundaries
 ===================================================================
 
 Project:    Math & Physics Knowledge Atlas (Kralie/Math-Physics-Atlas)
-Version:    1.0.0-rc.4
+Version:    2.0.0-rc.4
 Maintainer: Kralie (https://github.com/Kralie/Math-Physics-Atlas)
 Copyright:  Copyright (c) 2026 Kralie
 
@@ -10,24 +10,28 @@ Notice on Noncommercial Status (Not OSI Open Source)
 ----------------------------------------------------
 This repository is a public source-available noncommercial educational project.
 Original software is licensed under PolyForm Noncommercial License 1.0.0
-(`PolyForm-Noncommercial-1.0.0`), and original educational content, diagrams,
-exercises, hints, schemas, skills, documentation, and structured datasets are
-licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
-International (`CC-BY-NC-SA-4.0`). Because commercial use is restricted, this
-project is NOT OSI-approved Open Source and NOT a Free Cultural Work.
+(`PolyForm-Noncommercial-1.0.0`), and original educational content, bridge
+courses, lesson guides, original SVG diagrams, exercises, hints, schemas,
+skills, documentation, and structured datasets are licensed under Creative
+Commons Attribution-NonCommercial-ShareAlike 4.0 International
+(`CC-BY-NC-SA-4.0`). Because commercial use is restricted, this project is NOT
+OSI-approved Open Source and NOT a Free Cultural Work.
 
 1. Clean-Room Original Authorship & Path-Level Licensing
 --------------------------------------------------------
-All original prose, conceptual explanations, derivations, worked examples,
-problem sets, full solutions, original primers (`PR01`–`PR04`), diagrams/SVGs,
-interactive quizzes (`44` items: `8` L0 + `36` L1–L3), Socratic progressive
+All original prose, conceptual explanations, zero-skip derivations, worked
+examples, problem sets, full solutions, original primers (`PR01`–`PR04`),
+original high-school zero-jump bridge courses (`B01`–`B06`), structured lesson
+guides with POE interactive labs (`data/lesson_guides.json`), original SVG
+schematic diagrams (`assets/diagrams/*.svg`, 13 files), interactive quizzes
+(`44` core/primer items + `12` bridge self-check items), Socratic progressive
 hints and distractor misconception maps (`data/tutor_hints.json`), JSON Schemas
 (`schemas/*.schema.json`), portable Agent Skill instructions
-(`skills/math-physics-tutor/**`), structured JSON/CSV datasets
-(`data/atlas_content.json`, `data/*.csv`), documentation (`docs/`, `README.md`,
-`README.en.md`, `examples/README.md`, and governance files except
-`CODE_OF_CONDUCT.md`), and vanilla HTML/CSS/JavaScript/Python source code
-(`src/`, `scripts/`, `examples/*.py`, `tests/`) are original works authored for
+(`skills/math-physics-tutor/**`), structured JSON/CSV datasets (`data/*.json`,
+`data/*.csv`), documentation (`docs/`, `README.md`, `README.en.md`,
+`examples/README.md`, and governance files except `CODE_OF_CONDUCT.md`), and
+vanilla HTML/CSS/JavaScript/Python source code (`src/`, `scripts/`,
+`examples/*.py`, `tests/`) are original works authored for
 `Kralie/Math-Physics-Atlas`:
 
 - Original Software & Repository Automation (`src/`, `scripts/`,
@@ -38,12 +42,14 @@ hints and distractor misconception maps (`data/tutor_hints.json`), JSON Schemas
   (`LICENSES/PolyForm-Noncommercial-1.0.0.txt`,
   https://polyformproject.org/licenses/noncommercial/1.0.0.txt).
 
-- Original Educational Content, Diagrams, Exercises, Hints, Schemas, Agent
-  Skills, Documentation & Datasets (`textbook/`, `data/atlas_content.json`,
-  `data/tutor_hints.json`, `data/*.csv`, `schemas/`, `skills/`, `docs/`,
-  `examples/README.md`, `README.md`, `README.en.md`, `SOURCES_AND_LICENSES.md`,
-  `CITATION.cff`, `NOTICE`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`,
-  `SECURITY.md`):
+- Original Educational Content, Bridges, Lesson Guides, Original SVG Diagrams,
+  Exercises, Hints, Schemas, Agent Skills, Documentation & Datasets
+  (`textbook/`, `assets/diagrams/*.svg`, `data/atlas_content.json`,
+  `data/bridge_courses.json`, `data/lesson_guides.json`,
+  `data/media_manifest.json` metadata, `data/tutor_hints.json`, `data/*.csv`,
+  `schemas/`, `skills/`, `docs/`, `examples/README.md`, `README.md`,
+  `README.en.md`, `SOURCES_AND_LICENSES.md`, `CITATION.cff`, `NOTICE`,
+  `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`):
   Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
   International (`LICENSES/CC-BY-NC-SA-4.0.txt`,
   https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt).
@@ -51,15 +57,27 @@ hints and distractor misconception maps (`data/tutor_hints.json`), JSON Schemas
 - Compiled Standalone Artifacts (`dist/`):
   `dist/index.html` is a composite build (`PolyForm-Noncommercial-1.0.0` for
   embedded HTML/CSS/JS viewer software AND `CC-BY-NC-SA-4.0` for embedded
-  original textbook prose, primers, quizzes, and structured data);
+  original textbook prose, primers, bridges, lesson guides, original SVGs,
+  quizzes, and structured data; plus Base64-embedded third-party Wikimedia
+  Commons PD/CC0/CC-BY visual figures from `assets/media/*` whose original
+  licenses and attributions are preserved verbatim without relicensing);
   `dist/atlas_data_bundle.json`, `dist/textbook_compiled.md`,
   `dist/agent_catalog.json`, and `dist/llms.txt` are licensed under
   `CC-BY-NC-SA-4.0`.
 
-2. Third-Party Texts Inside This Repository (Original Licenses Preserved)
--------------------------------------------------------------------------
+2. Third-Party Visual Assets & Texts Inside This Repository (Original Licenses Preserved)
+-----------------------------------------------------------------------------------------
 This repository does NOT relicense any third-party material:
 
+- `assets/media/*` (`38` Wikimedia Commons figures & animations):
+  Strictly verified `Public domain`, `CC0`, or `CC BY 2.5 / 3.0 / 4.0`
+  educational figures (zero `SA`, `NC`, `ND`, `GFDL`, `GPL`, `Fair Use`, or
+  `All Rights Reserved` items). Every file is bundled both on disk and as an
+  offline Base64 data URI in `dist/index.html` strictly under its original
+  license with full author attribution, license label, source URL, and SHA-256
+  checksum recorded in `data/media_manifest.json` and tabulated verbatim in
+  `SOURCES_AND_LICENSES.md` (§2.1). None of these third-party visual assets are
+  relicensed under `PolyForm-Noncommercial-1.0.0` or `CC-BY-NC-SA-4.0`.
 - `CODE_OF_CONDUCT.md`: Adapted from Contributor Covenant version 2.1
   (Copyright © 2014–2020 Coraline Ada Ehmke,
   https://www.contributor-covenant.org/version/2/1/code_of_conduct.html),
@@ -75,14 +93,15 @@ This repository does NOT relicense any third-party material:
   (https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt), reproduced
   without modification for legal notice purposes.
 
-3. Zero Bundled Third-Party Copyrighted Assets or Runtime Libraries
--------------------------------------------------------------------
+3. Zero Bundled Third-Party Runtime Libraries or External Network Loads
+-----------------------------------------------------------------------
 This repository bundles ZERO third-party textbooks, lecture notes, PDFs,
-problem banks, figures, web fonts, icon packs, CSS frameworks, JavaScript
-libraries, or Python third-party packages:
+problem banks, web fonts, icon packs, CSS frameworks, JavaScript libraries, or
+Python third-party packages:
 
 - The interactive web atlas runs purely on standard browser HTML5/CSS3/ES6+
-  APIs with zero external network calls required.
+  APIs with zero external network calls required (all `51` visual assets are
+  embedded offline as Base64 data URIs at build time).
 - Building, locally serving, querying via the Agent CLI (`atlas_cli.py`),
   and running the local MCP stdio server (`atlas_mcp.py`) use only the
   Python 3.9+ standard library (`PSF-2.0` runtime environment, installed by
@@ -114,5 +133,5 @@ their own environment (none are bundled or relicensed here):
 - SymPy — `BSD-3-Clause` (https://www.sympy.org/)
 - jsonschema (optional Draft 2020-12 validator) — `MIT` (https://python-jsonschema.readthedocs.io/)
 
-For the complete path-by-path provenance and license inventory covering every
-file in this repository, see `SOURCES_AND_LICENSES.md`.
+For the complete path-by-path provenance and license inventory covering all
+repository files and all `51` visual assets, see `SOURCES_AND_LICENSES.md`.
