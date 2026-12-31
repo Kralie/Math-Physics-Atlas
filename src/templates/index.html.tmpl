@@ -5,8 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:;">
-  <meta name="description" content="Math-Physics Atlas ({{APP_VERSION}}): 零网络依赖、可离线运行的公开非商业数学物理知识图谱、16 组实时交互实验与分级自学教材（PolyForm-Noncommercial-1.0.0 / CC BY-NC-SA 4.0）。">
-  <title>数学物理知识图谱与交互教材 · Math-Physics Atlas ({{APP_VERSION}})</title>
+  <meta name="description" content="Math-Physics Atlas ({{APP_VERSION}}): 从高中数理出发、零跳跃通向大学与研究生核心的 100% 离线图文交互教材，内置 6 节高中桥接短课、4 节前导课、12 门交互核心课、51 幅高清图示与 16 组 POE 数值实验台。">
+  <title>数学物理交互教材 · Math-Physics Atlas ({{APP_VERSION}})</title>
   <script>
     function __renderAtlasError(err) {
       var host = document.getElementById('atlas-error-host') || document.body;
@@ -37,26 +37,25 @@
     <div class="topbar-inner">
       <div class="brand">
         <h1 class="brand-title">
-          <span>数学物理知识图谱与交互教材</span>
-          <span class="badge badge-primer">{{APP_VERSION}} · 100% 离线 · 非商业公开</span>
+          <a href="#hub" class="brand-link" onclick="switchView('hub');return false;">数学物理交互教材</a>
+          <span class="badge badge-primer">{{APP_VERSION}}</span>
         </h1>
-        <p class="brand-sub">面向公众直觉入门与理工科研究生深度研学的零网络单文件交互教材（PolyForm-Noncommercial-1.0.0 / CC BY-NC-SA 4.0，非 OSI 开源）</p>
       </div>
 
       <nav class="nav-tabs" role="tablist" aria-label="主视图导航">
-        <button class="nav-tab active" role="tab" id="tab-hub" aria-selected="true" tabindex="0" aria-controls="view-hub" data-view="hub">总览与学习路径</button>
-        <button class="nav-tab" role="tab" id="tab-graph" aria-selected="false" tabindex="-1" aria-controls="view-graph" data-view="graph">可搜索知识图谱</button>
-        <button class="nav-tab" role="tab" id="tab-modules" aria-selected="false" tabindex="-1" aria-controls="view-modules" data-view="modules">交互模块工作室 (16)</button>
-        <button class="nav-tab" role="tab" id="tab-quiz" aria-selected="false" tabindex="-1" aria-controls="view-quiz" data-view="quiz">分层诊断题库</button>
-        <button class="nav-tab" role="tab" id="tab-refs" aria-selected="false" tabindex="-1" aria-controls="view-refs" data-view="refs">公开来源与教材索引</button>
+        <button class="nav-tab active" role="tab" id="tab-hub" aria-selected="true" tabindex="0" aria-controls="view-hub" data-view="hub">课程首页</button>
+        <button class="nav-tab" role="tab" id="tab-modules" aria-selected="false" tabindex="-1" aria-controls="view-modules" data-view="modules">精读与实验</button>
+        <button class="nav-tab" role="tab" id="tab-graph" aria-selected="false" tabindex="-1" aria-controls="view-graph" data-view="graph">知识图谱</button>
+        <button class="nav-tab" role="tab" id="tab-quiz" aria-selected="false" tabindex="-1" aria-controls="view-quiz" data-view="quiz">诊断题库</button>
+        <button class="nav-tab" role="tab" id="tab-refs" aria-selected="false" tabindex="-1" aria-controls="view-refs" data-view="refs">教材与来源</button>
       </nav>
 
       <div class="topbar-actions">
         <div class="depth-toggle" role="group" aria-label="阅读深度模式切换">
-          <button type="button" class="depth-btn" id="btn-depth-public" data-depth="public" aria-pressed="true" title="突出直觉引子与交互实验，研究生推导按需展开">直觉导读</button>
-          <button type="button" class="depth-btn" id="btn-depth-graduate" data-depth="graduate" aria-pressed="false" title="全部核心公式、完整推导与定量反例默认展开">完整推导</button>
+          <button type="button" class="depth-btn" id="btn-depth-public" data-depth="public" aria-pressed="true" title="高中入门模式：突出直觉导读与生活案例，高阶推导按需展开">高中入门</button>
+          <button type="button" class="depth-btn" id="btn-depth-graduate" data-depth="graduate" aria-pressed="false" title="完整推导模式：全部零跳步推导、三阶深化与定量反例默认展开">完整推导</button>
         </div>
-        <button type="button" class="btn-outlined btn-sm" id="btn-theme-toggle" title="切换浅色/深色主题" aria-label="切换浅色或深色主题">浅色 / 深色</button>
+        <button type="button" class="btn-outlined btn-sm" id="btn-theme-toggle" title="切换浅色或深色主题" aria-label="切换浅色或深色主题">浅色 / 深色</button>
       </div>
     </div>
   </header>
@@ -64,89 +63,125 @@
   <main id="main-content" class="app-shell" tabindex="-1">
     <div id="storage-notice-host"></div>
 
-    <!-- VIEW 1: HUB & LEARNING PATHS -->
+    <!-- VIEW 1: EDITORIAL COURSE HOME -->
     <section id="view-hub" class="view-section active" role="tabpanel" aria-labelledby="tab-hub">
-      <div class="kpi-strip" id="hub-kpis"></div>
-
-      <div class="utility-bar" aria-label="离线学习进度与报告工具栏">
-        <div style="font-size:13px;color:var(--color-text-secondary);">
-          <strong>离线本地存储与便携同步：</strong>全部打卡、书签与答题记录仅保存在当前浏览器本地，零数据上传；支持随时导出诊断报告或 JSON 备份。
+      <div class="hero-banner" id="hub-hero">
+        <div class="hero-copy">
+          <div class="hero-kicker">100% 离线交互教材 · 图文精讲 + POE 实时数值实验</div>
+          <h2 class="hero-title">从高中数理出发，零跳跃读懂大学与研究生核心</h2>
+          <p class="hero-subtitle">6 节高中桥接短课补齐符号与方法门槛，4 节科学思维前导与 12 门交互核心课以高清图示、逐符号词典、零跳步推导与 16 组实时实验带你贯通数理骨架。</p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-filled btn-lg" id="btn-hero-start-p5" onclick="startHighSchoolPath()">开始高中零跳跃路径 (P5) →</button>
+            <button type="button" class="btn-outlined btn-lg" id="btn-hero-start-bridges" onclick="openBridge('B01')">先补 6 节高中桥接短课 →</button>
+          </div>
+          <div class="hero-progress-wrap" id="hub-kpis" aria-label="学习进度概览"></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="btn-filled btn-sm" id="btn-export-md">导出学习报告 (MD)</button>
-          <button type="button" class="btn-outlined btn-sm" id="btn-export-json">备份进度 (JSON)</button>
-          <button type="button" class="btn-outlined btn-sm" id="btn-import-json">导入进度 (JSON)</button>
-          <input type="file" id="input-import-json" accept=".json,application/json" class="sr-only" aria-label="选择 JSON 进度备份文件">
-        </div>
+        <div class="hero-visual" id="hub-hero-roadmap"></div>
       </div>
 
-      <div class="card" id="hub-bookmarks-card" hidden>
-        <div class="card-header">
+      <section class="editorial-section" id="hub-bookmarks-card" hidden aria-label="已收藏书签">
+        <div class="section-head">
           <div>
-            <h2 class="card-title">已收藏书签</h2>
-            <p class="card-sub">点击书签卡片即可直达对应模块实验台或知识图谱概念节点，书签状态随 JSON 备份同步保存</p>
+            <h2 class="section-title">已收藏书签</h2>
+            <p class="section-sub">点击即可回到对应桥接短课、精读实验课或知识图谱节点</p>
           </div>
           <span class="badge badge-primer" id="hub-bookmarks-count">0 项</span>
         </div>
         <div class="grid-4" id="hub-bookmark-tiles"></div>
-      </div>
+      </section>
 
-      <div class="card">
-        <div class="card-header">
+      <section class="editorial-section" id="hub-bridges-section" aria-labelledby="heading-bridges">
+        <div class="section-head">
           <div>
-            <h2 class="card-title">零门槛前导热身（PR01–PR04）· 公众与研究生通用底座</h2>
-            <p class="card-sub">原创内置 4 个独立微实验：量纲标度与有效数字抵消、差分截断与采样混叠、GUM 基础误差传播、多重检验与贝叶斯假阳性率</p>
+            <span class="section-kicker section-kicker--bridge">STEP 0 · 先修补丁</span>
+            <h2 class="section-title" id="heading-bridges">6 节高中 → 大学桥接短课（B01–B06）</h2>
+            <p class="section-sub">缺什么补什么 · 10 分钟打通先修门槛，含逐符号词典、零跳步推导与即时自测</p>
           </div>
-          <button type="button" class="btn-tonal btn-sm" onclick="openPrimer('PR01')">从 PR01 开始热身 →</button>
+          <button type="button" class="btn-tonal btn-sm" onclick="openBridge('B01')">从 B01 向量与矩阵开始 →</button>
         </div>
-        <div class="grid-4" id="hub-primer-tiles"></div>
-      </div>
+        <div class="bridge-grid" id="hub-bridge-tiles"></div>
+      </section>
 
-      <div class="card">
-        <div class="card-header">
+      <section class="editorial-section" id="hub-primers-section" aria-labelledby="heading-primers">
+        <div class="section-head">
           <div>
-            <h2 class="card-title">12 个核心数理交互模块（M01–M12）</h2>
-            <p class="card-sub">切换右上角“阅读深度模式”即可在公众直觉导读与研究生完整推导间一键切换；每个模块均内置实时数值实验台</p>
+            <span class="section-kicker section-kicker--primer">STEP 1 · 科学护栏</span>
+            <h2 class="section-title" id="heading-primers">科学思维前导（PR01–PR04）</h2>
+            <p class="section-sub">量纲尺度、离散采样误差、GUM 不确定度与贝叶斯统计防坑——每节均配真实图示与 POE 微实验</p>
+          </div>
+          <button type="button" class="btn-tonal btn-sm" onclick="openPrimer('PR01')">进入 PR01 量纲与尺度 →</button>
+        </div>
+        <div class="primer-editorial-grid" id="hub-primer-tiles"></div>
+      </section>
+
+      <section class="editorial-section" id="hub-modules-section" aria-labelledby="heading-modules">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker section-kicker--math">STEP 2 · 核心课程</span>
+            <h2 class="section-title" id="heading-modules">12 门核心数理互动课（M01–M12）</h2>
+            <p class="section-sub">按「基础数学 → 波动与经典物理 → 现代物理与科学测量」三大轨道组织，支持高中入门与完整推导一键切换</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-filled btn-sm" onclick="switchView('graph')">打开知识图谱 →</button>
-            <button type="button" class="btn-tonal btn-sm" onclick="openModule('M01')">进入 M01 线性代数实验 →</button>
-            <button type="button" class="btn-outlined btn-sm" onclick="switchView('quiz')">直接做诊断自测</button>
+            <button type="button" class="btn-outlined btn-sm" onclick="switchView('graph')">浏览知识图谱</button>
+            <button type="button" class="btn-tonal btn-sm" onclick="openModule('M01')">进入 M01 线性代数 →</button>
           </div>
         </div>
-        <div class="grid-4" id="hub-module-tiles"></div>
-      </div>
+        <div id="hub-module-tiles"></div>
+      </section>
 
-      <div class="card">
-        <div class="card-header">
+      <section class="editorial-section" id="hub-paths-section" aria-labelledby="heading-paths">
+        <div class="section-head">
           <div>
-            <h2 class="card-title">分级自学路径（P0–P4）</h2>
-            <p class="card-sub">覆盖公众科普热身（P0）至研究生全栈进阶（P1–P4），支持勾选打卡、进度可视化与一键直达交互实验</p>
+            <span class="section-kicker section-kicker--ok">STEP 3 · 系统自学</span>
+            <h2 class="section-title" id="heading-paths">分级自学路径（P5 置顶 + P0–P4）</h2>
+            <p class="section-sub">覆盖高中零跳跃启航（P5）、公众直觉导览（P0）与理工科分轨进阶（P1–P4），支持逐项勾选打卡</p>
           </div>
           <button type="button" class="btn-outlined btn-sm" id="btn-reset-paths">重置路径勾选</button>
         </div>
-        <div class="grid-2" id="hub-paths-grid"></div>
+        <div id="hub-paths-grid"></div>
+      </section>
+
+      <details class="utility-collapse" aria-label="离线进度备份与报告导出">
+        <summary>离线进度备份与学习诊断报告导出（本地存储 · 零数据上传）</summary>
+        <div class="utility-collapse-body">
+          <p class="utility-note">全部已学标记、路径打卡、书签与答题记录仅保存在当前浏览器本地。更换设备或清除缓存前，可随时导出 Markdown 诊断报告或 JSON 进度备份。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-filled btn-sm" id="btn-export-md">导出学习报告 (MD)</button>
+            <button type="button" class="btn-outlined btn-sm" id="btn-export-json">备份进度 (JSON)</button>
+            <button type="button" class="btn-outlined btn-sm" id="btn-import-json">导入进度 (JSON)</button>
+            <input type="file" id="input-import-json" accept=".json,application/json" class="sr-only" aria-label="选择 JSON 进度备份文件">
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- VIEW 2: ILLUSTRATED READING & INTERACTIVE LAB STUDIO -->
+    <section id="view-modules" class="view-section" role="tabpanel" aria-labelledby="tab-modules" hidden>
+      <div class="studio-layout">
+        <aside class="module-sidebar" id="module-sidebar" aria-label="桥接短课、前导与核心课程目录"></aside>
+        <div class="reading-surface" id="module-workspace"></div>
       </div>
     </section>
 
-    <!-- VIEW 2: SEARCHABLE KNOWLEDGE GRAPH -->
+    <!-- VIEW 3: SEARCHABLE KNOWLEDGE GRAPH -->
     <section id="view-graph" class="view-section" role="tabpanel" aria-labelledby="tab-graph" hidden>
-      <div class="card" style="padding:14px 16px;">
-        <h2 class="card-title" style="margin-bottom:10px;">可搜索数学物理知识图谱（48 节点 · 4 类语义关系）</h2>
+      <div class="card" style="padding:16px 18px;">
+        <h2 class="card-title" id="graph-heading" style="margin-bottom:10px;">可搜索数学物理知识图谱（54 节点 · 5 类语义关系）</h2>
         <div class="search-bar">
           <div class="search-field">
-            <label for="graph-search" class="search-label">多词全文检索概念图谱节点（支持空格分词 AND 匹配中英文名、公式、适用条件、编号、路径与误区）</label>
-            <input type="search" id="graph-search" class="search-input" placeholder="输入关键词（支持空格组合），例如：SVD 条件数、吉布斯、开普勒、量纲、GUM、贝叶斯...">
+            <label for="graph-search" class="search-label">多词全文检索概念节点（空格分词 AND 匹配中英文名、公式、适用条件、编号与误区）</label>
+            <input type="search" id="graph-search" class="search-input" placeholder="输入关键词，例如：SVD 条件数、吉布斯、开普勒、量纲、欧拉公式、贝叶斯...">
           </div>
           <div id="graph-domain-chips" role="group" aria-label="按学科领域筛选" style="display:flex;gap:6px;flex-wrap:wrap;align-self:flex-end;"></div>
           <div id="graph-tier-chips" role="group" aria-label="按难度层级筛选" style="display:flex;gap:6px;flex-wrap:wrap;align-self:flex-end;"></div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;color:var(--color-text-secondary);">
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12.5px;color:var(--color-text-secondary);">
           <span>显示关系图层：</span>
-          <label><input type="checkbox" class="edge-toggle" value="prerequisite" checked> 先修依赖 (prerequisite)</label>
-          <label><input type="checkbox" class="edge-toggle" value="tool_for" checked> 数学工具支撑 (tool_for)</label>
-          <label><input type="checkbox" class="edge-toggle" value="analogy" checked> 跨学科同构 (analogy)</label>
-          <label><input type="checkbox" class="edge-toggle" value="primer_for" checked> 前导热身衔接 (primer_for)</label>
+          <label class="edge-check"><input type="checkbox" class="edge-toggle" value="prerequisite" checked> 先修依赖 (prerequisite)</label>
+          <label class="edge-check"><input type="checkbox" class="edge-toggle" value="tool_for" checked> 数学工具 (tool_for)</label>
+          <label class="edge-check"><input type="checkbox" class="edge-toggle" value="analogy" checked> 跨学科同构 (analogy)</label>
+          <label class="edge-check"><input type="checkbox" class="edge-toggle" value="primer_for" checked> 前导衔接 (primer_for)</label>
+          <label class="edge-check"><input type="checkbox" class="edge-toggle" value="bridge_for" checked> 高中桥接 (bridge_for)</label>
           <span id="graph-match-count" aria-live="polite" style="margin-left:auto;font-family:var(--font-mono);color:var(--color-primary);font-weight:600;"></span>
         </div>
       </div>
@@ -154,7 +189,7 @@
       <div class="graph-layout">
         <div class="graph-stage">
           <div class="graph-toolbar">
-            <span>左→右按拓扑先修排布，上→下按学科泳道分层；支持鼠标点击或键盘 Tab + Enter/Space 选中节点</span>
+            <span>左→右按拓扑先修排布，上→下按学科泳道分层；点击或键盘 Tab + Enter/Space 选中节点</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <button type="button" class="btn-outlined btn-sm" id="btn-zoom-out" aria-label="缩小知识图谱">−</button>
               <span id="graph-zoom-label" style="font-family:var(--font-mono);min-width:44px;text-align:center;">100%</span>
@@ -168,20 +203,12 @@
       </div>
     </section>
 
-    <!-- VIEW 3: 16 INTERACTIVE MODULES & PRIMERS STUDIO -->
-    <section id="view-modules" class="view-section" role="tabpanel" aria-labelledby="tab-modules" hidden>
-      <div class="studio-layout">
-        <aside class="module-sidebar" id="module-sidebar" aria-label="前导热身与核心模块导航"></aside>
-        <div class="card" id="module-workspace" style="min-height:640px;"></div>
-      </div>
-    </section>
-
     <!-- VIEW 4: TIERED DIAGNOSTIC QUIZ BANK -->
     <section id="view-quiz" class="view-section" role="tabpanel" aria-labelledby="tab-quiz" hidden>
       <div class="kpi-strip kpi-strip--4" id="quiz-kpis"></div>
       <div id="quiz-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-      <div class="card" style="padding:14px 16px;">
-        <h2 class="card-title" style="margin-bottom:10px;">分层诊断题库（支持 L0 前导至 L3 边界辨析筛选）</h2>
+      <div class="card" style="padding:16px 18px;">
+        <h2 class="card-title" style="margin-bottom:10px;">分层诊断题库（L0 前导热身至 L3 边界辨析）</h2>
         <div class="search-bar" style="margin-bottom:8px;">
           <div id="quiz-module-chips" role="group" aria-label="按模块筛选自测题" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         </div>
@@ -196,13 +223,13 @@
       <div id="quiz-list"></div>
     </section>
 
-    <!-- VIEW 5: OPEN REFERENCES & EDITABLE TEXTBOOK INDEX -->
+    <!-- VIEW 5: TEXTBOOK INDEX, OPEN REFERENCES & MEDIA CREDITS -->
     <section id="view-refs" class="view-section" role="tabpanel" aria-labelledby="tab-refs" hidden>
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">配套可编辑 Markdown 教材与前导热身清单</h2>
-            <p class="card-sub">每章均已内置支持离线阅读器直接浏览，同时保留仓库相对路径便于在 Obsidian / VS Code / GitHub 批注或非商业二次编译（CC BY-NC-SA 4.0）</p>
+            <h2 class="card-title">配套可编辑 Markdown 教材全目录（20 章）</h2>
+            <p class="card-sub">覆盖前言、PR01–PR04 前导、B01–B06 高中桥接与 01–09 核心章节，均已内置支持离线图文阅读（CC BY-NC-SA 4.0）</p>
           </div>
         </div>
         <div class="table-wrap" id="textbook-index-table"></div>
@@ -212,14 +239,28 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">原始公开权威参考来源（许可与再分发状态核验）</h2>
-            <p class="card-sub">全部为永久公开免费的经典高校公开课、开放获取教材与国际计量标准（仅提供官方链接与学习指引，不违规搬运第三方全文）</p>
+            <p class="card-sub">永久公开免费的经典高校公开课、开放获取教材与国际计量标准（仅提供官方链接与精读指引）</p>
           </div>
           <div class="search-field" style="max-width:340px;flex:0 1 340px;">
-            <label for="ref-search" class="search-label">筛选参考来源（支持多词组合检索模块、作者、标题、许可证）</label>
+            <label for="ref-search" class="search-label">筛选参考来源（支持多词检索模块、作者、标题、许可证）</label>
             <input type="search" id="ref-search" class="search-input" placeholder="输入 M01–M12、PR01–PR04、CC BY 或作者...">
           </div>
         </div>
         <div class="table-wrap" id="refs-table"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="media-credits-heading">公开科学图片与原创图示来源与许可清单（51 幅）</h2>
+            <p class="card-sub">全部图片均已离线内嵌至单文件教材中；Wikimedia Commons 公共科学素材保留原始作者、许可证与源页面署名，点击缩略图可放大检视</p>
+          </div>
+          <div class="search-field" style="max-width:340px;flex:0 1 340px;">
+            <label for="media-search" class="search-label">筛选图示与素材（支持检索模块编号、图注、作者、许可）</label>
+            <input type="search" id="media-search" class="search-input" placeholder="输入 B01、M10、Public domain、CC BY 或关键词...">
+          </div>
+        </div>
+        <div class="table-wrap" id="media-credits-table"></div>
       </div>
     </section>
   </main>
@@ -242,9 +283,34 @@
     </div>
   </div>
 
+  <!-- ACCESSIBLE FIGURE LIGHTBOX DIALOG -->
+  <div id="figure-lightbox-backdrop" class="lightbox-backdrop" hidden>
+    <div id="figure-lightbox" class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" tabindex="-1">
+      <div class="lightbox-header">
+        <h2 id="lightbox-title" class="lightbox-title">图示放大查看</h2>
+        <div class="lightbox-controls">
+          <div class="lightbox-zoom-group" role="group" aria-label="图示缩放控制">
+            <button type="button" class="btn-outlined btn-sm" id="btn-lightbox-zoom-out" aria-label="缩小图示">−</button>
+            <button type="button" class="btn-outlined btn-sm" id="btn-lightbox-zoom-reset" aria-label="重置图示缩放为 100%">100%</button>
+            <button type="button" class="btn-outlined btn-sm" id="btn-lightbox-zoom-in" aria-label="放大图示">+</button>
+          </div>
+          <button type="button" class="btn-tonal btn-sm" id="btn-lightbox-close" aria-label="关闭图示放大窗口">关闭 (Esc)</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <div class="lightbox-img-mat" id="lightbox-img-mat">
+          <img id="lightbox-img" alt="">
+        </div>
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+        <div id="lightbox-points" class="lightbox-points"></div>
+        <div id="lightbox-meta" class="lightbox-meta"></div>
+      </div>
+    </div>
+  </div>
+
   <footer class="atlas-footer">
     <span>Math-Physics Atlas {{APP_VERSION}} · 100% 离线单文件运行（零外部字体、零追踪、零网络请求）</span>
-    <span>代码许可：PolyForm Noncommercial 1.0.0 · 教材与数据许可：CC BY-NC-SA 4.0（非商业，非 OSI 开源）· 维护者：Kralie · 物理常数基准：2019 SI / CODATA 2022</span>
+    <span>代码许可：PolyForm Noncommercial 1.0.0 · 教材与数据许可：CC BY-NC-SA 4.0（非商业，非 OSI 开源）· 物理常数基准：2019 SI / CODATA 2022</span>
   </footer>
 
   <script>

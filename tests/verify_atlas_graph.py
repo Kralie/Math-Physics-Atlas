@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Standalone Knowledge Graph, Learning Paths & Verified References Audit Suite
-for `Kralie/Math-Physics-Atlas` (v1.0.0-rc.4).
+for `Kralie/Math-Physics-Atlas` (v2.0.0-rc.4).
 
 Independently verifies:
-  1. `data/knowledge_graph_nodes.csv`: 48 nodes (44 core + 4 primers), 11 columns, 0 empty cells,
-     0 raw LaTeX backslashes/$/{ / }, disk existence of every `doc_path`, fine-grained node-vs-module
-     tier consistency (`L0` for primers; `>= module entry tier` and within `L1..L3` for core nodes,
-     including M04-03=L2, M04-04=L3, M05-04=L2), and primer content alignment with PR01..PR04.md.
-  2. `data/knowledge_graph_edges.csv`: exact 108 directed edges, valid endpoints, 0 self-loops,
-     0 duplicate triples, 0 isolated nodes, strict DAG acyclicity on `prerequisite` AND
-     `prerequisite U primer_for`, 0 tier-monotonicity violations (`tier(src) <= tier(tgt)` on every
-     `prerequisite` edge), acyclic transpose `atlas_content.json` `connections.prereqs`/`next`
+  1. `data/knowledge_graph_nodes.csv`: 54 nodes (44 core + 4 primers + 6 L0 bridges B01-01..B06-01),
+     11 columns, 0 empty cells, 0 raw LaTeX backslashes/$/{ / }, disk existence of every `doc_path`,
+     fine-grained node-vs-module tier consistency (`L0` for primers and bridges; `>= module entry tier`
+     and within `L1..L3` for core nodes, including M04-03=L2, M04-04=L3, M05-04=L2), and primer content
+     alignment with PR01..PR04.md.
+  2. `data/knowledge_graph_edges.csv`: exact 149 directed edges, valid endpoints, 0 self-loops,
+     0 duplicate triples, 0 isolated nodes, 5 allowed relation types including `bridge_for` (exact 41
+     edges synced with `data/bridge_courses.json` `unlocksModules`), strict DAG acyclicity on
+     `prerequisite`, `prerequisite U primer_for`, AND `prerequisite U primer_for U bridge_for`,
+     0 tier-monotonicity violations (`tier(src) <= tier(tgt)` on every `prerequisite`/`primer_for`/
+     `bridge_for` edge), acyclic transpose `atlas_content.json` `connections.prereqs`/`next`
      (zero M11 <-> M12 cycle, M01 prereqs == []), and `primer_for` sync with `primers[].bridgesTo`.
-  3. `data/learning_paths.csv`: 5 paths (P0-P4), 29 steps total (`P0` 8 steps starting with PR01..PR04;
-     `P3` 6 steps including M06 before M10), all 16/16 units covered, 0 within-path ordering inversions,
-     0 raw LaTeX braces, and factual alignment with primer chapters.
+  3. `data/learning_paths.csv`: 6 paths (P0-P5), 39 steps total (`P0` 8 steps starting with PR01..PR04;
+     `P3` 6 steps including M06 before M10; `P5` 10 steps starting `PR01 -> B01 -> ...`), all 22/22
+     units covered, 0 within-path ordering inversions, 0 raw LaTeX braces, and factual alignment with
+     primer chapters.
   4. `data/verified_references.csv`: 20 references (R01-R20), 10 columns, valid URL/DOI,
      `R08` covering `M07;M08;M11`, `R01` containing Vol 2 URL in `textbook/09`, 0 raw LaTeX braces,
      every target covered by >= 2 refs, and 100% sync with both per-entry listings and the 16-unit
@@ -42,17 +46,22 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 TB_DIR = REPO_ROOT / "textbook"
 PRIMERS_DIR = TB_DIR / "primers"
+BRIDGES_DIR = TB_DIR / "bridges"
 
 NODES_CSV = DATA_DIR / "knowledge_graph_nodes.csv"
 EDGES_CSV = DATA_DIR / "knowledge_graph_edges.csv"
 PATHS_CSV = DATA_DIR / "learning_paths.csv"
 REFS_CSV = DATA_DIR / "verified_references.csv"
 ATLAS_JSON = DATA_DIR / "atlas_content.json"
+BRIDGES_JSON = DATA_DIR / "bridge_courses.json"
 TB09_MD = TB_DIR / "09_原始公开参考来源与延伸阅读.md"
 
+EXPECTED_BRIDGES = {f"B0{i}" for i in range(1, 7)}
+EXPECTED_BRIDGE_NODES = {f"B0{i}-01" for i in range(1, 7)}
 EXPECTED_PRIMERS = {f"PR0{i}" for i in range(1, 5)}
 EXPECTED_MODULES = {f"M{i:02d}" for i in range(1, 13)}
 EXPECTED_TARGETS = EXPECTED_PRIMERS | EXPECTED_MODULES
+EXPECTED_ALL_UNITS = EXPECTED_BRIDGES | EXPECTED_PRIMERS | EXPECTED_MODULES
 TIER_ORDER = {"L0": 0, "L1": 1, "L2": 2, "L3": 3}
 
 # Disallow raw LaTeX backslashes, $, and raw { / } braces in CSV tables
@@ -100,6 +109,7 @@ def load_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
 def verify_nodes(
     rec: AuditRecorder,
     atlas: dict[str, Any],
+    bridges_data: dict[str, Any],
 ) -> tuple[list[dict[str, str]], dict[str, str], dict[str, str]]:
     sec = "NODES"
     cols, nodes = load_csv(NODES_CSV)
@@ -109,17 +119,22 @@ def verify_nodes(
     ]
     rec.check(sec, "knowledge_graph_nodes.csv has exact 11 expected columns",
               cols == expected_cols, f"cols={cols}")
-    rec.check(sec, "Exactly 48 nodes total (44 core + 4 primers)",
-              len(nodes) == 48, f"total={len(nodes)}")
+    rec.check(sec, "Exactly 54 nodes total (44 core + 4 primers + 6 L0 bridges)",
+              len(nodes) == 54, f"total={len(nodes)}")
 
     primer_nodes = [r for r in nodes if r["module_id"] in EXPECTED_PRIMERS]
+    bridge_nodes = [r for r in nodes if r["module_id"] in EXPECTED_BRIDGES]
     core_nodes = [r for r in nodes if r["module_id"] in EXPECTED_MODULES]
-    rec.check(sec, "Node partition is 44 core + 4 primers",
-              len(core_nodes) == 44 and len(primer_nodes) == 4,
-              f"core={len(core_nodes)}, primers={len(primer_nodes)}")
+    rec.check(sec, "Node partition is 44 core + 4 primers + 6 bridges",
+              len(core_nodes) == 44 and len(primer_nodes) == 4 and len(bridge_nodes) == 6,
+              f"core={len(core_nodes)}, primers={len(primer_nodes)}, bridges={len(bridge_nodes)}")
+    rec.check(sec, "Bridge nodes are exact B01-01..B06-01 at tier L0",
+              {r["node_id"] for r in bridge_nodes} == EXPECTED_BRIDGE_NODES
+              and all(r["tier"] == "L0" for r in bridge_nodes),
+              f"bridge_nodes={sorted((r['node_id'], r['tier']) for r in bridge_nodes)}")
 
     node_ids = [r["node_id"] for r in nodes]
-    rec.check(sec, "All 48 node_id values are unique",
+    rec.check(sec, "All 54 node_id values are unique",
               len(set(node_ids)) == len(node_ids), f"unique={len(set(node_ids))}")
 
     empty_cells = [(i + 2, r["node_id"], k) for i, r in enumerate(nodes) for k, v in r.items() if not (v or "").strip()]
@@ -140,12 +155,14 @@ def verify_nodes(
               len(missing_docs) == 0, f"missing={missing_docs[:5]}")
 
     # Fine-grained node-vs-module tier rule:
-    # - Primer nodes (PR01-PR04) must be L0.
+    # - Primer nodes (PR01-PR04) and bridge nodes (B01-01..B06-01) must be L0.
     # - Core nodes must be in L1..L3 and >= parent module entry tier in atlas_content.json,
     #   with min(node_tiers of module) == parent module entry tier.
     json_tiers = {m["id"]: m["tier"] for m in atlas["modules"]}
     for p in atlas["primers"]:
         json_tiers[p["id"]] = p["tier"]
+    for b in bridges_data.get("bridges", []):
+        json_tiers[b["id"]] = b.get("tier", "L0")
 
     node_by_id = {r["node_id"]: r for r in nodes}
     node_tiers_by_mod: dict[str, list[str]] = defaultdict(list)
@@ -157,9 +174,9 @@ def verify_nodes(
         if nt not in TIER_ORDER:
             tier_violations.append(f"{nid}: invalid tier {nt}")
             continue
-        if mid in EXPECTED_PRIMERS:
+        if mid in EXPECTED_PRIMERS or mid in EXPECTED_BRIDGES:
             if nt != "L0":
-                tier_violations.append(f"{nid}: primer tier {nt} != L0")
+                tier_violations.append(f"{nid}: primer/bridge tier {nt} != L0")
         else:
             parent_tier = json_tiers.get(mid, "")
             if nt not in {"L1", "L2", "L3"}:
@@ -177,7 +194,7 @@ def verify_nodes(
         if min_t != json_tiers.get(mid):
             entry_mismatches.append(f"{mid}: min node tier {min_t} != module entry tier {json_tiers.get(mid)}")
 
-    rec.check(sec, "Every primer node is L0 and every core node tier is in L1..L3 and >= parent module entry tier",
+    rec.check(sec, "Every primer/bridge node is L0 and every core node tier is in L1..L3 and >= parent module entry tier",
               len(tier_violations) == 0 and len(entry_mismatches) == 0,
               f"violations={tier_violations}, entry_mismatches={entry_mismatches}")
 
@@ -232,13 +249,14 @@ def verify_edges_and_connections(
     node_to_mod: dict[str, str],
     node_to_tier: dict[str, str],
     atlas: dict[str, Any],
+    bridges_data: dict[str, Any],
 ) -> list[dict[str, str]]:
     sec = "EDGES"
     cols, edges = load_csv(EDGES_CSV)
     rec.check(sec, "knowledge_graph_edges.csv has expected 4 columns",
               cols == ["source_id", "target_id", "relation_type", "rationale"], f"cols={cols}")
-    rec.check(sec, "Exactly 108 directed edges in knowledge_graph_edges.csv",
-              len(edges) == 108, f"count={len(edges)}")
+    rec.check(sec, "Exactly 149 directed edges in knowledge_graph_edges.csv",
+              len(edges) == 149, f"count={len(edges)}")
 
     node_ids = set(node_to_mod.keys())
     empty_cells = [(i + 2, k) for i, r in enumerate(edges) for k, v in r.items() if not (v or "").strip()]
@@ -275,9 +293,14 @@ def verify_edges_and_connections(
     isolated = sorted(n for n in node_ids if deg[n] == 0)
     rec.check(sec, "0 isolated nodes in knowledge graph", len(isolated) == 0, f"isolated={isolated}")
 
-    valid_rels = {"prerequisite", "primer_for", "tool_for", "analogy"}
+    valid_rels = {"prerequisite", "primer_for", "bridge_for", "tool_for", "analogy"}
     bad_rels = sorted({r["relation_type"] for r in edges} - valid_rels)
-    rec.check(sec, "All relation_type values in allowed enum", len(bad_rels) == 0, f"bad_rels={bad_rels}")
+    rec.check(sec, "All relation_type values in allowed 5-type enum (including bridge_for)",
+              len(bad_rels) == 0, f"bad_rels={bad_rels}")
+
+    bridge_edges = [r for r in edges if r["relation_type"] == "bridge_for"]
+    rec.check(sec, "Exactly 29 `bridge_for` edges in knowledge_graph_edges.csv",
+              len(bridge_edges) == 41, f"bridge_for_count={len(bridge_edges)}")
 
     def is_dag(allowed_rels: set[str]) -> tuple[bool, list[str]]:
         adj: dict[str, list[str]] = defaultdict(list)
@@ -303,15 +326,21 @@ def verify_edges_and_connections(
     ok_union, cyc_union = is_dag({"prerequisite", "primer_for"})
     rec.check(sec, "`prerequisite U primer_for` subgraph is a strictly acyclic DAG", ok_union, f"cycle_nodes={cyc_union}")
 
-    # Tier monotonicity on every `prerequisite` edge: tier(source) <= tier(target)
+    ok_full_dag, cyc_full_dag = is_dag({"prerequisite", "primer_for", "bridge_for"})
+    rec.check(sec, "`prerequisite U primer_for U bridge_for` subgraph is a strictly acyclic DAG",
+              ok_full_dag, f"cycle_nodes={cyc_full_dag}")
+
+    # Tier monotonicity on every `prerequisite`, `primer_for`, and `bridge_for` edge: tier(source) <= tier(target)
     tier_mono_violations = []
     for i, r in enumerate(edges, 2):
-        if r["relation_type"] == "prerequisite":
+        if r["relation_type"] in {"prerequisite", "primer_for", "bridge_for"}:
             ts = node_to_tier.get(r["source_id"], "")
             tt = node_to_tier.get(r["target_id"], "")
             if TIER_ORDER.get(ts, 99) > TIER_ORDER.get(tt, -1):
-                tier_mono_violations.append(f"L{i}: {r['source_id']}({ts}) -> {r['target_id']}({tt})")
-    rec.check(sec, "0 tier-monotonicity violations on prerequisite edges (tier(source) <= tier(target))",
+                tier_mono_violations.append(
+                    f"L{i}({r['relation_type']}): {r['source_id']}({ts}) -> {r['target_id']}({tt})"
+                )
+    rec.check(sec, "0 tier-monotonicity violations on prerequisite/primer_for/bridge_for edges (tier(src) <= tier(tgt))",
               len(tier_mono_violations) == 0, f"violations={tier_mono_violations[:5]}")
 
     # Cross-sync `primer_for` edges with atlas_content.json `primers[].bridgesTo`
@@ -330,6 +359,22 @@ def verify_edges_and_connections(
     rec.check(sec, "Graph `primer_for` pairs match atlas_content.json `primers[].bridgesTo`",
               len(missing_in_graph) == 0 and len(extra_in_graph) == 0,
               f"missing_in_graph={missing_in_graph}, extra_in_graph={extra_in_graph}")
+
+    # Cross-sync `bridge_for` edges with data/bridge_courses.json `bridges[].unlocksModules`
+    graph_bridge_pairs = {
+        (node_to_mod[r["source_id"]], node_to_mod[r["target_id"]])
+        for r in bridge_edges
+    }
+    json_bridge_pairs = {
+        (b["id"], tgt)
+        for b in bridges_data.get("bridges", [])
+        for tgt in b.get("unlocksModules", [])
+    }
+    missing_br = sorted(json_bridge_pairs - graph_bridge_pairs)
+    extra_br = sorted(graph_bridge_pairs - json_bridge_pairs)
+    rec.check(sec, "Graph `bridge_for` pairs match data/bridge_courses.json `bridges[].unlocksModules` (41 pairs)",
+              len(missing_br) == 0 and len(extra_br) == 0 and len(graph_bridge_pairs) == 41,
+              f"pairs={len(graph_bridge_pairs)}, missing={missing_br}, extra={extra_br}")
 
     # Verify atlas_content.json modules[].connections.prereqs & next form a strict acyclic transpose DAG
     mod_by_id = {m["id"]: m for m in atlas["modules"]}
@@ -372,7 +417,7 @@ def verify_edges_and_connections(
 
 
 # =============================================================================
-# 3. LEARNING PATHS (P0 - P4, 29 STEPS)
+# 3. LEARNING PATHS (P0 - P5, 39 STEPS)
 # =============================================================================
 
 def verify_learning_paths(rec: AuditRecorder, node_to_mod: dict[str, str], edges: list[dict[str, str]]) -> None:
@@ -383,7 +428,7 @@ def verify_learning_paths(rec: AuditRecorder, node_to_mod: dict[str, str], edges
         "step_order", "target_id", "step_title", "goal", "check_milestone",
     ]
     rec.check(sec, "learning_paths.csv has expected 9 columns", cols == expected_cols, f"cols={cols}")
-    rec.check(sec, "Exactly 29 learning-path steps across P0-P4", len(rows) == 29, f"count={len(rows)}")
+    rec.check(sec, "Exactly 39 learning-path steps across P0-P5", len(rows) == 39, f"count={len(rows)}")
 
     empty_cells = [(i + 2, k) for i, r in enumerate(rows) for k, v in r.items() if not (v or "").strip()]
     rec.check(sec, "0 empty cells in learning_paths.csv", len(empty_cells) == 0, f"empty={empty_cells[:5]}")
@@ -401,11 +446,12 @@ def verify_learning_paths(rec: AuditRecorder, node_to_mod: dict[str, str], edges
     for i, r in enumerate(rows, 2):
         by_path[r["path_id"]].append((i, r))
 
-    rec.check(sec, "Exactly 5 learning paths P0-P4",
-              sorted(by_path.keys()) == ["P0", "P1", "P2", "P3", "P4"], f"paths={sorted(by_path.keys())}")
+    rec.check(sec, "Exactly 6 learning paths P0-P5",
+              sorted(by_path.keys()) == ["P0", "P1", "P2", "P3", "P4", "P5"], f"paths={sorted(by_path.keys())}")
 
     p0_seq = [r["target_id"] for _, r in by_path["P0"]]
     p3_seq = [r["target_id"] for _, r in by_path["P3"]]
+    p5_seq = [r["target_id"] for _, r in by_path["P5"]]
     rec.check(sec, "P0 has 8 steps starting with PR01..PR04 (PR01->PR02->PR03->PR04->M01->M05->M08->M10)",
               len(p0_seq) == 8 and p0_seq[:4] == ["PR01", "PR02", "PR03", "PR04"] and
               p0_seq == ["PR01", "PR02", "PR03", "PR04", "M01", "M05", "M08", "M10"],
@@ -415,15 +461,20 @@ def verify_learning_paths(rec: AuditRecorder, node_to_mod: dict[str, str], edges
               p3_seq.index("M06") < p3_seq.index("M10") and
               p3_seq == ["PR01", "M08", "M09", "M06", "M10", "M12"],
               f"P3={p3_seq}")
+    rec.check(sec, "P5 (High-School Zero-Jump Path) has 10 steps starting PR01->B01->B02->B03->B04->B05->B06->...",
+              len(p5_seq) == 10 and p5_seq[:2] == ["PR01", "B01"] and
+              p5_seq[:7] == ["PR01", "B01", "B02", "B03", "B04", "B05", "B06"],
+              f"P5={p5_seq}")
 
     covered = {r["target_id"] for r in rows}
-    rec.check(sec, "All 16/16 units (PR01-PR04 + M01-M12) covered across P0-P4",
-              covered == EXPECTED_TARGETS,
-              f"missing={sorted(EXPECTED_TARGETS - covered)}, extra={sorted(covered - EXPECTED_TARGETS)}")
+    rec.check(sec, "All 22/22 units (B01-B06 + PR01-PR04 + M01-M12) covered across P0-P5",
+              covered == EXPECTED_ALL_UNITS,
+              f"missing={sorted(EXPECTED_ALL_UNITS - covered)}, extra={sorted(covered - EXPECTED_ALL_UNITS)}")
 
-    # Build module-level strict prerequisite & primer_for relations + transitive closure of prerequisite
+    # Build module-level strict prerequisite, primer_for & bridge_for relations + transitive closure of prerequisite
     direct_prereq: dict[str, set[str]] = defaultdict(set)
     direct_primer: dict[str, set[str]] = defaultdict(set)
+    direct_bridge: dict[str, set[str]] = defaultdict(set)
     for e in edges:
         sm, tm = node_to_mod[e["source_id"]], node_to_mod[e["target_id"]]
         if sm == tm:
@@ -432,9 +483,11 @@ def verify_learning_paths(rec: AuditRecorder, node_to_mod: dict[str, str], edges
             direct_prereq[tm].add(sm)
         elif e["relation_type"] == "primer_for":
             direct_primer[tm].add(sm)
+        elif e["relation_type"] == "bridge_for":
+            direct_bridge[tm].add(sm)
 
     trans_prereq: dict[str, set[str]] = {}
-    for mod in EXPECTED_TARGETS:
+    for mod in EXPECTED_ALL_UNITS:
         seen: set[str] = set()
         stack = list(direct_prereq.get(mod, set()))
         while stack:
@@ -458,13 +511,13 @@ def verify_learning_paths(rec: AuditRecorder, node_to_mod: dict[str, str], edges
         pos = {m: idx for idx, m in enumerate(seq)}
         for idx, (lineno, r) in enumerate(p_rows):
             m = r["target_id"]
-            for pre in sorted(trans_prereq.get(m, set()) | direct_primer.get(m, set())):
+            for pre in sorted(trans_prereq.get(m, set()) | direct_primer.get(m, set()) | direct_bridge.get(m, set())):
                 if pre in pos and pos[pre] > idx:
-                    order_violations.append(f"{pid}:L{lineno} {m} (step {idx+1}) precedes prereq/primer {pre} (step {pos[pre]+1})")
+                    order_violations.append(f"{pid}:L{lineno} {m} (step {idx+1}) precedes prereq/primer/bridge {pre} (step {pos[pre]+1})")
 
     rec.check(sec, "Contiguous step_order (1..k) and no duplicate targets within each path",
               step_seq_ok and len(dup_in_path) == 0, f"dups={dup_in_path}")
-    rec.check(sec, "0 within-path prerequisite/primer ordering inversions across P0-P4",
+    rec.check(sec, "0 within-path prerequisite/primer/bridge ordering inversions across P0-P5",
               len(order_violations) == 0, f"violations={order_violations}")
 
     # Factual alignment of PR02 & PR04 path goals/milestones with primer chapters
@@ -636,9 +689,10 @@ def main() -> int:
     t0 = time.perf_counter()
     rec = AuditRecorder()
     atlas = json.loads(ATLAS_JSON.read_text(encoding="utf-8"))
+    bridges_data = json.loads(BRIDGES_JSON.read_text(encoding="utf-8"))
 
-    _, node_to_mod, node_to_tier = verify_nodes(rec, atlas)
-    edges = verify_edges_and_connections(rec, node_to_mod, node_to_tier, atlas)
+    _, node_to_mod, node_to_tier = verify_nodes(rec, atlas, bridges_data)
+    edges = verify_edges_and_connections(rec, node_to_mod, node_to_tier, atlas, bridges_data)
     verify_learning_paths(rec, node_to_mod, edges)
     verify_references(rec, atlas)
 
@@ -646,7 +700,7 @@ def main() -> int:
     summ = rec.summary()
 
     print("=" * 78)
-    print("MATH-PHYSICS ATLAS GRAPH & METADATA AUDIT (tests/verify_atlas_graph.py)")
+    print("MATH-PHYSICS ATLAS GRAPH & METADATA AUDIT v2.0.0-rc.4 (tests/verify_atlas_graph.py)")
     print("=" * 78)
     for r in rec.results:
         if r.status != "PASS":

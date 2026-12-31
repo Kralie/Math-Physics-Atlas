@@ -4,6 +4,109 @@ All notable changes to `math-physics-atlas` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0-rc.4] - 2026-12-30
+
+This focused pedagogical interaction release (`Kralie/Math-Physics-Atlas`, maintained by **Kralie**) builds directly on `v2.0.0-rc.3` (preserving all 6 high-school bridges `B01`–`B06`, `M06` hand-calculation bridge `2/3` & `5/6`, Steps 2–4 POE gating, `M = 4/16/45` active-term feedback, cross-platform IEEE-754 error envelopes, 51 verified visual assets, dual-noncommercial licensing, and zero-dependency Agent CLI/MCP interfaces) to resolve the final same-page spoiler friction without sacrificing free self-study browsing or any derivation depth.
+
+### Independent pre-release correction (Windows / Edge)
+
+- Restricted study-mode synchronization and event listeners to the actual segmented buttons, rather than the surrounding lesson article. This fixes the explicit single-unit prediction-skip action being immediately reset by event bubbling and avoids placing a button-state ARIA attribute on the article.
+- Preserve original bytes of attributed third-party SVG files during Git checkout, so their manifest hashes and offline build remain reproducible on Windows, macOS and Linux.
+- The original Lab candidate archive is preserved separately; release assets are rebuilt from the corrected source. Independent offline Edge checks cover all 16 strict/free/relock modes, M06 visible pre-prediction spoiler removal, answer/skip unlock, numerical presets, and four viewport widths. No actual learner study is claimed.
+
+### Added
+
+- **Dual-Mode Learner Switch (`🔒 严格先预测` vs `📖 自由自学浏览`) Across All 16 POE Units (`src/js/app.js`, `src/styles/atlas.css`)**:
+  - Added a persistent, accessible segmented mode toggle (`#study-mode-toggle`, `APP_STATE.strictPredictMode`, defaulting to strict predict-first with 1-click switch to free self-study browsing in both the lesson header and lock banners).
+  - In **`🔒 严格先预测`** mode before Step 1 Predict is submitted, Sections 5–6 (`#sec-derivations` core equations/definitions, zero-skip derivation titles & steps, conditions/counterexamples, pitfalls, and `#sec-examples` worked examples & quiz CTA) are cleanly gated alongside POE Steps 2–4 via `.poe-postlab-gated` (`display: none`, `aria-hidden="true"`, `inert`), guaranteeing **zero** pre-prediction exposure of `8.95%`, `0.1790`, `17.90%`, `0.08949`, or non-vanishing-overshoot conclusions on `M06` (and across all 16 units).
+  - Submitting Step 1 Predict — or clicking **`📖 自由自学浏览`** — immediately reveals 100% of core equations, zero-skip derivations, conditions/counterexamples, pitfalls, and worked examples in place with zero truncation.
+- **Agent CLI & MCP `strict_predict_first` Mode (`scripts/atlas_core.py`, `scripts/atlas_cli.py`, `scripts/atlas_mcp.py`, `schemas/tool_io.schema.json`)**:
+  - Added optional `--strict-predict-first` (CLI `lesson`) and `strict_predict_first: boolean` (MCP `get_concept_lesson`, default `false` for backward-compatible free browsing) that withholds all post-lab equations, derivation steps, `zeroSkipDerivations`, `conditionsAndCounterexamples`, `workedExamples`, `pitfalls`, `applicability`, and `observePrompts` (`post_lab_redacted: true`, `observe_redacted: true`) while keeping pre-lab story, hand-calc bridge, glossary, figures, and Step 1 Predict intact, and restoring 100% of full derivations on `include_poe_answers=true` or `strict_predict_first=false`.
+- **Targeted `v2.0.0-rc.4` Regression Locks (`tests/verify_html_app.py`, `tests/verify_agent_interfaces.py`)**:
+  - Locked CSS/DOM/JS dual-mode gating of Sections 5–6, `M06` pre-prediction visible surface zero-leak check, CLI `--strict-predict-first` full-payload check, and MCP `strict_predict_first=true` sweep across all 16 units.
+
+---
+
+## [2.0.0-rc.3] - 2026-12-30
+
+This focused Windows/Edge offline-acceptance revision (`Kralie/Math-Physics-Atlas`, maintained by **Kralie**) builds directly on `v2.0.0-rc.2` (preserving all 6 high-school bridge courses `B01`–`B06`, `M06` two-point hand-calculation bridge `2/3` & `5/6`, fixed-axis `M = 4/16/45` square-wave lab, 51 verified visual assets, dual-noncommercial licensing, and Agent CLI/MCP/Skill interfaces) to close three specific user-acceptance gaps reported from offline Windows + Microsoft Edge testing and cross-unit POE inspection.
+
+### Fixed
+
+- **Complete Pre-Predict POE Gating (Steps 2, 3, and 4) Across All 16 Units (`PR01`–`PR04`, `M01`–`M12`)**:
+  - Locked Step 2 (`#poe-presets-host` and `#lab-mount`, preventing early exposure of presets, sliders, canvas curves, and live numeric readouts), Step 3 (`.poe-observe-list`), and the entirety of Step 4 (both `.poe-synthesis-box` and `#poe-check-host`, eliminating pre-Predict leaks such as `M06`'s `M = 45` `8.95%` / `+0.1790`, `M08`'s `r_min = 0.625`, `PR04`'s `FPRP 83.1%`, and `M04`'s resonance hints) behind `data-poe-unlocked="0"` with CSS `display: none`, `aria-hidden="true"`, and HTML `inert` until Step 1 Predict submission or accessible skip (`#poe-skip-predict-btn`).
+  - Added immediate plus `requestAnimationFrame` canvas redraw on unlock (`src/js/app.js`) so canvases revealed from hidden containers re-measure layout width accurately on desktop Edge and mobile viewports.
+  - Neutralized remaining pre-POE spoiler phrasing in `PR02.intuition` (`data/atlas_content.json`) and four lab titles (`PR02`, `M01`, `M03`, `M05` in `data/lesson_guides.json`).
+  - Extended Agent CLI/MCP default POE redaction (`scripts/atlas_core.py`, `schemas/tool_io.schema.json`) to withhold `checkQuestion`, `checkOptions`, and `checkChoices` (`check_redacted: true`) alongside answers and synthesis notes whenever `include_poe_answers=False`.
+- **Accurate Active-Term Dynamic Lab Feedback (`M06`, `PR03`, `M10`)**:
+  - Fixed `M06` square-wave live feedback (`src/js/kernels.js`) so `M = 4` (`94.96%`) and `M = 16` (`98.73%`) explicitly report the active term count (`当前 M = ${M}` and `当前帕塞瓦尔能量保留率为 ...%`), clearly separated from the `M → ∞` asymptotic limit (`≈ 8.95%` of total jump, `100%` energy) instead of misattributing active-`M` energy to `"即使把 M 拖到 45"`.
+  - Fixed `PR03` live variance-budget recommendation (`u(V)` vs `u(R)` now follows `shareV >= 0.5`) and `M10` live wave-packet description (`非零叠加态 (c₁, c₂)` with dynamic period `T21_fs`).
+- **Cross-Platform IEEE-754 Numerical Error Envelopes (`tests/verify_math_physics.py`)**:
+  - Replaced glibc-specific exact floating-point rounding assertions at `PR02` (`cd_opt` at `h = 6e-6`, `cd_15` at `h = 1e-15`) and `PR01` (`naive7` catastrophic cancellation) with cross-platform IEEE-754 error envelopes and 5-point U-curve monotonicity checks (`1e-1 > 1e-3 > 6e-6 < 1e-12 < 1e-15`), eliminating false failures caused by legitimate ±1 ULP differences between Windows UCRT, macOS Apple `libm`, and Linux `glibc`.
+
+### Added
+
+- **Targeted `v2.0.0-rc.3` Regression Checks**:
+  - Extended `tests/verify_html_app.py` Gate 2 to assert Steps 2–4 DOM/CSS/`inert`/`rAF` gating and `M06` active-`M` energy copy accuracy.
+  - Extended `tests/verify_agent_interfaces.py` to assert zero leak of `checkQuestion`/`checkOptions` (e.g., `8.95%`, `+0.179`) before reveal across `M06` and all 16 interactive units.
+
+---
+
+## [2.0.0-rc.2] - 2026-12-29
+
+This focused pedagogical and interaction-quality release candidate (`Kralie/Math-Physics-Atlas`, maintained by **Kralie**) builds directly on `v2.0.0-rc.1` (preserving all 6 high-school bridge courses `B01`–`B06`, 51 verified offline visual assets, 16 simulation kernels, 44 diagnostic quizzes, dual-noncommercial licensing, and zero-dependency Agent CLI/MCP/Skill interfaces) to fix real try-out pedagogy gaps discovered in `M06` and systematically eliminate pre-prediction ("spoiler before POE") leaks across all 16 interactive units (`PR01`–`PR04`, `M01`–`M12`).
+
+### Added
+
+- **High-School Hand-Calculation Bridge for `M06` (Fourier Series) Before `4/π` Normalization**:
+  - Added a step-by-step two-point hand calculation on `f₂(t) = sin(t) + (1/3)sin(3t)` (`f₂(π/2) = 1 − 1/3 = 2/3 ≈ 0.667` flattening the peak; `f₂(π/6) = 1/2 + 1/3 = 5/6 ≈ 0.833` lifting the shoulders) in `data/lesson_guides.json` (`M06`), `textbook/03_复数与傅里叶数学_相量频域与不确定性.md` (§2.0), and a dedicated high-school warm-up worked example, before explaining why `4/π` rescales the natural `1 − 1/3 + 1/5 − … = π/4` plateau to `±1`.
+- **Three-Layer POE Anti-Spoiler Architecture Across All 16 Units (`PR01`–`PR04`, `M01`–`M12`)**:
+  - Reordered unit reading view so **Section 4 (POE Interactive Lab)** precedes **Section 5 (Zero-Skip Derivations, Core Equations & Counterexamples)** (`src/js/app.js`).
+  - Added pre-Predict gating (`data-poe-unlocked="0"` / `data-poe-predicted="0"`, `src/js/app.js`, `src/styles/atlas.css`, `src/js/kernels.js`) that keeps `poe-preset-hint`, `poe-synthesis-box`, static conclusion notes, and all 16 kernels' live feedback conclusion banners hidden until the learner submits Step 1 Predict (with an accessible `"跳过预测，直接展开提示与结论"` override button persisted in `localStorage`).
+- **Fixed-Axis `M06` Square-Wave Comparison (`M = 4 / 16 / 45`) & `±2` vs `±1` Overshoot Scaling Transfer Check**:
+  - Upgraded `M06` interactive kernel (`src/js/kernels.js`) with explicit fixed y-axis guides/ticks (`[−1.45, +1.45]`), default `M = 4`, neutral waveform chips, readouts explicitly distinguishing **overshoot relative to total jump height (`Δy = 2`, `≈ 8.95%`)** vs **single-sided plateau height (`+1`, `≈ 17.90%`)**, and collapsed Gaussian/chirp `(σ, β)` controls into `<details id="m6-advanced-panel">` for the advanced path while preserving all rigorous derivations.
+  - Replaced `M06` POE presets with neutral few/medium/many square-wave comparisons (`M = 4`, `16`, `45`) and updated Step 4 Check to test `±2` vs `±1` square-wave scaling (absolute overshoot doubles from `+0.1790` to `+0.3580`, while relative-to-total-jump proportion stays `≈ 8.95%`).
+- **Targeted Pedagogical & Anti-Spoiler Automated Regression Tests**:
+  - Extended `tests/verify_math_physics.py`, `tests/verify_html_app.py`, and `tests/verify_agent_interfaces.py` to verify `M06` hand-calc points (`2/3`, `5/6`), `4/π` normalization, `M = 4/16/45` kernel metrics, `±2` vs `±1` linear scaling invariance (`8.95%` of total jump vs `17.90%` of plateau), POE-before-Derivations ordering, pre-Predict gating hooks, and neutral preset titles across all 16 units.
+
+### Changed
+
+- **Cross-Unit Pre-POE Text, Preset Title, Kernel Chip & Media Caption Cleanup**:
+  - Neutralized all `48` `poeLab.presets[*].name` titles and spoiler-bearing kernel chips (`PR01`, `PR02`, `M04`, `M05`, `M06`, `M07`), cleaned pre-POE Predict/Check spoilers from `data/lesson_guides.json` (`PR01`–`PR04`, `M01`–`M12`) and `data/media_manifest.json`, and resolved the sign-dependent correlation wording in `diag_pr03_uncertainty_budget` so it is consistent with `M11` (`g = 4π²L/T²`).
+- **Version Parity (`2.0.0-rc.2` / `2.0.0rc2`)**:
+  - Synchronized `VERSION`, `pyproject.toml`, `CITATION.cff`, `NOTICE`, `LICENSE`, `Makefile`, `README.md`, `README.en.md`, `SECURITY.md`, `SOURCES_AND_LICENSES.md`, `docs/*.md`, `skills/math-physics-tutor/*`, `src/`, `scripts/`, and `tests/verify_*.py` to `v2.0.0-rc.2`.
+
+---
+
+## [2.0.0-rc.1] - 2026-12-29
+
+This major pre-release candidate (`Kralie/Math-Physics-Atlas`, maintained by **Kralie**) delivers the **High-School Zero-Jump Pedagogy & Visual Atlas Overhaul** on top of the `v1.0.0-rc.4` dual-noncommercial foundation (**Source-Available Noncommercial; NOT OSI Open Source**). While preserving 100% of rigorous undergraduate/graduate derivations, 16 interactive numerical kernels, 44 psychometrically balanced diagnostic quizzes, and strict anti-spoiler Socratic Agent guardrails, `v2.0.0-rc.1` bridges high-school learners smoothly into advanced mathematics and physics through six dedicated L0 bridge courses (`B01`–`B06`), 16 structured zero-skip lesson guides with Predict-Observe-Explain (POE) interactive labs, 51 verified offline-embedded visual assets, a redesigned modern editorial UI with lightbox inspection, and expanded zero-dependency Agent CLI/MCP interfaces.
+
+### Added
+
+- **6 High-School Zero-Jump Bridge Courses (`B01`–`B06`, Tier `L0`)**:
+  - Authored six standalone bridge chapters under `textbook/bridges/` (`B01` Vector Dot Products & Matrix Multiplication, `B02` Limits/Derivatives/Definite Integrals & Partial Derivatives, `B03` Imaginary Numbers/Complex Plane & Euler's Formula, `B04` Random Variables/Expectation/Variance & Bayes' Theorem, `B05` ODEs & Slope/Solution Curves, `B06` Harmonic Waves/Phasors/Potential Energy & Fields) paired with structured `data/bridge_courses.json` (`12` self-check quizzes, symbol glossaries, zero-skip derivations, worked examples, and pitfalls).
+  - Integrated `B01-01`–`B06-01` into `data/knowledge_graph_nodes.csv` (**`54` nodes total**: `44` core + `4` primers + `6` bridges), connected via `41` typed `bridge_for` edges in `data/knowledge_graph_edges.csv` (**`149` edges total**, strict DAG on `prerequisite ∪ primer_for ∪ bridge_for` with zero tier-monotonicity violations), and added **`P5` (`高中零跳跃完整启航路径`, `10` steps)** to `data/learning_paths.csv` (**`6` paths `P0`–`P5`, `39` steps total**).
+- **16 Structured Zero-Skip Lesson Guides & Predict-Observe-Explain (POE) Labs (`data/lesson_guides.json`)**:
+  - Covered all `16` core and primer units (`PR01`–`PR04`, `M01`–`M12`) with high-school entry stories (`hsEntryStory`), plain-language symbol glossaries (`symbolGlossary`), step-by-step zero-skip derivations (`zeroSkipDerivations`), worked examples, counterexamples, and structured **POE interactive labs (`poeLab`)** combining Predict questions, Observe parameter prompts, and Explain synthesis checks.
+- **51 Verified Offline-Embedded Visual Assets (`assets/media/*`, `assets/diagrams/*`, `data/media_manifest.json`)**:
+  - Curated **`38` third-party Wikimedia Commons scientific figures & animations** (`assets/media/*`) strictly verified under **`Public domain`**, **`CC0`**, or **`CC BY 2.5 / 3.0 / 4.0`** licenses (ZERO `SA`/`NC`/`ND`/`GFDL`/`GPL`/`Fair Use` assets), preserving every original author credit, license, and source URL verbatim without relicensing.
+  - Authored **`13` original pedagogical SVG diagrams** (`assets/diagrams/*.svg`) under `CC-BY-NC-SA-4.0`.
+  - Embedded all `51` assets into offline `dist/index.html` as Base64 `data:image/...` URIs (zero remote `<img src="http(s)://...">` requests) with exact byte-size and SHA-256 verification and full provenance tables in `SOURCES_AND_LICENSES.md` (§2) and `NOTICE`.
+- **Modern Editorial Offline UI Redesign, Bridge View, POE Lab Panel & Media Lightbox**:
+  - Redesigned `dist/index.html` with a refined editorial layout, dedicated Bridge Courses (`B01`–`B06`) view, interactive POE Lab workflow cards, click-to-zoom accessible figure lightbox modal, and `20` embedded offline textbook chapters (`textbook/00`–`09`, `primers/PR01`–`PR04`, `bridges/B01`–`B06`).
+- **Expanded Zero-Dependency Agent CLI & MCP Interfaces (Anti-Spoiler Preserved)**:
+  - Added CLI subcommands `bridges`, `bridge <B01..B06>`, and `media [--unit ...]` in `scripts/atlas_cli.py`, and MCP tools `atlas_list_bridges`, `atlas_get_bridge`, and `atlas_list_media` in `scripts/atlas_mcp.py`.
+  - Enriched unit lesson payloads with `lesson_guide` (`symbolGlossary`, `zeroSkipDerivations`, and spoiler-free `poeLab`), strictly withholding `predictAnswerIndex`, `checkAnswerIndex`, and bridge `selfCheckQuiz` `answerIndex` by default.
+
+### Changed
+
+- **Upgraded All 5 Automated Verification Suites (`tests/verify_*.py`)**:
+  - Updated `verify_atlas_graph.py` (`54` nodes, `149` edges including `41` `bridge_for` edges synced to `unlocksModules`, `6` paths / `39` steps including `P5`, `20` refs), `verify_html_app.py` (bridges, `16` lesson guides, `51` Base64 media URIs, `20` chapters, lightbox/bridge/POE hooks, zero remote `<img>` tags), `verify_agent_interfaces.py` (v2 counts, bridge/media CLI & MCP tools, POE & bridge self-check anti-spoiler enforcement), `verify_release_hygiene.py` (`2.0.0-rc.1` / `2.0.0rc1` parity, disk size & SHA-256 validation of all `51` media files, strict third-party license compliance and `SOURCES_AND_LICENSES.md` provenance coverage), and `verify_math_physics.py` (all `161` core/primer/kernel/example/quiz checks preserved plus `B01`–`B06` arithmetic checks).
+- **Updated Documentation & Metadata**: Synchronized `SOURCES_AND_LICENSES.md`, `NOTICE`, `CITATION.cff`, `pyproject.toml` (`2.0.0rc1`), `README.md`, `README.en.md`, `docs/*.md`, and `scripts/export_release.py` to `v2.0.0-rc.1` while preserving strict dual noncommercial (`PolyForm-Noncommercial-1.0.0` + `CC-BY-NC-SA-4.0`) boundaries and original third-party licenses.
+
+---
+
 ## [1.0.0-rc.4] - 2026-12-26
 
 This standalone public **noncommercial** release candidate (`Kralie/Math-Physics-Atlas`, maintained by **Kralie**) builds directly on `v1.0.0-rc.3` (preserving 100% of human offline learning and four-layer Agent-Native Socratic tutoring features) while enforcing strict commercial-use restrictions, full path-level license hygiene, preserved third-party attributions, and publication-ready GitHub metadata (clearing all placeholders and private contacts). **Because commercial use is restricted, `v1.0.0-rc.4` is a public Source-Available Noncommercial educational resource and is NOT OSI-approved Open Source.**

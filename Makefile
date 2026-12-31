@@ -1,7 +1,7 @@
 PYTHON ?= python3
 PORT ?= 8000
 OUT_DIR ?= releases
-VERSION := $(shell $(PYTHON) -c "from pathlib import Path; p = Path('VERSION'); print(p.read_text(encoding='utf-8').strip() if p.exists() else '1.0.0-rc.4')")
+VERSION := $(shell $(PYTHON) -c "from pathlib import Path; p = Path('VERSION'); print(p.read_text(encoding='utf-8').strip() if p.exists() else '2.0.0-rc.4')")
 
 .PHONY: help build check-build serve agent-cli agent-mcp test test-agent examples release clean clean-dist clean-release
 

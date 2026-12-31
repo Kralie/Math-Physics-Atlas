@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Clean-room public noncommercial release hygiene, governance, link integrity, serve security & archive audit.
+"""Clean-room public noncommercial release hygiene, governance, media provenance, link integrity, serve security & archive audit.
 
 Zero third-party dependencies (Python 3.9+ standard library only) and cross-platform safe
 (Windows, macOS, Linux). Verifies:
@@ -10,10 +10,12 @@ Zero third-party dependencies (Python 3.9+ standard library only) and cross-plat
             __pycache__ / *.pyc artifacts, or data-layer script tags; SPDX code headers)
   Check 2 — Legal, Packaging, Version & Governance Integrity (complete official verbatim
             PolyForm-Noncommercial-1.0.0.txt and CC-BY-NC-SA-4.0.txt legal texts, absence of
-            superseded MIT.txt/CC-BY-4.0.txt, LICENSE, NOTICE, CITATION.cff, VERSION,
-            .gitattributes, PEP 639 pyproject.toml without OSI classifiers, Kralie/Math-Physics-Atlas
-            maintainer metadata, Contributor Covenant v2.1 CC-BY-4.0 preservation in CODE_OF_CONDUCT.md,
-            ARCHITECTURE.md, READMEs, SOURCES_AND_LICENSES.md <-> data/verified_references.csv parity)
+            superseded MIT.txt/CC-BY-4.0.txt, LICENSE, NOTICE, CITATION.cff, VERSION == 2.0.0-rc.4,
+            CHANGELOG.md, .gitattributes, PEP 639 pyproject.toml 2.0.0rc4 without OSI classifiers,
+            Kralie/Math-Physics-Atlas maintainer metadata, Contributor Covenant v2.1 CC-BY-4.0
+            preservation in CODE_OF_CONDUCT.md, ARCHITECTURE.md, READMEs, dist/index.html version parity,
+            SOURCES_AND_LICENSES.md <-> data/verified_references.csv parity, and STRICT 51-asset
+            data/media_manifest.json disk/size/SHA-256/third-party license/provenance verification)
   Check 3 — Markdown Link Integrity & Compiled Textbook Hygiene (0 broken internal links
             in source docs and dist/textbook_compiled.md; 0 duplicate TOC prefixes)
   Check 4 — Deterministic Build Check (`scripts/build.py --check`)
@@ -32,6 +34,7 @@ import argparse
 import csv
 import hashlib
 import http.client
+import json
 import os
 import re
 import subprocess
@@ -45,7 +48,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_VERSION = "1.0.0-rc.4"
+EXPECTED_VERSION = "2.0.0-rc.4"
 EXPECTED_REPO_SLUG = "Kralie/Math-Physics-Atlas"
 EXPECTED_REPO_URL = f"https://github.com/{EXPECTED_REPO_SLUG}"
 EXPECTED_MAINTAINER = "Kralie"
@@ -309,7 +312,7 @@ def run_check1(repo_files: List[Path]) -> None:
 # =============================================================================
 
 def run_check2() -> str:
-    print("\n[Check 2] Legal, Packaging, Version & Governance Integrity")
+    print("\n[Check 2] Legal, Packaging, Version, Media Provenance & Governance Integrity")
 
     required_files = [
         "VERSION",
@@ -330,7 +333,16 @@ def run_check2() -> str:
         "Makefile",
         "requirements-dev.txt",
         "data/atlas_content.json",
+        "data/bridge_courses.json",
+        "data/lesson_guides.json",
+        "data/media_manifest.json",
         "data/tutor_hints.json",
+        "textbook/bridges/B01_向量点积与矩阵乘法入门.md",
+        "textbook/bridges/B02_极限导数定积分与偏导数入门.md",
+        "textbook/bridges/B03_虚数复平面与欧拉公式入门.md",
+        "textbook/bridges/B04_随机变量期望方差与贝叶斯入门.md",
+        "textbook/bridges/B05_常微分方程与解曲线入门.md",
+        "textbook/bridges/B06_简谐波相量势能与场入门.md",
         "schemas/tutor_hints.schema.json",
         "schemas/agent_catalog.schema.json",
         "schemas/tool_io.schema.json",
@@ -355,7 +367,7 @@ def run_check2() -> str:
         "dist/llms.txt",
     ]
     missing_req = [f for f in required_files if not (REPO_ROOT / f).exists()]
-    check("All required governance, legal, agent, script, and dist files exist", not missing_req, f"missing={missing_req}" if missing_req else f"{len(required_files)} files present")
+    check("All required governance, legal, v2 bridge/media, agent, script, and dist files exist", not missing_req, f"missing={missing_req}" if missing_req else f"{len(required_files)} files present")
 
     # Superseded OSI/permissive license texts must be absent from LICENSES/
     superseded_present = [
@@ -403,22 +415,33 @@ def run_check2() -> str:
     # LICENSE & NOTICE
     lic_text = (REPO_ROOT / "LICENSE").read_text(encoding="utf-8")
     check(
-        "LICENSE documents PolyForm-Noncommercial-1.0.0 + CC-BY-NC-SA-4.0, non-OSI status, Kralie, and current VERSION",
+        "LICENSE documents PolyForm-Noncommercial-1.0.0 + CC-BY-NC-SA-4.0, non-OSI status, Kralie, and CC-BY-4.0 boundary",
         "LICENSES/PolyForm-Noncommercial-1.0.0.txt" in lic_text
         and "LICENSES/CC-BY-NC-SA-4.0.txt" in lic_text
         and EXPECTED_MAINTAINER in lic_text
         and "OSI" in lic_text
-        and "CC-BY-4.0" in lic_text
-        and ver in lic_text,
+        and "CC-BY-4.0" in lic_text,
+    )
+    check(
+        "LICENSE explicitly documents v2 original content paths (textbook/bridges/, assets/diagrams/) and assets/media/* third-party Wikimedia Commons assets (never relicensed)",
+        "textbook/bridges/" in lic_text
+        and "assets/diagrams/" in lic_text
+        and "assets/media/" in lic_text
+        and "Wikimedia Commons" in lic_text
+        and "never relicensed" in lic_text.lower()
+        and "data/bridge_courses.json" in lic_text
+        and "data/lesson_guides.json" in lic_text
+        and "data/media_manifest.json" in lic_text,
     )
     notice_text = (REPO_ROOT / "NOTICE").read_text(encoding="utf-8")
     check(
-        "NOTICE documents clean-room provenance, non-OSI notice, Kralie/Math-Physics-Atlas, external ref boundary, and VERSION",
+        "NOTICE documents clean-room provenance, non-OSI notice, Kralie/Math-Physics-Atlas, Wikimedia Commons third-party assets, external ref boundary, and VERSION",
         "External bibliographic link only (not redistributed)" in notice_text
         and EXPECTED_REPO_URL in notice_text
         and EXPECTED_MAINTAINER in notice_text
         and "PolyForm-Noncommercial-1.0.0" in notice_text
         and "CC-BY-NC-SA-4.0" in notice_text
+        and "Wikimedia Commons" in notice_text
         and ver in notice_text,
     )
 
@@ -432,6 +455,21 @@ def run_check2() -> str:
         and EXPECTED_MAINTAINER in cff_text
         and "PolyForm-Noncommercial-1.0.0" in cff_text
         and "CC-BY-NC-SA-4.0" in cff_text,
+    )
+
+    # CHANGELOG.md & dist/index.html version parity
+    changelog_text = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    check(
+        f"CHANGELOG.md contains release entry for {ver}",
+        f"[{ver}]" in changelog_text or f"v{ver}" in changelog_text,
+        f"version={ver}",
+    )
+    dist_html_path = REPO_ROOT / "dist" / "index.html"
+    dist_html_text = dist_html_path.read_text(encoding="utf-8") if dist_html_path.exists() else ""
+    check(
+        f"dist/index.html carries v{ver} build version",
+        f"v{ver}" in dist_html_text and "{{APP_VERSION}}" not in dist_html_text,
+        f"expected=v{ver}",
     )
 
     # .gitattributes
@@ -487,10 +525,16 @@ def run_check2() -> str:
 
     readme_zh = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     readme_en = (REPO_ROOT / "README.en.md").read_text(encoding="utf-8")
+    osi_misclaim_re = re.compile(
+        r"(?:is\s+an?\s+OSI[\s-]approved|OSI[\s-]Open[\s-]Source\s+project|本项目(?:为|属于|是)\s*OSI\s*开源)",
+        flags=re.I,
+    )
     check(
-        "README.md and README.en.md state Kralie/Math-Physics-Atlas, PolyForm-Noncommercial-1.0.0, CC-BY-NC-SA-4.0, and non-OSI notice",
-        all(tok in readme_zh for tok in (EXPECTED_REPO_URL, "PolyForm-Noncommercial-1.0.0", "PolyForm Noncommercial License 1.0.0", "CC BY-NC-SA 4.0", "OSI"))
-        and all(tok in readme_en for tok in (EXPECTED_REPO_URL, "PolyForm-Noncommercial-1.0.0", "PolyForm Noncommercial License 1.0.0", "CC BY-NC-SA 4.0", "OSI", "Language Notice")),
+        f"README.md and README.en.md match VERSION {ver}, Kralie/Math-Physics-Atlas, PolyForm-Noncommercial-1.0.0, CC-BY-NC-SA-4.0, and non-OSI notice",
+        all(tok in readme_zh for tok in (ver, EXPECTED_REPO_URL, "PolyForm-Noncommercial-1.0.0", "PolyForm Noncommercial License 1.0.0", "CC BY-NC-SA 4.0", "OSI"))
+        and all(tok in readme_en for tok in (ver, EXPECTED_REPO_URL, "PolyForm-Noncommercial-1.0.0", "PolyForm Noncommercial License 1.0.0", "CC BY-NC-SA 4.0", "OSI", "Language Notice"))
+        and not osi_misclaim_re.search(readme_zh)
+        and not osi_misclaim_re.search(readme_en),
     )
 
     # Neither README.md nor README.en.md lists ISO 13528 inside R01-R20 open-reference parentheses
@@ -513,14 +557,20 @@ def run_check2() -> str:
         f"refs={len(ref_rows)}, missing_ids={missing_ref_ids}, missing_urls={missing_ref_urls}",
     )
     check(
-        "SOURCES_AND_LICENSES.md inventories path-level PolyForm/CC-BY-NC-SA/third-party licenses, agent assets, VERSION, and .gitattributes",
+        "SOURCES_AND_LICENSES.md inventories path-level PolyForm/CC-BY-NC-SA/third-party licenses, v2 bridges/media, agent assets, VERSION, and .gitattributes",
         all(
             tok in sal_text
             for tok in (
+                ver,
                 "PolyForm-Noncommercial-1.0.0",
                 "CC-BY-NC-SA-4.0",
                 "CODE_OF_CONDUCT.md",
                 "Coraline Ada Ehmke",
+                "data/bridge_courses.json",
+                "data/lesson_guides.json",
+                "data/media_manifest.json",
+                "assets/media/",
+                "assets/diagrams/",
                 "docs/AUDIT_REPORT.md",
                 "docs/AGENT_GUIDE.md",
                 "data/tutor_hints.json",
@@ -535,6 +585,86 @@ def run_check2() -> str:
                 ".gitattributes",
             )
         ),
+    )
+
+    # Strict 51-asset data/media_manifest.json disk, size, SHA-256, third-party license, and provenance verification
+    manifest_path = REPO_ROOT / "data" / "media_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    media_items = manifest.get("items", [])
+    check(
+        "data/media_manifest.json lists exactly 51 visual assets (38 Wikimedia Commons + 13 original SVGs)",
+        manifest.get("count") == 51 and len(media_items) == 51,
+        f"manifest_count={manifest.get('count')}, items={len(media_items)}",
+    )
+
+    missing_media_files: List[str] = []
+    size_mismatches: List[str] = []
+    sha_mismatches: List[str] = []
+    tp_items: List[dict] = []
+    orig_items: List[dict] = []
+    forbidden_lic_hits: List[str] = []
+    unallowed_lic_hits: List[str] = []
+    incomplete_tp_meta: List[str] = []
+    undocumented_in_sal: List[str] = []
+
+    forbidden_lic_re = re.compile(
+        r"(?:^|[\s\-_/])(?:SA|NC|ND|GFDL|GPL|LGPL|AGPL|Fair|Copyrighted)(?:$|[\s\-_/\d.])|All\s+rights\s+reserved",
+        flags=re.I,
+    )
+    allowed_tp_lic_re = re.compile(
+        r"^(?:Public domain|CC0(?:\s*1\.0)?|CC[\s\-]BY[\s\-](?:2\.0|2\.5|3\.0|4\.0))$",
+        flags=re.I,
+    )
+
+    for it in media_items:
+        mid = str(it.get("id", "")).strip()
+        rel_p = str(it.get("local_path", "")).strip()
+        abs_p = REPO_ROOT / rel_p
+        if not rel_p or not abs_p.is_file():
+            missing_media_files.append(f"{mid}:{rel_p}")
+        else:
+            actual_size = abs_p.stat().st_size
+            if actual_size != it.get("bytes"):
+                size_mismatches.append(f"{mid}: disk={actual_size} != manifest={it.get('bytes')}")
+            actual_sha = sha256_file(abs_p)
+            if actual_sha.lower() != str(it.get("sha256", "")).lower():
+                sha_mismatches.append(f"{mid}: disk={actual_sha[:12]} != manifest={str(it.get('sha256', ''))[:12]}")
+
+        if mid not in sal_text or rel_p not in sal_text:
+            undocumented_in_sal.append(f"{mid} ({rel_p})")
+
+        if rel_p.startswith("assets/media/") or it.get("source_type") == "wikimedia_commons":
+            tp_items.append(it)
+            lic = str(it.get("license", "")).strip()
+            author = str(it.get("author", "")).strip()
+            src_url = str(it.get("source_url", "")).strip()
+            if not (author and lic and src_url.startswith(("http://", "https://"))):
+                incomplete_tp_meta.append(f"{mid}: author={bool(author)}, lic={bool(lic)}, url={src_url[:30]}")
+            if forbidden_lic_re.search(lic):
+                forbidden_lic_hits.append(f"{mid}: {lic!r}")
+            if not allowed_tp_lic_re.match(lic):
+                unallowed_lic_hits.append(f"{mid}: {lic!r}")
+        elif rel_p.startswith("assets/diagrams/") or it.get("source_type") == "original_svg":
+            orig_items.append(it)
+
+    check(
+        "All 51 visual assets in data/media_manifest.json exist on disk with exact byte length and SHA-256 checksum",
+        len(media_items) == 51 and not missing_media_files and not size_mismatches and not sha_mismatches,
+        f"missing={missing_media_files[:3]}, size_err={size_mismatches[:3]}, sha_err={sha_mismatches[:3]}",
+    )
+    check(
+        "All 38 third-party Wikimedia Commons assets (assets/media/*) satisfy strict PD/CC0/CC-BY license compliance (ZERO SA/NC/ND/GFDL/Fair/GPL/Copyrighted) with complete author/license/source_url",
+        len(tp_items) == 38
+        and len(orig_items) == 13
+        and not forbidden_lic_hits
+        and not unallowed_lic_hits
+        and not incomplete_tp_meta,
+        f"tp={len(tp_items)}, orig={len(orig_items)}, forbidden={forbidden_lic_hits[:3]}, unallowed={unallowed_lic_hits[:3]}, meta={incomplete_tp_meta[:3]}",
+    )
+    check(
+        "All 51 visual assets (assets/media/* and assets/diagrams/*) are explicitly documented in SOURCES_AND_LICENSES.md",
+        len(media_items) == 51 and not undocumented_in_sal,
+        f"undocumented={undocumented_in_sal[:5]}" if undocumented_in_sal else "51/51 documented",
     )
 
     return ver

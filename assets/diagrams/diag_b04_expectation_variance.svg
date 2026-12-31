@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="284" viewBox="0 0 760 284" role="img" aria-label="期望重心与方差宽度及贝叶斯更新">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="760" height="284" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" fill="#0f172a">
+
+    <text x="380" y="30" text-anchor="middle" font-size="17" font-weight="700">概率直觉双柱：分布重心（期望/方差）与信息更新（贝叶斯）</text>
+    <!-- Left: Expectation as balance point -->
+    <g transform="translate(24,52)">
+      <rect x="0" y="0" width="332" height="206" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="166" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">期望 = 支点重心，标准差 σ = 离散宽度</text>
+      <path d="M 41 150 Q 101 146 134 92 Q 166 40 198 92 Q 231 146 291 150 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <line x1="166" y1="56" x2="166" y2="154" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+      <polygon points="166,154 152,176 180,176" fill="#dc2626"/>
+      <line x1="121" y1="110" x2="211" y2="110" stroke="#059669" stroke-width="2.2" marker-start="url(#arr-green)" marker-end="url(#arr-green)"/>
+      <text x="166" y="103" text-anchor="middle" font-size="12" fill="#047857" font-weight="700">±1σ (约68%)</text>
+      <text x="166" y="194" text-anchor="middle" font-size="12" fill="#b91c1c" font-weight="700">μ = E[X]（平衡支点）</text>
+    </g>
+    <!-- Right: Bayes update -->
+    <g transform="translate(376,52)">
+      <rect x="0" y="0" width="360" height="206" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="180" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">贝叶斯定理：用新证据缩小可能范围</text>
+      <rect x="16" y="46" width="328" height="36" rx="7" fill="#eff6ff" stroke="#3b82f6"/>
+      <text x="180" y="69" text-anchor="middle" font-size="12.5" fill="#1d4ed8" font-weight="700">先验信念 P(H) ：体检前患病基础率</text>
+      <line x1="180" y1="82" x2="180" y2="104" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="16" y="106" width="328" height="36" rx="7" fill="#fef3c7" stroke="#d97706"/>
+      <text x="180" y="129" text-anchor="middle" font-size="12" fill="#92400e" font-weight="700">× 归一化似然因子 P(D|H)/P(D) ：证据支持度</text>
+      <line x1="180" y1="142" x2="180" y2="162" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="16" y="164" width="328" height="32" rx="7" fill="#ecfdf5" stroke="#10b981"/>
+      <text x="180" y="185" text-anchor="middle" font-size="12.5" fill="#065f46" font-weight="700">= 后验概率 P(H|D) ：结合证据后的真实概率</text>
+    </g>
+
+  </g>
+</svg>

@@ -3,13 +3,14 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Automated verification suite for the standalone offline HTML app (`dist/index.html`).
 
-Verifies 5 engineering and scientific gates for Math-Physics Atlas v1.0.0-rc.4:
-  Gate 1 — Offline Self-Containment, Strict CSP, Clean-Room Hygiene & Version Parity
-  Gate 2 — UX, WCAG 2.1 AA Contrast, Accessibility, Print CSS, Reader Modal & Routing
-  Gate 3 — Embedded Data Integrity (4 primers, 12 modules, 44 quizzes, 48 nodes, 108 edges,
-           5 paths / 29 steps, 20 references, 14 embedded offline textbook chapters)
+Verifies 5 engineering and scientific gates for Math-Physics Atlas v2.0.0-rc.4:
+  Gate 1 — Offline Self-Containment, Strict CSP, Zero Remote Images, Clean-Room Hygiene & Version Parity
+  Gate 2 — UX, WCAG 2.1 AA Contrast, Accessibility, Lightbox, Bridge & POE Hooks, Print CSS & Routing
+  Gate 3 — Embedded Data Integrity (6 bridges, 4 primers, 12 modules, 16 zero-skip lesson guides,
+           51 verified media assets + base64 mediaDataUris, 44 quizzes, 54 nodes, 149 edges,
+           6 paths / 39 steps, 20 references, 20 embedded offline textbook chapters)
   Gate 4 — Independent Python Numerical Cross-Validation of All 16 Interactive Kernels
-  Gate 5 — JavaScript Kernel Source Locks (Round-1 Physics Fixes) & Lexical Balance
+  Gate 5 — JavaScript Kernel Source Locks (Round-1/2 Physics & UI Fixes) & Lexical Balance
 
 Usage:
   python3 -u tests/verify_html_app.py
@@ -32,13 +33,19 @@ from scipy import integrate, special
 REPO_ROOT = Path(__file__).resolve().parent.parent
 HTML_PATH = REPO_ROOT / "dist" / "index.html"
 BUNDLE_PATH = REPO_ROOT / "dist" / "atlas_data_bundle.json"
+TEMPLATE_PATH = REPO_ROOT / "src" / "templates" / "index.html.tmpl"
 VERSION_PATH = REPO_ROOT / "VERSION"
 DATA_DIR = REPO_ROOT / "data"
 
-EXPECTED_VERSION = "1.0.0-rc.4"
+EXPECTED_VERSION = "2.0.0-rc.4"
+EXPECTED_BRIDGE_IDS = [f"B0{i}" for i in range(1, 7)]
 EXPECTED_PRIMER_IDS = ["PR01", "PR02", "PR03", "PR04"]
 EXPECTED_MODULE_IDS = [f"M{i:02d}" for i in range(1, 13)]
-EXPECTED_CHAPTER_PREFIXES = ["00", "PR01", "PR02", "PR03", "PR04"] + [f"{i:02d}" for i in range(1, 10)]
+EXPECTED_GUIDE_UNIT_IDS = EXPECTED_PRIMER_IDS + EXPECTED_MODULE_IDS
+EXPECTED_CHAPTER_PREFIXES = (
+    ["00", "PR01", "PR02", "PR03", "PR04", "B01", "B02", "B03", "B04", "B05", "B06"]
+    + [f"{i:02d}" for i in range(1, 10)]
+)
 
 # CODATA 2022 exact / recommended SI constants (matching kernels.js)
 CODATA_R = 8.31446261815324
@@ -324,7 +331,7 @@ def check_js_lexical_balance(js_code: str) -> Tuple[bool, str]:
 # =============================================================================
 
 def run_gate1(html: str, css: str, data: Dict[str, Any]) -> None:
-    print("\n[Gate 1] Offline Self-Containment, Strict CSP, Clean-Room Hygiene & Version Parity")
+    print("\n[Gate 1] Offline Self-Containment, Strict CSP, Zero Remote Images, Clean-Room Hygiene & Version Parity")
 
     check("dist/index.html exists and is non-empty UTF-8", HTML_PATH.exists() and len(html) > 100_000, f"{len(html.encode('utf-8')):,} bytes")
     check("HTML5 doctype and zh-CN lang attribute", html.lstrip().startswith("<!DOCTYPE html>") and 'lang="zh-CN"' in html[:400])
@@ -332,7 +339,7 @@ def run_gate1(html: str, css: str, data: Dict[str, Any]) -> None:
     # Version parity
     version_file = VERSION_PATH.read_text(encoding="utf-8").strip() if VERSION_PATH.exists() else ""
     expected_tag = f"v{version_file}"
-    check("VERSION file equals 1.0.0-rc.4", version_file == EXPECTED_VERSION, f"VERSION={version_file!r}")
+    check(f"VERSION file equals {EXPECTED_VERSION}", version_file == EXPECTED_VERSION, f"VERSION={version_file!r}")
     check("ATLAS_DATA.buildVersion matches v<VERSION>", data.get("buildVersion") == expected_tag, f"buildVersion={data.get('buildVersion')!r}")
     check("dist/index.html meta/title/badge/footer carry VERSION with zero unrendered tokens", (
         f"({expected_tag})" in html
@@ -341,9 +348,22 @@ def run_gate1(html: str, css: str, data: Dict[str, Any]) -> None:
         and "{{APP_VERSION}}" not in html
     ), expected_tag)
 
+    # Template must not contain stale v1 "48 节点" text
+    tmpl_text = TEMPLATE_PATH.read_text(encoding="utf-8") if TEMPLATE_PATH.exists() else ""
+    check(
+        "src/templates/index.html.tmpl exists and contains ZERO stale '48 节点' text",
+        TEMPLATE_PATH.exists() and "48 节点" not in tmpl_text,
+        "stale_48_nodes=" + str("48 节点" in tmpl_text),
+    )
+
     if BUNDLE_PATH.exists():
         bundle = json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))
-        check("dist/atlas_data_bundle.json matches embedded ATLAS_DATA", bundle == data, f"buildVersion={bundle.get('buildVersion')!r}")
+        data_without_uris = {k: v for k, v in data.items() if k != "mediaDataUris"}
+        check(
+            "dist/atlas_data_bundle.json matches embedded ATLAS_DATA (excluding inline mediaDataUris)",
+            "mediaDataUris" not in bundle and bundle == data_without_uris,
+            f"buildVersion={bundle.get('buildVersion')!r}, keys={len(bundle)}",
+        )
     else:
         check("dist/atlas_data_bundle.json exists", False, "missing dist/atlas_data_bundle.json")
 
@@ -356,9 +376,10 @@ def run_gate1(html: str, css: str, data: Dict[str, Any]) -> None:
         csp_val,
     )
 
-    # Zero external script/stylesheet/font/CDN resource loads
+    # Zero external script/stylesheet/font/CDN/image resource loads
     ext_script = re.findall(r"<script[^>]+src\s*=\s*['\"]https?://", html, flags=re.I)
     ext_link = re.findall(r"<link[^>]+href\s*=\s*['\"]https?://", html, flags=re.I)
+    ext_img = re.findall(r"<img\b[^>]*\bsrc\s*=\s*['\"]https?://", html, flags=re.I)
     ext_css_import = re.findall(r"@import\s+(?:url\()?['\"]?https?://", css, flags=re.I)
     ext_css_url = re.findall(r"url\(\s*['\"]?https?://", css, flags=re.I)
     cdn_hits = re.findall(
@@ -370,6 +391,11 @@ def run_gate1(html: str, css: str, data: Dict[str, Any]) -> None:
         "Zero external http(s) script/stylesheet/font/CDN loads",
         not (ext_script or ext_link or ext_css_import or ext_css_url or cdn_hits),
         f"script={len(ext_script)}, link={len(ext_link)}, @import={len(ext_css_import)}, url={len(ext_css_url)}, cdn={len(cdn_hits)}",
+    )
+    check(
+        "Zero remote http:// or https:// <img src=...> tags in dist/index.html",
+        len(ext_img) == 0,
+        f"remote_img_tags={len(ext_img)}",
     )
 
     # Zero light-dark() CSS function (Safari 15/16 compatibility)
@@ -391,7 +417,7 @@ def run_gate1(html: str, css: str, data: Dict[str, Any]) -> None:
 # =============================================================================
 
 def run_gate2(html: str, css: str, js_all: str) -> None:
-    print("\n[Gate 2] UX, WCAG 2.1 AA Contrast, Accessibility, Print CSS, Reader Modal & Routing")
+    print("\n[Gate 2] UX, WCAG 2.1 AA Contrast, Accessibility, Lightbox, Bridge & POE Hooks, Print CSS & Routing")
 
     light_vars, dark_vars, os_dark_vars, print_block = extract_theme_tokens(css)
     check(
@@ -646,18 +672,210 @@ def run_gate2(html: str, css: str, js_all: str) -> None:
         and "function sortModuleFilterIds(" in js_all,
     )
 
+    # v2.0.0-rc.1 Lightbox, Bridge Course View & POE Interactive Lab hooks
+    check(
+        'v2 Figure Lightbox modal hooks present (#figure-lightbox, #lightbox-img, openFigureLightbox/closeFigureLightbox)',
+        'id="figure-lightbox"' in html
+        and 'id="lightbox-img"' in html
+        and 'aria-labelledby="lightbox-title"' in html
+        and "function openFigureLightbox(" in js_all
+        and "function closeFigureLightbox(" in js_all,
+    )
+    check(
+        "v2 High-School Bridge course hooks present (#hub-bridges-section, openBridge, renderBridgeWorkspace, startHighSchoolPath)",
+        'id="hub-bridges-section"' in html
+        and "function openBridge(" in js_all
+        and "function renderBridgeWorkspace(" in js_all
+        and "startHighSchoolPath" in js_all,
+    )
+    check(
+        "v2 POE interactive lab hooks present (poeLab, renderPoePredictHtml, renderPoeCheckHtml, applyPoePreset)",
+        "poeLab" in js_all
+        and "function renderPoePredictHtml(" in js_all
+        and "function renderPoeCheckHtml(" in js_all
+        and "function applyPoePreset(" in js_all,
+    )
+
+    # v2.0.0-rc.1 Round-3 review regression assertions
+    stale_orig_diagram_lines = [
+        ln.strip()
+        for ln in js_all.splitlines()
+        if re.search(r"===\s*['\"]original_diagram['\"]", ln) and "original_svg" not in ln
+    ]
+    check(
+        "Figure attribution checks 'original_svg' (zero stale sole === 'original_diagram' comparisons)",
+        ("'original_svg'" in js_all or '"original_svg"' in js_all) and not stale_orig_diagram_lines,
+        f"stale={stale_orig_diagram_lines[:2]}",
+    )
+
+    has_overflow_clip = bool(re.search(r"overflow-x\s*:\s*clip\b", css))
+    html_body_blocks = re.findall(r"html\s*,\s*body\s*\{([^}]*)\}", css, flags=re.S)
+    html_body_has_hidden = any(
+        re.search(r"overflow-x\s*:\s*hidden\b", blk) for blk in html_body_blocks
+    )
+    check(
+        "CSS uses overflow-x: clip (no html, body { ... overflow-x: hidden; } breaking sticky)",
+        has_overflow_clip and not html_body_has_hidden,
+        f"has_clip={has_overflow_clip}, html_body_hidden={html_body_has_hidden}",
+    )
+
+    lb_sec = re.search(
+        r'<div[^>]*id="figure-lightbox"[^>]*>.*?(?=<div[^>]*id="chapter-modal"|</main>|</body>|<script)',
+        html,
+        flags=re.S,
+    )
+    lb_html = lb_sec.group(0) if lb_sec else ""
+    lb_has_zoom = bool(
+        re.search(r"<button\b[^>]*(?:zoom|放大|缩小)", lb_html, flags=re.I)
+        or (
+            re.search(r"zoom", lb_html, flags=re.I)
+            and lb_html.count("<button") >= 3
+        )
+        or (
+            re.search(r"lightbox[^\n]{0,120}zoom|zoom[^\n]{0,120}lightbox", js_all, flags=re.I)
+            and lb_html.count("<button") >= 3
+        )
+    )
+    lb_has_focus_trap = bool(
+        re.search(r"['\"]Tab['\"]", js_all)
+        and (
+            re.search(r"lightbox[\s\S]{0,600}(?:focusable|Tab|contains\s*\(\s*document\.activeElement\s*\))", js_all, flags=re.I)
+            or re.search(r"trapFocus|lightboxFocus", js_all, flags=re.I)
+        )
+    )
+    check(
+        "Figure lightbox implements focus trap (Tab handling) and zoom buttons",
+        lb_has_zoom and lb_has_focus_trap,
+        f"zoom={lb_has_zoom}, focus_trap={lb_has_focus_trap}",
+    )
+
+    m_poe_fn = re.search(r"function\s+applyPoePreset\s*\([^)]*\)\s*\{", js_all)
+    poe_fn_body = extract_balanced_block(js_all, m_poe_fn.end() - 1) if m_poe_fn else ""
+    check(
+        "applyPoePreset supports preset.chips mode-switching",
+        bool(poe_fn_body) and "chips" in poe_fn_body,
+        f"found_fn={bool(m_poe_fn)}, has_chips={'chips' in poe_fn_body}",
+    )
+
+    check(
+        "IntersectionObserver TOC scroll-spy implemented in app JS",
+        "IntersectionObserver" in js_all,
+    )
+
+    # v2.0.0-rc.4 Cross-unit 3-layer POE anti-spoiler gating & M06 neutral comparison hooks
+    toc_poe_pos = js_all.find('data-toc-target="sec-poe-lab"')
+    toc_der_pos = js_all.find('data-toc-target="sec-derivations"')
+    body_poe_pos = js_all.find('id="sec-poe-lab"')
+    body_der_pos = js_all.find('id="sec-derivations"')
+    check(
+        "v2.0.0-rc.4 POE Section 4 (#sec-poe-lab) precedes Derivations Section 5 (#sec-derivations) in mini-TOC and article body",
+        toc_poe_pos >= 0 and toc_der_pos > toc_poe_pos
+        and body_poe_pos >= 0 and body_der_pos > body_poe_pos,
+        f"toc=({toc_poe_pos},{toc_der_pos}), body=({body_poe_pos},{body_der_pos})",
+    )
+
+    required_rc2_hooks = [
+        "poe-lock-bar",
+        "poe-skip-predict-btn",
+        "data-poe-unlocked",
+        "data-poe-predicted",
+        "poe-gated-note",
+        "m6-advanced-panel",
+        "poe-operate-gated",
+        "poe-observe-gated",
+        "poe-explain-gated",
+    ]
+    missing_rc2_hooks = [h for h in required_rc2_hooks if h not in js_all]
+    m6_fixed_y = bool(re.search(r"1\.45\b", js_all) and re.search(r"-1\.45\b", js_all))
+    check(
+        "v2.0.0-rc.4 pre-Predict POE gating hooks (Steps 2-4), m6-advanced-panel, and M06 fixed y-axis [-1.45, +1.45] present",
+        not missing_rc2_hooks and m6_fixed_y,
+        f"missing={missing_rc2_hooks}, m6_fixed_y={m6_fixed_y}",
+    )
+
+    # Verify Steps 2, 3, 4 (presets, lab/readouts, observe prompts, synthesis, and Step 4 transfer check)
+    # are structurally gated behind data-poe-unlocked="0" in BOTH CSS and JS, with inert + rAF canvas redraw on unlock
+    css_hides_steps_2_4 = (
+        '.poe-shell[data-poe-unlocked="0"] .poe-operate-gated' in css
+        and '.poe-shell[data-poe-unlocked="0"] .poe-observe-gated' in css
+        and '.poe-shell[data-poe-unlocked="0"] .poe-explain-gated' in css
+    )
+    op_pos = js_all.rfind("poe-operate-gated")
+    presets_pos = js_all.rfind('id="poe-presets-host"')
+    lab_pos = js_all.rfind('id="lab-mount"')
+    obs_pos = js_all.rfind("poe-observe-gated")
+    exp_pos = js_all.rfind("poe-explain-gated")
+    check_host_pos = js_all.rfind('id="poe-check-host"')
+    has_inert_and_raf = (
+        ("el.inert = !unlocked" in js_all or "el.inert = !isVisible" in js_all)
+        and "requestAnimationFrame" in js_all
+        and op_pos >= 0 and presets_pos > op_pos and lab_pos > presets_pos
+        and obs_pos > lab_pos and exp_pos > obs_pos and check_host_pos > exp_pos
+    )
+    check(
+        "v2.0.0-rc.4 POE Steps 2-4 (presets, live lab readouts, observe list, synthesis, Step 4 check) locked pre-Predict in CSS & DOM with inert + rAF redraw",
+        css_hides_steps_2_4 and has_inert_and_raf,
+        f"css_ok={css_hides_steps_2_4}, dom_order_inert_raf={has_inert_and_raf}",
+    )
+
+    # Verify M06 dynamic feedback attributes current Parseval energy to current M rather than M=45
+    m6_no_conflated_45 = ("即使把 M 拖到 45" not in js_all) and ("把 M 拖到 45" not in js_all)
+    m6_truthful_current = (
+        "当前 M = ${M}" in js_all
+        and "当前帕塞瓦尔能量保留率为 ${(fs.parsevalRatio * 100).toFixed(2)}%" in js_all
+    )
+    check(
+        "v2.0.0-rc.4 M06 dynamic feedback attributes current Parseval energy to active M (never conflated with M=45)",
+        m6_no_conflated_45 and m6_truthful_current,
+        f"no_conflated_45={m6_no_conflated_45}, truthful_current={m6_truthful_current}",
+    )
+
+    # v2.0.0-rc.4 Dual-Mode Strict Predict-First vs Free Self-Study Browsing (Sections 5-6 gating, zero derivation loss)
+    css_postlab_gate = (
+        '.lesson-article[data-postlab-locked="1"] .poe-postlab-gated' in css
+        and '.lesson-article[data-postlab-locked="0"] .poe-postlab-placeholder' in css
+        and '.study-mode-btn[aria-pressed="true"]' in css
+    )
+    sec5_pos = js_all.rfind('id="sec-derivations"')
+    sec5_gate_pos = js_all.rfind('data-postlab-section="derivations"')
+    sec6_pos = js_all.rfind('id="sec-examples"')
+    sec6_gate_pos = js_all.rfind('data-postlab-section="examples"')
+    ex_host_pos = js_all.rfind('id="lesson-examples-host"')
+    dual_mode_js_ok = (
+        'strictPredictMode: true' in js_all
+        and 'id="study-mode-toggle"' in js_all
+        and 'data-study-mode="strict"' in js_all
+        and 'data-study-mode="browse"' in js_all
+        and 'data-switch-study-mode="browse"' in js_all
+        and 'data-toc-postlab="1"' in js_all
+        and 'function setStudyMode(' in js_all
+        and 'function isUnitRevealed(' in js_all
+        and sec5_pos >= 0 and sec5_gate_pos > sec5_pos
+        and sec6_pos > sec5_gate_pos and sec6_gate_pos > sec6_pos
+        and ex_host_pos > sec6_gate_pos
+    )
+    check(
+        "v2.0.0-rc.4 dual-mode strict Predict-First vs free self-study browsing gates Sections 5-6 (.poe-postlab-gated) in CSS & DOM without removing derivations",
+        css_postlab_gate and dual_mode_js_ok,
+        f"css_ok={css_postlab_gate}, js_dom_ok={dual_mode_js_ok}",
+    )
+
 
 # =============================================================================
-# Gate 3: Embedded Data Integrity (v1.0.0-rc.4 Ground Truth)
+# Gate 3: Embedded Data Integrity (v2.0.0-rc.4 Ground Truth)
 # =============================================================================
 
 def run_gate3(data: Dict[str, Any]) -> None:
-    print("\n[Gate 3] Embedded Data Integrity (v1.0.0-rc.4 Counts, Parity & Clean Formatting)")
+    print("\n[Gate 3] Embedded Data Integrity (v2.0.0-rc.4 Counts, Bridges, Guides, 51 Media URIs & Parity)")
 
     content = data.get("content", {})
     primers = content.get("primers", [])
     modules = content.get("modules", [])
     quizzes = content.get("quizzes", [])
+    bridges = data.get("bridges", [])
+    lesson_guides = data.get("lessonGuides", {})
+    media = data.get("media", [])
+    media_data_uris = data.get("mediaDataUris", {})
     nodes = data.get("nodes", [])
     edges = data.get("edges", [])
     paths = data.get("paths", [])
@@ -665,8 +883,119 @@ def run_gate3(data: Dict[str, Any]) -> None:
     chapters = data.get("textbookChapters", [])
     tb_files = data.get("textbookFiles", [])
 
+    check(
+        "6 embedded high-school bridge courses (B01–B06)",
+        isinstance(bridges, list)
+        and len(bridges) == 6
+        and [b.get("id") for b in bridges] == EXPECTED_BRIDGE_IDS,
+        f"count={len(bridges) if isinstance(bridges, list) else type(bridges).__name__}",
+    )
     check("4 embedded primers (PR01–PR04)", len(primers) == 4 and [p["id"] for p in primers] == EXPECTED_PRIMER_IDS, f"count={len(primers)}")
     check("12 embedded core modules (M01–M12)", len(modules) == 12 and [m["id"] for m in modules] == EXPECTED_MODULE_IDS, f"count={len(modules)}")
+
+    # 16 embedded lessonGuides (PR01-PR04, M01-M12) with symbolGlossary, zeroSkipDerivations, poeLab
+    guides_units = lesson_guides.get("units", lesson_guides) if isinstance(lesson_guides, dict) else {}
+    missing_guides = [u for u in EXPECTED_GUIDE_UNIT_IDS if u not in guides_units]
+    incomplete_guides = [
+        u for u in EXPECTED_GUIDE_UNIT_IDS
+        if u in guides_units and not (
+            isinstance(guides_units[u].get("symbolGlossary"), list) and len(guides_units[u]["symbolGlossary"]) >= 1
+            and isinstance(guides_units[u].get("zeroSkipDerivations"), list) and len(guides_units[u]["zeroSkipDerivations"]) >= 1
+            and isinstance(guides_units[u].get("poeLab"), dict) and bool(guides_units[u]["poeLab"].get("predictQuestion"))
+        )
+    ]
+    check(
+        "16 embedded lessonGuides (PR01–PR04, M01–M12) with symbolGlossary, zeroSkipDerivations & poeLab",
+        isinstance(guides_units, dict)
+        and len(guides_units) == 16
+        and not missing_guides
+        and not incomplete_guides,
+        f"count={len(guides_units)}, missing={missing_guides}, incomplete={incomplete_guides[:4]}",
+    )
+
+    # v2.0.0-rc.4 Neutral non-spoiling titles across all 48 POE presets
+    banned_preset_spoilers = (
+        "约8.95%", "8.95%", "不消失", "精确相等", "必跌", "恒成立",
+        "1/√2", "减半", "零截断", "4×", "1/4",
+    )
+    total_presets = 0
+    preset_spoiler_hits: List[str] = []
+    for uid in EXPECTED_GUIDE_UNIT_IDS:
+        guide = guides_units.get(uid, {})
+        poe = guide.get("poeLab", {}) if isinstance(guide, dict) else {}
+        presets = poe.get("presets", []) if isinstance(poe, dict) else []
+        for idx, preset in enumerate(presets):
+            total_presets += 1
+            pname = str(preset.get("name", "")) if isinstance(preset, dict) else ""
+            for tok in banned_preset_spoilers:
+                if tok in pname:
+                    preset_spoiler_hits.append(f"{uid}.presets[{idx}] '{pname}' contains '{tok}'")
+    check(
+        "v2.0.0-rc.4 all 48 POE preset titles across 16 units are neutral (zero conclusion spoilers)",
+        total_presets == 48 and not preset_spoiler_hits,
+        f"total_presets={total_presets}, hits={preset_spoiler_hits[:3]}",
+    )
+
+    # v2.0.0-rc.4 M06 pre-prediction visible surface audit (Sections 1-3 + Step 1 Predict)
+    m06_mod = next((m for m in modules if isinstance(m, dict) and m.get("id") == "M06"), {})
+    m06_g = guides_units.get("M06", {}) if isinstance(guides_units, dict) else {}
+    m06_fig_ids = set(m06_g.get("figureIds", [])) if isinstance(m06_g, dict) else set()
+    m06_figs = [it for it in (media if isinstance(media, list) else []) if isinstance(it, dict) and it.get("id") in m06_fig_ids]
+    m06_pre_surface = json.dumps({
+        "publicHook": m06_mod.get("publicHook", ""),
+        "intuition": m06_mod.get("intuition", ""),
+        "hsEntryStory": m06_g.get("hsEntryStory", ""),
+        "ladderSteps": m06_g.get("ladderSteps", []),
+        "symbolGlossary": m06_g.get("symbolGlossary", []),
+        "prerequisites": m06_g.get("prerequisites", []),
+        "figures": [{"cap": f.get("caption_zh", ""), "obs": f.get("observation_points_zh", []), "alt": f.get("alt", "")} for f in m06_figs],
+        "poeTitle": m06_g.get("poeLab", {}).get("title", ""),
+        "predictQuestion": m06_g.get("poeLab", {}).get("predictQuestion", ""),
+        "predictChoices": m06_g.get("poeLab", {}).get("predictChoices", []),
+    }, ensure_ascii=False)
+    forbidden_m06_pre = ("8.95%", "8.99%", "0.1790", "+0.179", "17.90%", "0.08949", "永不消失", "尖峰不消失")
+    m06_pre_leaks = [tok for tok in forbidden_m06_pre if tok in m06_pre_surface]
+    check(
+        "v2.0.0-rc.4 M06 pre-prediction visible surface (Sections 1-3 + Step 1 Predict) has ZERO leak of 8.95%/0.1790/17.90%/0.08949/永不消失",
+        len(m06_pre_leaks) == 0 and "2/3" in m06_pre_surface and "5/6" in m06_pre_surface,
+        f"leaks={m06_pre_leaks}",
+    )
+
+    # 51 embedded media items & 51 base64 data:image/...;base64,... URIs
+    data_uri_re = re.compile(r"^data:image/(?:svg\+xml|png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$")
+    media_ids = [m.get("id") for m in media] if isinstance(media, list) else []
+    missing_uris = [mid for mid in media_ids if mid not in media_data_uris]
+    bad_uris = [mid for mid in media_ids if mid in media_data_uris and not data_uri_re.match(str(media_data_uris[mid]))]
+    check(
+        "51 embedded media manifest items present",
+        isinstance(media, list) and len(media) == 51 and len(set(media_ids)) == 51,
+        f"count={len(media_ids)}",
+    )
+    check(
+        "mediaDataUris contains all 51 media IDs as valid data:image/...;base64,... URIs",
+        isinstance(media_data_uris, dict)
+        and len(media_ids) == 51
+        and not missing_uris
+        and not bad_uris,
+        f"mapped={len(media_ids) - len(missing_uris)}/51, missing={missing_uris[:3]}, bad={bad_uris[:3]}",
+    )
+
+    # v2.0.0-rc.4 PR03 uncertainty budget diagram correlation-sign accuracy
+    pr03_diag = next((m for m in media if isinstance(m, dict) and m.get("id") == "diag_pr03_uncertainty_budget"), None)
+    pr03_text = ""
+    if isinstance(pr03_diag, dict):
+        obs_pts = pr03_diag.get("observation_points_zh", [])
+        pr03_text = " ".join(
+            [str(pr03_diag.get("caption_zh", "")), str(pr03_diag.get("alt", ""))]
+            + [str(x) for x in (obs_pts if isinstance(obs_pts, list) else [])]
+        )
+    pr03_has_deriv_sign = ("偏导" in pr03_text or "灵敏度" in pr03_text) and ("同号" in pr03_text and "异号" in pr03_text)
+    pr03_has_old_contradiction = bool(re.search(r"正相关(?:必然|总是|一定)(?:增大|放大|减小|抵消)", pr03_text))
+    check(
+        "v2.0.0-rc.4 diag_pr03_uncertainty_budget states correlation sign depends on partial-derivative relative signs",
+        isinstance(pr03_diag, dict) and pr03_has_deriv_sign and not pr03_has_old_contradiction,
+        f"found={isinstance(pr03_diag, dict)}, deriv_sign={pr03_has_deriv_sign}, old_contradiction={pr03_has_old_contradiction}",
+    )
 
     # 44 quizzes (L0/L1/L2/L3 = 8/12/12/12)
     tier_counts = Counter(q.get("tier") for q in quizzes)
@@ -696,14 +1025,14 @@ def run_gate3(data: Dict[str, Any]) -> None:
     )
 
     # Nodes, edges, paths, steps, references, embedded textbook chapters
-    check("48 knowledge graph nodes", len(nodes) == 48, f"count={len(nodes)}")
-    check("108 knowledge graph edges", len(edges) == 108, f"count={len(edges)}")
+    check("54 knowledge graph nodes (44 core + 4 primers + 6 bridges)", len(nodes) == 54, f"count={len(nodes)}")
+    check("149 knowledge graph edges (including 41 bridge_for)", len(edges) == 149, f"count={len(edges)}")
 
     path_step_map = dict(sorted(Counter(p.get("path_id") for p in paths).items()))
     total_steps = len(paths)
     check(
-        "5 learning paths with 29 total steps",
-        len(path_step_map) == 5 and total_steps == 29,
+        "6 learning paths (P0–P5) with 39 total steps",
+        len(path_step_map) == 6 and total_steps == 39,
         f"paths={len(path_step_map)}, steps={total_steps}, per_path={path_step_map}",
     )
 
@@ -715,10 +1044,10 @@ def run_gate3(data: Dict[str, Any]) -> None:
         and all(isinstance(v, dict) and isinstance(v.get("markdown"), str) and len(v["markdown"].strip()) > 200 for v in chapters.values())
     )
     check(
-        "14 embedded offline textbook chapters (non-empty markdown, matching textbookFiles)",
+        "20 embedded offline textbook chapters (non-empty markdown, matching textbookFiles)",
         isinstance(chapters, dict)
-        and len(chapters) == 14
-        and len(tb_files) == 14
+        and len(chapters) == 20
+        and len(tb_files) == 20
         and chapter_nonempty
         and set(chapters.keys()) == set(tb_file_paths),
         f"chapters={len(chapters)}, files={len(tb_files)}",
@@ -746,9 +1075,23 @@ def run_gate3(data: Dict[str, Any]) -> None:
         f"nodes={len(csv_nodes)}, edges={len(csv_edges)}, path_steps={len(csv_paths)}, refs={len(csv_refs)}",
     )
 
-    # Zero raw LaTeX _{...} / ^{...} in UI-rendered structured JSON sections
+    # Zero raw LaTeX _{...} / ^{...} in UI-rendered structured JSON sections (including media captions/alt/observation points)
+    media_ui = [
+        {
+            "id": m.get("id"),
+            "title_zh": m.get("title_zh"),
+            "caption_zh": m.get("caption_zh"),
+            "observation_points_zh": m.get("observation_points_zh"),
+            "alt": m.get("alt"),
+        }
+        for m in media
+        if isinstance(m, dict)
+    ]
     structured_payload = {
         "content": content,
+        "bridges": bridges,
+        "lessonGuides": lesson_guides,
+        "media": media_ui,
         "nodes": nodes,
         "edges": edges,
         "paths": paths,
@@ -756,7 +1099,7 @@ def run_gate3(data: Dict[str, Any]) -> None:
     }
     raw_brace_hits = find_raw_latex_braces(structured_payload)
     check(
-        "Zero raw _{...} / ^{...} in embedded UI JSON data",
+        "Zero raw _{...} / ^{...} in embedded UI JSON data (content, bridges, lessonGuides, media, graph, paths, refs)",
         len(raw_brace_hits) == 0,
         f"hits={len(raw_brace_hits)}" + (f" sample={raw_brace_hits[0]}" if raw_brace_hits else ""),
     )
@@ -1100,7 +1443,7 @@ def run_gate5(scripts: List[str], js_all: str, data: Dict[str, Any]) -> None:
         and '<details class="md-details">' in js_all
         and "restoreTokens" in js_all
         and "buildRawDocHref" in js_all
-        and "!modalDrawer.contains(document.activeElement)" in js_all,
+        and ("!modalDrawer.contains(document.activeElement)" in js_all or ("function trapDialogFocus(" in js_all and "!dialogEl.contains(document.activeElement)" in js_all)),
     )
     check(
         "FALLBACK_TEXTBOOK_FILES chapter 08 badge synced to Q01–Q44 (no stale Q01–Q36)",
@@ -1111,7 +1454,7 @@ def run_gate5(scripts: List[str], js_all: str, data: Dict[str, Any]) -> None:
         "(?<!" not in js_all,
     )
 
-    # Verify math-aware table row splitter preserves exact column counts across all 14 embedded chapters
+    # Verify math-aware table row splitter preserves exact column counts across all 20 embedded chapters
     chapters = data.get("textbookChapters") or {}
     table_mismatches: List[str] = []
     table_rows_checked = 0
@@ -1133,7 +1476,7 @@ def run_gate5(scripts: List[str], js_all: str, data: Dict[str, Any]) -> None:
                 continue
             idx += 1
     check(
-        "Math-aware table row parser preserves exact column count on every pipe table across all 14 embedded chapters",
+        "Math-aware table row parser preserves exact column count on every pipe table across all 20 embedded chapters",
         table_rows_checked >= 80 and len(table_mismatches) == 0,
         f"rows_checked={table_rows_checked}, mismatches={table_mismatches[:5]}",
     )
@@ -1154,7 +1497,7 @@ def run_gate5(scripts: List[str], js_all: str, data: Dict[str, Any]) -> None:
 
 def main() -> int:
     print("=" * 72)
-    print("Math-Physics Atlas — Offline HTML App Verification Suite (v1.0.0-rc.4)")
+    print("Math-Physics Atlas — Offline HTML App Verification Suite (v2.0.0-rc.4)")
     print("=" * 72)
 
     if not HTML_PATH.exists():

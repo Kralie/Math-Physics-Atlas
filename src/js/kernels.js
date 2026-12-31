@@ -479,6 +479,9 @@ const ATLAS_KERNELS = {
     const evalSaw = (t) => { let v = 0; for (let n = 1; n <= M; n++) v += (2 / Math.PI) * (n % 2 === 1 ? 1 : -1) * Math.sin(n * t) / n; return v; };
     let gibbsPct = 0;
     let parsevalRatio = 0;
+    let maxPeak = 1;
+    let absOvershoot = 0;
+    let plateauPct = 0;
     if (wave === 'square') {
       let maxS = 1;
       for (let j = 1; j <= 400; j++) {
@@ -487,6 +490,9 @@ const ATLAS_KERNELS = {
         for (let k = 0; k < M; k++) { const n = 2 * k + 1; val += (4 / (Math.PI * n)) * Math.sin(n * t); }
         if (val > maxS) maxS = val;
       }
+      maxPeak = maxS;
+      absOvershoot = Math.max(0, maxS - 1);
+      plateauPct = absOvershoot * 100;
       gibbsPct = Math.max(0, ((maxS - 1) / 2) * 100);
       let eSum = 0;
       for (let k = 0; k < M; k++) eSum += 1 / ((2 * k + 1) ** 2);
@@ -495,6 +501,9 @@ const ATLAS_KERNELS = {
       let maxS = 1;
       const span = Math.min(Math.PI, (3 * Math.PI) / (M + 1));
       for (let j = 1; j <= 400; j++) maxS = Math.max(maxS, evalSaw(Math.PI - span * (j / 400)));
+      maxPeak = maxS;
+      absOvershoot = Math.max(0, maxS - 1);
+      plateauPct = absOvershoot * 100;
       gibbsPct = Math.max(0, ((maxS - 1) / 2) * 100);
       let eSum = 0;
       for (let n = 1; n <= M; n++) eSum += 1 / (n * n);
@@ -504,8 +513,11 @@ const ATLAS_KERNELS = {
       for (let k = 0; k < M; k++) eSum += 1 / Math.pow(2 * k + 1, 4);
       parsevalRatio = eSum / (Math.pow(Math.PI, 4) / 96);
       gibbsPct = 0;
+      maxPeak = 1;
+      absOvershoot = 0;
+      plateauPct = 0;
     }
-    return { xs, ys, exact, gibbsPct, parsevalRatio, maxHarmonic: wave === 'sawtooth' ? M : 2 * M - 1 };
+    return { xs, ys, exact, gibbsPct, maxPeak, absOvershoot, plateauPct, parsevalRatio, maxHarmonic: wave === 'sawtooth' ? M : 2 * M - 1 };
   },
   cftUncertainty(kind, sigma, beta = 0) {
     // Textbook M06 Gaussian parameterization: psi(t) = exp(-(1 + i*beta)*t^2 / (2*sigma^2))
@@ -997,6 +1009,12 @@ function enhanceLabControls(container, drawFn, presetSelector = null) {
   const setFeedback = (clsName, text, immediate = false) => {
     const fb = container.querySelector('#lab-feedback');
     if (!fb) return;
+    if (container.dataset && container.dataset.poePredicted === '0') {
+      fb.className = 'feedback-banner';
+      if (fbTimer) clearTimeout(fbTimer);
+      fb.textContent = '🔒 请先在上方 Step 1 提交预测（或点击“跳过预测”），此处将实时解锁实验规律解读与定量结论。';
+      return;
+    }
     fb.className = clsName;
     if (fbTimer) clearTimeout(fbTimer);
     if (immediate) {
@@ -1005,6 +1023,17 @@ function enhanceLabControls(container, drawFn, presetSelector = null) {
       fbTimer = setTimeout(() => {
         fb.textContent = text;
       }, 200);
+    }
+  };
+
+  const clearPoePresets = () => {
+    if (container.dataset && container.dataset.applyingPoePreset === '1') return;
+    const poeHost = document.getElementById('poe-presets-host');
+    if (poeHost) {
+      poeHost.querySelectorAll('.poe-preset-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
     }
   };
 
@@ -1031,7 +1060,14 @@ function enhanceLabControls(container, drawFn, presetSelector = null) {
           b.setAttribute('aria-pressed', 'false');
         });
       }
+      clearPoePresets();
       drawFn(false);
+    });
+  });
+
+  container.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      clearPoePresets();
     });
   });
 
@@ -1048,7 +1084,7 @@ function renderLabForModule(modId, container) {
         <div style="font-size:13px;font-weight:600;">灾难性抵消 (1 − cos x) & 单摆量纲标度</div>
         <div class="preset-row">
           <button type="button" class="chip selected" aria-pressed="true" data-pr1="-6,1.0,9.81">地球 g=9.81, x=10⁻⁶</button>
-          <button type="button" class="chip" aria-pressed="false" data-pr1="-8,1.0,9.81">完全归零 x=10⁻⁸</button>
+          <button type="button" class="chip" aria-pressed="false" data-pr1="-8,1.0,9.81">极小角 x=10⁻⁸</button>
           <button type="button" class="chip" aria-pressed="false" data-pr1="-5,1.0,1.62">月球 g=1.62</button>
           <button type="button" class="chip" aria-pressed="false" data-pr1="-5,2.5,3.72">火星 g=3.72</button>
         </div>
@@ -1168,10 +1204,10 @@ function renderLabForModule(modId, container) {
       <div class="lab-controls">
         <div style="font-size:13px;font-weight:600;">有限差分截断-舍入 U 型曲线 & 奈奎斯特混叠</div>
         <div class="preset-row">
-          <button type="button" class="chip selected" aria-pressed="true" data-pr2="-5.5,7,10">混叠警告 (f=7, f_s=10)</button>
-          <button type="button" class="chip" aria-pressed="false" data-pr2="-5,5,10">临界点 (f=f_Nyq=5)</button>
-          <button type="button" class="chip" aria-pressed="false" data-pr2="-5,3,10">安全采样 (f=3, f_s=10)</button>
-          <button type="button" class="chip" aria-pressed="false" data-pr2="-13,3,10">舍入爆炸 (h=10⁻¹³)</button>
+          <button type="button" class="chip selected" aria-pressed="true" data-pr2="-5.5,7,10">f=7 Hz, f_s=10 Hz</button>
+          <button type="button" class="chip" aria-pressed="false" data-pr2="-5,5,10">f=5 Hz, f_s=10 Hz</button>
+          <button type="button" class="chip" aria-pressed="false" data-pr2="-5,3,10">f=3 Hz, f_s=10 Hz</button>
+          <button type="button" class="chip" aria-pressed="false" data-pr2="-13,3,10">h=10⁻¹³, f=3 Hz</button>
         </div>
         ${sliderHtml('pr2-h', '差分步长 log₁₀(h)', -15, -1, 0.5, -5.5)}
         ${sliderHtml('pr2-fsig', '真实信号频率 f_sig (Hz)', 1, 14, 0.5, 7, ' Hz')}
@@ -1381,8 +1417,11 @@ function renderLabForModule(modId, container) {
         <div class="readout-box"><div class="readout-k">相对合成不确定度 u_c/P</div><div class="readout-v">${(res.relUcP * 100).toFixed(2)}% (k=2: ${(2 * res.relUcP * 100).toFixed(2)}%)</div></div>
         <div class="readout-box"><div class="readout-k">SEM (N=${N})</div><div class="readout-v">${res.sem.toFixed(3)} σ</div></div>
         <div class="readout-box"><div class="readout-k">95% CI 半宽 (t=${res.tCrit.toFixed(2)})</div><div class="readout-v">${res.ci95Half.toFixed(3)} σ</div></div>`;
+      const domAdvice = res.shareV >= 0.5
+        ? `电压项占总方差 ${(res.shareV * 100).toFixed(1)}%（因 P ∝ V² 带来灵敏度因子 2²=4），优先降 u(V) 收益最大`
+        : `电阻项占总方差 ${((1 - res.shareV) * 100).toFixed(1)}%（当前超过电压项 ${(res.shareV * 100).toFixed(1)}%），此时优先降 u(R) 收益更大`;
       ctrl.setFeedback('feedback-banner ok',
-        `电压项占总方差 ${(res.shareV * 100).toFixed(1)}%（因 P ∝ V² 带来灵敏度因子 2²=4），优先降 u(V) 收益最大；当 N=${N} 时，SEM 仅为 SD 的 ${(res.sem * 100).toFixed(1)}%，论文作图必须显式注明误差棒究竟是 SD、SEM 还是 95% CI！`, immediate);
+        `${domAdvice}；当 N=${N} 时，SEM 仅为 SD 的 ${(res.sem * 100).toFixed(1)}%，论文作图必须显式注明误差棒究竟是 SD、SEM 还是 95% CI！`, immediate);
     };
     ctrl = enhanceLabControls(container, draw);
     draw(true); return () => draw(true);
@@ -1790,9 +1829,9 @@ function renderLabForModule(modId, container) {
       <div class="lab-controls">
         <div style="font-size:13px;font-weight:600;">RLC 复阻抗相量与共轭有功功率实验</div>
         <div class="preset-row">
-          <button type="button" class="chip selected" aria-pressed="true" data-rlc="30,0.08,25,1000,10">教材算例 (30+40i Ω)</button>
-          <button type="button" class="chip" aria-pressed="false" data-rlc="30,0.08,25,707.1,10">串联谐振 (X=0)</button>
-          <button type="button" class="chip" aria-pressed="false" data-rlc="30,0.08,25,400,10">容性主导 (超前)</button>
+          <button type="button" class="chip selected" aria-pressed="true" data-rlc="30,0.08,25,1000,10">ω = 1000 rad/s</button>
+          <button type="button" class="chip" aria-pressed="false" data-rlc="30,0.08,25,707.1,10">ω = 707.1 rad/s</button>
+          <button type="button" class="chip" aria-pressed="false" data-rlc="30,0.08,25,400,10">ω = 400 rad/s</button>
         </div>
         ${sliderHtml('m4-r', '电阻 R (Ω)', 5, 80, 1, 30, ' Ω')}
         ${sliderHtml('m4-l', '电感 L (H)', 0.01, 0.15, 0.005, 0.08, ' H')}
@@ -1886,7 +1925,7 @@ function renderLabForModule(modId, container) {
           <button type="button" class="chip selected" aria-pressed="true" data-dist="exp">指数 Exp(1)</button>
           <button type="button" class="chip" aria-pressed="false" data-dist="uniform">均匀 U(0,1)</button>
           <button type="button" class="chip" aria-pressed="false" data-dist="bimodal">双峰分布</button>
-          <button type="button" class="chip" aria-pressed="false" data-dist="cauchy">柯西反例 (无方差)</button>
+          <button type="button" class="chip" aria-pressed="false" data-dist="cauchy">柯西 Cauchy(0,1)</button>
         </div>
         ${sliderHtml('m5-n', '样本量 N (每组均值)', 1, 50, 1, 16)}
         <button type="button" class="btn-tonal btn-sm" id="m5-resample">换随机种子重新抽样 1200 次</button>
@@ -1983,20 +2022,25 @@ function renderLabForModule(modId, container) {
   if (modId === 'M06') {
     container.innerHTML = `<div class="lab-shell"><div class="lab-grid">
       <div class="lab-controls">
-        <div style="font-size:13px;font-weight:600;">傅里叶级数吉布斯现象 & 时频不确定性</div>
+        <div style="font-size:13px;font-weight:600;">傅里叶级数部分和对比实验（固定纵轴 [-1.45, +1.45]）</div>
         <div class="preset-row">
-          <button type="button" class="chip selected" aria-pressed="true" data-w="square">方波 (吉布斯 8.95%)</button>
+          <button type="button" class="chip selected" aria-pressed="true" data-w="square">方波（±1）</button>
           <button type="button" class="chip" aria-pressed="false" data-w="sawtooth">锯齿波</button>
-          <button type="button" class="chip" aria-pressed="false" data-w="triangle">三角波 (无过冲)</button>
+          <button type="button" class="chip" aria-pressed="false" data-w="triangle">三角波</button>
         </div>
-        ${sliderHtml('m6-m', '叠加项数 M', 1, 45, 1, 9)}
-        <hr style="border:none;border-top:1px solid var(--color-border);margin:4px 0;">
-        <div style="font-size:12.5px;font-weight:600;">连续波包 ψ(t) = exp(−(1+iβ)t²/(2σ²))</div>
-        ${sliderHtml('m6-sigma', '高斯包络宽度 σ', 0.3, 3.0, 0.05, 1.0)}
-        ${sliderHtml('m6-beta', '线性啁啾系数 β', 0.0, 3.0, 0.05, 0.0)}
+        ${sliderHtml('m6-m', '叠加项数 M', 1, 45, 1, 4)}
+        <div style="font-size:12px;color:var(--color-text-muted);">纵轴已固定在 [-1.45, +1.45]：切换 M = 4 / 16 / 45 时可直接对比平顶贴合度、尖峰宽度与最高点高度。</div>
+        <details class="lab-advanced-details" id="m6-advanced-panel">
+          <summary>进阶探究：连续高斯波包时频不确定性（σ, β）</summary>
+          <div class="lab-advanced-body">
+            <div style="font-size:12px;color:var(--color-text-secondary);">ψ(t) = exp(−(1+iβ)t²/(2σ²))</div>
+            ${sliderHtml('m6-sigma', '高斯包络宽度 σ', 0.3, 3.0, 0.05, 1.0)}
+            ${sliderHtml('m6-beta', '线性啁啾系数 β', 0.0, 3.0, 0.05, 0.0)}
+          </div>
+        </details>
       </div>
       <div class="lab-canvas-wrap">
-        <canvas id="lab-canvas" role="img" aria-label="M06 傅里叶部分和与目标波形对比及吉布斯过冲图" aria-describedby="lab-readouts"></canvas>
+        <canvas id="lab-canvas" role="img" aria-label="M06 傅里叶部分和与目标波形对比图（纵轴固定在 -1.45 到 +1.45）" aria-describedby="lab-readouts"></canvas>
         <div class="readout-grid" id="lab-readouts"></div>
         <div class="feedback-banner" id="lab-feedback" aria-live="polite"></div>
       </div>
@@ -2013,13 +2057,31 @@ function renderLabForModule(modId, container) {
       const fs = K.fourierSeriesEval(wave, M, 360);
       const unc = K.cftUncertainty('gaussian', sigma, beta);
       const { ctx, w, h, pal } = prepCanvas(container.querySelector('#lab-canvas'));
-      const padL = 42, padR = 16, padT = 24, padB = 28;
+      const padL = 46, padR = 16, padT = 24, padB = 28;
       const pw = w - padL - padR, ph = h - padT - padB;
       const toX = x => padL + ((x + Math.PI) / (2 * Math.PI)) * pw;
       const toY = y => padT + ((1.45 - y) / 2.9) * ph;
+      // Fixed y-axis reference guides (+1, 0, -1) and explicit ticks
       ctx.strokeStyle = pal.border; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(padL, toY(0)); ctx.lineTo(padL + pw, toY(0));
-      ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), padT + ph); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph);
+      ctx.moveTo(padL, toY(0)); ctx.lineTo(padL + pw, toY(0));
+      ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), padT + ph);
+      ctx.stroke();
+      ctx.strokeStyle = pal.border; ctx.setLineDash([2, 4]); ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(1)); ctx.lineTo(padL + pw, toY(1));
+      ctx.moveTo(padL, toY(-1)); ctx.lineTo(padL + pw, toY(-1));
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = pal.muted; ctx.font = MONO_FONT;
+      ctx.fillText('+1.45', 4, padT + 8, 40);
+      ctx.fillText('+1.0', 10, toY(1) + 4, 34);
+      ctx.fillText(' 0.0', 10, toY(0) + 4, 34);
+      ctx.fillText('−1.0', 10, toY(-1) + 4, 34);
+      ctx.fillText('−1.45', 4, padT + ph, 40);
+      ctx.fillText('−π', padL - 6, padT + ph + 16, 26);
+      ctx.fillText('0', toX(0) - 3, padT + ph + 16, 16);
+      ctx.fillText('+π', padL + pw - 14, padT + ph + 16, 26);
       ctx.strokeStyle = pal.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6; ctx.beginPath();
       fs.xs.forEach((x, i) => { if (i === 0) ctx.moveTo(toX(x), toY(fs.exact[i])); else ctx.lineTo(toX(x), toY(fs.exact[i])); });
       ctx.stroke(); ctx.setLineDash([]);
@@ -2027,21 +2089,24 @@ function renderLabForModule(modId, container) {
       fs.xs.forEach((x, i) => { if (i === 0) ctx.moveTo(toX(x), toY(fs.ys[i])); else ctx.lineTo(toX(x), toY(fs.ys[i])); });
       ctx.stroke();
       ctx.fillStyle = pal.text; ctx.font = SYS_FONT;
-      ctx.fillText(`傅里叶部分和（蓝实线 M=${M} 项，最高谐波 N=${fs.maxHarmonic}）与精确波形（灰虚线）对照`, padL + 6, 16, pw - 8);
+      ctx.fillText(`傅里叶部分和（蓝实线 M=${M} 项，最高谐波 N=${fs.maxHarmonic}；固定纵轴 [-1.45, +1.45]）`, padL + 6, 16, pw - 8);
+      const peakStr = wave === 'triangle'
+        ? '1.0000 / +0.0000（无过冲）'
+        : `${fs.maxPeak.toFixed(4)} / +${fs.absOvershoot.toFixed(4)}（相对平台 +${fs.plateauPct.toFixed(2)}%）`;
       container.querySelector('#lab-readouts').innerHTML = `
-        <div class="readout-box"><div class="readout-k">跳变处吉布斯过冲</div><div class="readout-v">${fs.gibbsPct.toFixed(2)}%</div></div>
+        <div class="readout-box"><div class="readout-k">过冲（相对总跳变 Δy = 2）</div><div class="readout-v">${fs.gibbsPct.toFixed(2)}%</div></div>
+        <div class="readout-box"><div class="readout-k">首峰高度 / 高出 +1 平台</div><div class="readout-v">${peakStr}</div></div>
         <div class="readout-box"><div class="readout-k">帕塞瓦尔能量保留率</div><div class="readout-v">${(fs.parsevalRatio * 100).toFixed(2)}%</div></div>
-        <div class="readout-box"><div class="readout-k">啁啾高斯 Δt / Δω</div><div class="readout-v">${unc.dt.toFixed(3)} / ${unc.dw.toFixed(3)}</div></div>
-        <div class="readout-box"><div class="readout-k">时频不确定积 Δt·Δω</div><div class="readout-v">${unc.product.toFixed(4)} (下界 0.5)</div></div>`;
+        <div class="readout-box"><div class="readout-k">进阶高斯 Δt / Δω / 乘积</div><div class="readout-v">${unc.dt.toFixed(3)} / ${unc.dw.toFixed(3)} / ${unc.product.toFixed(4)}</div></div>`;
       if (wave === 'square') {
         ctrl.setFeedback('feedback-banner warn',
-          `吉布斯现象：即使把 M 拖到 45，跳变点两侧过冲仍稳定趋近 8.95%（能量 L² 误差趋零，但最大绝对误差 L∞ 不趋零）；增大 σ=${sigma.toFixed(2)} 会展宽时域 Δt 并压窄频域 Δω，啁啾 β=${beta.toFixed(2)} 使 Δt·Δω = ${unc.product.toFixed(3)}。`, immediate);
+          `吉布斯现象（当前 M = ${M} 项，最高 ${fs.maxHarmonic} 次谐波，±1 方波总跳变 Δy = 2）：首峰高度 ${fs.maxPeak.toFixed(4)}，高出 +1 平台 +${fs.absOvershoot.toFixed(4)}（相对平台 +${fs.plateauPct.toFixed(2)}%，相对总跳变 Δy = 2 为 ${fs.gibbsPct.toFixed(2)}%），当前帕塞瓦尔能量保留率为 ${(fs.parsevalRatio * 100).toFixed(2)}%。增大 M（如 4 → 16 → 45）时能量保留率单调逼近 100%（L² 误差趋零），但相对总跳变的过冲不会消失，而是稳定趋近 8.95%（最大绝对误差 L^∞ 不趋零）。`, immediate);
       } else if (wave === 'triangle') {
         ctrl.setFeedback('feedback-banner ok',
-          `连续分段光滑的三角波系数按 1/n² 快速衰减，无吉布斯过冲且前几项即可收敛至 99%+ 能量；当前波包 σ=${sigma.toFixed(2)} 对应 Δt = σ/√2 = ${unc.dt.toFixed(3)}。`, immediate);
+          `连续分段光滑的三角波系数按 1/n² 快速衰减，无吉布斯过冲，当前 M = ${M} 项能量保留率为 ${(fs.parsevalRatio * 100).toFixed(2)}%；进阶高斯波包 σ=${sigma.toFixed(2)}, β=${beta.toFixed(2)} 时 Δt·Δω = ${unc.product.toFixed(4)}。`, immediate);
       } else {
         ctrl.setFeedback('feedback-banner',
-          `锯齿波在 x = ±π 处存在跳跃间断，同样呈现约 8.95% 的吉布斯过冲；当前啁啾波包 Δt·Δω = ${unc.product.toFixed(4)}。`, immediate);
+          `锯齿波（当前 M = ${M} 项）在 x = ±π 处存在高度 Δy = 2 的跳跃间断：当前相对总跳变过冲为 ${fs.gibbsPct.toFixed(2)}%（随 M 增大趋近 8.95%），当前帕塞瓦尔能量保留率为 ${(fs.parsevalRatio * 100).toFixed(2)}%。`, immediate);
       }
     };
     ctrl = enhanceLabControls(container, draw);
@@ -2061,16 +2126,16 @@ function renderLabForModule(modId, container) {
   if (modId === 'M07') {
     container.innerHTML = `<div class="lab-shell"><div class="lab-grid">
       <div class="lab-controls">
-        <div style="font-size:13px;font-weight:600;">受迫阻尼振子共振曲线 & 迹-行列式相图</div>
+        <div style="font-size:13px;font-weight:600;">受迫阻尼振子幅频响应 & 迹-行列式相图</div>
         <div class="preset-row">
-          <button type="button" class="chip selected" aria-pressed="true" data-ode="0.20,10,9.59">欠阻尼强共振 ζ=0.2</button>
-          <button type="button" class="chip" aria-pressed="false" data-ode="0.71,10,10">共振消失临界 ζ=0.71</button>
-          <button type="button" class="chip" aria-pressed="false" data-ode="0.08,10,10">高Q尖峰 ζ=0.08</button>
+          <button type="button" class="chip selected" aria-pressed="true" data-ode="0.20,10,9.59">较弱阻尼 ζ=0.20</button>
+          <button type="button" class="chip" aria-pressed="false" data-ode="0.71,10,10">较强阻尼 ζ=0.71</button>
+          <button type="button" class="chip" aria-pressed="false" data-ode="0.08,10,10">极弱阻尼 ζ=0.08</button>
         </div>
         ${sliderHtml('m7-z', '阻尼比 ζ', 0.05, 1.2, 0.01, 0.20)}
         ${sliderHtml('m7-w0', '固有角频率 ω₀ (rad/s)', 4, 16, 0.5, 10, ' rad/s')}
         ${sliderHtml('m7-wd', '驱动角频率 ω (rad/s)', 1, 22, 0.01, 9.59, ' rad/s')}
-        <div style="font-size:12px;color:var(--color-text-muted);">观察：当 1/√2 ≈ 0.7071 ≤ ζ < 1 时，自由系统虽仍欠阻尼振荡（频率 ω_d），但受迫位移放大倍数 M(r) = M(ω/ω₀) 已单调递减、无共振峰！</div>
+        <div class="poe-gated-note" style="font-size:12px;color:var(--color-text-muted);">观察：当 1/√2 ≈ 0.7071 ≤ ζ < 1 时，自由系统虽仍欠阻尼振荡（频率 ω_d），但受迫位移放大倍数 M(r) = M(ω/ω₀) 已单调递减、无共振峰！</div>
       </div>
       <div class="lab-canvas-wrap">
         <canvas id="lab-canvas" role="img" aria-label="M07 受迫阻尼振子幅频放大倍数与相频滞后响应曲线" aria-describedby="lab-readouts"></canvas>
@@ -2456,7 +2521,7 @@ function renderLabForModule(modId, container) {
         } else {
           ctrl.setFeedback('feedback-banner ok',
             (c1 > 0 && c2 > 0)
-              ? '等权叠加态的交叉干涉项以角频率 (E₂−E₁)/ħ 往返振荡，拖动时间 t 可观察波包以 3.666 fs 为周期在阱内左右晃动！'
+              ? `非零叠加态（c₁ = ${c1.toFixed(1)}, c₂ = ${c2.toFixed(1)}）的交叉干涉项以角频率 (E₂−E₁)/ħ 往返振荡，拖动时间 t 可观察波包以 ${res.energies.T21_fs.toFixed(3)} fs 为周期在阱内左右晃动！`
               : '单一能量本征态的时间相位 exp(−iEₙt/ħ) 在取模平方 |Ψ|² 时完全消去，概率分布静止不动。', immediate);
         }
       }
@@ -2590,6 +2655,13 @@ function renderLabForModule(modId, container) {
     ctrl.setFeedback('feedback-banner ok',
       `同一本征结构贯穿线性代数(对称三对角阵)、经典力学(耦合振子)、傅里叶(正弦基)与量子力学(无限深势阱)；变分原理保证任意试探态满足 E_trial ≥ E₁（α=1 时精确为 10/π² ≈ 1.013212，α*≈1.1124 时达最优 +0.298%）。`, immediate);
   };
+  const nEl = container.querySelector('#m12-n');
+  const kElInit = container.querySelector('#m12-k');
+  if (nEl && kElInit) {
+    nEl.addEventListener('input', () => {
+      kElInit.max = String(Math.min(+nEl.value, 8));
+    });
+  }
   ctrl = enhanceLabControls(container, draw);
   draw(true); return () => draw(true);
 }

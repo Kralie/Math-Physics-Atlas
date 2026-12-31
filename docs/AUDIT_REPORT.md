@@ -1,6 +1,6 @@
-# Independent Audit & Revision Log (`Kralie/Math-Physics-Atlas` v1.0.0-rc.4)
+# Independent Audit & Revision Log (`Kralie/Math-Physics-Atlas` v2.0.0-rc.4)
 
-This document records the multi-round independent verification and defect-remediation history across `v1.0.0-rc.1`, `v1.0.0-rc.2`, `v1.0.0-rc.3`, and `v1.0.0-rc.4`. Every substantive pedagogical, mathematical, physical, numerical, accessibility, offline-usability, security, anti-spoiler agent protocol, and open-source licensing issue identified during independent multi-role peer review was tracked to closure and locked behind automated regression tests in `tests/`.
+This document records the multi-round independent verification and defect-remediation history across `v1.0.0-rc.1`, `v1.0.0-rc.2`, `v1.0.0-rc.3`, `v1.0.0-rc.4`, `v2.0.0-rc.1`, `v2.0.0-rc.2`, `v2.0.0-rc.3`, and `v2.0.0-rc.4`. Every substantive pedagogical, mathematical, physical, numerical, visual-media licensing, accessibility, offline-usability, security, anti-spoiler agent protocol, and noncommercial licensing issue identified during review was tracked to closure and locked behind automated regression tests in `tests/`.
 
 ---
 
@@ -112,7 +112,56 @@ Release candidate `v1.0.0-rc.4` (`Kralie/Math-Physics-Atlas`, maintained by **Kr
 
 ---
 
-## 6. Remaining Non-Blocking Notes (Transparent Disclosure)
+## 6. High-School Zero-Jump Overhaul, 51-Asset Media Provenance & Agent Expansion (`v1.0.0-rc.4` → `v2.0.0-rc.1`)
 
-- **Browser Runtime Spot-Check**: Automated verification in headless CI environments without Node.js/Playwright validates HTML5 structure, WCAG 2.1 AA contrast math, ARIA semantics, JS lexical balance, math-aware table parsing across all 14 embedded chapters, live HTTP `serve.py` `200`/`403` behavior, and Python numerical cross-validation of all 16 kernels; manual visual/keyboard spot-checking of `dist/index.html` in Chrome, Firefox, and Safari (including `file://`, `360px` mobile viewport, Chapter 08 `<details>` drawers, and dark-mode print preview) is recommended prior to tagging final `v1.0.0`.
+Release candidate `v2.0.0-rc.1` (`Kralie/Math-Physics-Atlas`, maintained by **Kralie**) upgrades the entire atlas from a graduate/public preview into a continuous high-school-to-graduate zero-jump interactive textbook while tightening third-party media provenance and anti-spoiler guarantees:
 
+| ID | Scope | Audit & Upgrade Item Locked in `v2.0.0-rc.1` |
+| :---: | :--- | :--- |
+| **V2-01** | High-School Zero-Jump Bridges & Path `P5` | Authored `6` standalone bridge courses (`B01`–`B06`, `data/bridge_courses.json`, `textbook/bridges/B01..B06_*.md`), added `6` `L0` bridge nodes (`B01-01`–`B06-01`, total `54` nodes), `41` `bridge_for` edges (`100%` synced with `unlocksModules`, total `149` edges; strict DAG acyclicity and `tier(src) <= tier(tgt)` monotonicity on `prerequisite ∪ primer_for ∪ bridge_for`), and `10`-step path `P5` (`PR01 → B01 → B02 → B03 → B04 → B05 → B06 → M01 → M02 → M07`; `6` paths / `39` steps total, `0` ordering inversions). All `12` bridge self-check quiz answers verified numerically in `tests/verify_math_physics.py`. |
+| **V2-02** | Deep Lesson Guides & POE Interactive Labs | Authored `16`-unit `data/lesson_guides.json` (`PR01`–`PR04`, `M01`–`M12`) with `symbolGlossary`, `ladderSteps`, `zeroSkipDerivations`, `conditionsAndCounterexamples`, `figureIds`, and interactive `poeLab` (Predict–Observe–Explain) workflows; extended anti-spoiler contract so `predictAnswerIndex`/`checkAnswerIndex` and `B01`–`B06` `selfCheckQuiz` `answerIndex` are stripped by default across Agent interfaces. |
+| **V2-03** | 51-Asset Media Provenance & Strict Third-Party Compliance | Curated `38` Wikimedia Commons figures (`assets/media/*`) and `13` original SVG diagrams (`assets/diagrams/*`) in `data/media_manifest.json` (`51` files, `4,055,002` bytes). Verified `100%` disk existence, exact byte lengths, SHA-256 digests, and strict permissive third-party licensing (`Public domain`, `CC0`, `CC BY 2.5/3.0/4.0` — zero `SA`/`NC`/`ND`/`GFDL`/`Fair`/`GPL`/`Copyrighted`), NEVER relicensed, with complete machine-generated provenance tables in `SOURCES_AND_LICENSES.md` and attributions in `NOTICE`. Embedded all `51` visuals offline into `dist/index.html` (`ATLAS_DATA.mediaDataUris`, zero remote `<img src="http(s)://...">` tags). |
+| **V2-04** | Editorial UI Redesign & Agent Interface Expansion | Upgraded `dist/index.html` with modern editorial typography, bridge course view, POE lab drawers, lightbox figure inspection, and 20-chapter offline reader while preserving WCAG 2.1 AA contrast, strict CSP (`default-src 'none'`), and zero `light-dark()`. Expanded CLI (`bridges`, `bridge`, `media`) and MCP (`atlas_list_bridges`, `atlas_get_bridge`, `atlas_list_media`) tools with automated regression gates in `tests/verify_html_app.py`, `tests/verify_agent_interfaces.py`, and `tests/verify_release_hygiene.py`. |
+
+---
+
+## 7. Focused Pedagogical Revision & Cross-Unit POE Anti-Spoiler Gating (`v2.0.0-rc.1` → `v2.0.0-rc.2`)
+
+Release candidate `v2.0.0-rc.2` (`Kralie/Math-Physics-Atlas`, maintained by **Kralie**) performed a focused pedagogical and anti-spoiler hardening pass over `v2.0.0-rc.1` without altering the 54-node / 149-edge / 20-chapter / 51-asset curriculum architecture:
+
+| ID | Scope | Focused Pedagogical & Regression Improvement Locked in `v2.0.0-rc.2` |
+| :---: | :--- | :--- |
+| **RC2-01** | `M06` Two-Point Hand-Calculation Bridge | Added a concrete pre-scaling bridge using $f_2(t) = \sin t + \frac{1}{3}\sin 3t$ at $t=\pi/2$ ($f_2(\pi/2)=2/3$) and $t=\pi/6$ ($f_2(\pi/6)=5/6$) before introducing the $4/\pi$ scaling factor that lifts the Leibniz plateau $\pi/4$ to $1.0$, locked numerically to $<10^{-12}$ in `tests/verify_math_physics.py`. |
+| **RC2-02** | `M06` Neutral Fixed-Axis Comparison & Jump-vs-Plateau Check | Locked `M06` square-wave plotting to a fixed y-axis `[-1.45, +1.45]` for neutral visual comparison across $M=4, 16, 45$, verified `±2` vs `±1` amplitude invariance (overshoot doubles in absolute units from `+0.179021` to `+0.358042` at $M=45$, while `8.95%` of total jump $\Delta y$ and `17.90%` of plateau remain invariant to $<10^{-12}$), and moved Gaussian/Parseval extensions into a collapsible advanced panel (`m6-advanced-panel`). |
+| **RC2-03** | Cross-Unit 3-Layer POE Anti-Spoiler Gating | Placed POE Lab Section 4 (`#sec-poe-lab`) ahead of Derivations Section 5 (`#sec-derivations`) in both mini-TOC and article flow, added pre-Predict interactive gating hooks (`poe-lock-bar`, `poe-skip-predict-btn`, `data-poe-unlocked`, `data-poe-predicted`, `poe-gated-note`), removed conclusion spoilers from all 48 preset titles across the 16 units, and verified Agent API redaction (`predictAnswerIndex`, `checkAnswerIndex`, `predictExplanation`, `checkExplanation`, `explainSynthesis`, `presets[].hint`, plus defensive `predictRationale`/`checkRationale`). |
+| **RC2-04** | Media Accuracy & UI LaTeX Hygiene | Resolved the `diag_pr03_uncertainty_budget` correlation-sign wording so it explicitly states that correlation sign effects depend on the relative signs of partial derivatives (same-sign amplifies, opposite-sign cancels), and extended raw LaTeX brace (`_{...}`/`^{...}`) screening to UI-rendered `media` fields (`caption_zh`, `observation_points_zh`, `alt`). |
+
+---
+
+## 8. Windows/Edge Offline-Acceptance Remediation (`v2.0.0-rc.2` → `v2.0.0-rc.3`)
+
+Real offline inspection of `v2.0.0-rc.2` on Windows + Microsoft Edge confirmed that the `M06` hand-calculation bridge (`2/3`, `5/6`), Predict unlock, fixed-axis `M = 4/16/45` updates, mobile zero-overflow layout, CLI/MCP tools, and knowledge graph worked as designed, while identifying three remaining gaps that `v2.0.0-rc.3` closes and locks with automated regression tests:
+
+| ID | Scope | Remediation Locked in `v2.0.0-rc.3` |
+| :---: | :--- | :--- |
+| **RC3-01** | Pre-Predict Step 2–4 Gating Across All 16 Units (UI + Agent API) | Locked Step 2 (`#poe-presets-host` and `#lab-mount`, preventing pre-Predict visibility of presets, sliders, plots, and numeric readouts), Step 3 (`.poe-observe-list`), and Step 4 (both `.poe-synthesis-box` and `#poe-check-host`, closing pre-Predict leaks such as `M06`'s `M = 45` `8.95%`/`+0.1790`, `M08`'s `r_min = 0.625`, `PR04`'s `FPRP 83.1%`, and `M04`'s resonance clues) via CSS `display: none`, `aria-hidden="true"`, and HTML `inert` until Step 1 Predict submission or `#poe-skip-predict-btn`, with immediate + `requestAnimationFrame` canvas redraw on unlock. Neutralized `M06` `predictChoices` option B (`8.95%` giveaway), `PR02.intuition`, and four lab titles (`PR02`, `M01`, `M03`, `M05`). Extended Agent CLI/MCP default POE redaction to withhold `checkQuestion`/`checkOptions`/`checkChoices` (`check_redacted: true`) across all 16 units. |
+| **RC3-02** | Accurate Active-Term Dynamic Lab Copy (`M06`, `PR03`, `M10`) | Rewrote `M06` square-wave live feedback in `src/js/kernels.js` so `M = 4` (`94.96%`) and `M = 16` (`98.73%`) explicitly attribute active Parseval energy and overshoot to `当前 M = ${M}`, separated from the `M → ∞` limit (`≈ 8.95%` of jump, `100%` energy) instead of conflating with `"即使把 M 拖到 45"`. Also aligned `PR03` live `u(V)`/`u(R)` advice with `shareV >= 0.5` and `M10` live description with dynamic `(c₁, c₂)` / `T21_fs`. |
+| **RC3-03** | Cross-Platform IEEE-754 Error Envelopes (`tests/verify_math_physics.py`) | Replaced glibc-specific exact rounding checks in `PR02` (`cd_opt`, `cd_15`) and `PR01` (`naive7`) with cross-platform IEEE-754 error envelopes and 5-point U-curve monotonicity checks (`1e-1 > 1e-3 > 6e-6 < 1e-12 < 1e-15`), eliminating Windows UCRT / macOS Apple `libm` ±1 ULP false failures (stress-tested across `25/25` `PR02` and `5/5` `PR01` ±2 ULP perturbations). |
+
+---
+
+## 9. Same-Page Post-Lab Anti-Spoiler Dual Mode (`v2.0.0-rc.3` → `v2.0.0-rc.4`)
+
+Independent offline verification of `v2.0.0-rc.3` confirmed ZIP/TAR byte parity (`140` files), `M06` hand calculation, Steps 2–4 locking/unlocking, `M = 4/16/45` active-term feedback, cross-platform `PR02` numerics, and four-width responsiveness, while surfacing one final instructional friction: same-page Section 5–6 core equations, derivation titles, counterexamples, and worked examples still displayed `8.95%`, `0.1790`, `17.90%`, and the non-vanishing-overshoot conclusion before Step 1 Predict. `v2.0.0-rc.4` resolves this cleanly across both UI and Agent interfaces without removing a single derivation:
+
+| ID | Scope | Remediation Locked in `v2.0.0-rc.4` |
+| :---: | :--- | :--- |
+| **RC4-01** | Dual-Mode UI Switch (`🔒 严格先预测` vs `📖 自由自学浏览`) | Added a persistent segmented study-mode toggle (`APP_STATE.strictPredictMode`, default strict) that gates Sections 5–6 (`.poe-postlab-gated` wrapping core equations, zero-skip derivations, conditions/counterexamples, pitfalls, worked examples, and quiz CTA) alongside POE Steps 2–4 until Step 1 Predict is submitted, while offering 1-click switching to `📖 自由自学浏览` for open-book reading with zero derivation loss. |
+| **RC4-02** | Agent CLI & MCP `strict_predict_first` Contract | Added `--strict-predict-first` / `strict_predict_first: boolean` to `get_lesson` / `get_concept_lesson` so strict predict-first tutoring payloads carry zero post-lab spoilers (`8.95%`, `0.1790`, `17.90%`, `0.08949`, `永不消失`) across all 16 units while free-browse (`strict_predict_first=false`) and post-predict reveal (`include_poe_answers=true`) return 100% of complete derivations. |
+
+---
+
+## 10. Remaining Non-Blocking Notes (Transparent Disclosure)
+
+- **Empirical High-School Student Testing Not Yet Performed**: While all equations, numerical kernels (`PR01`–`PR04`, `M01`–`M12`, `B01`–`B06`), 3-layer POE anti-spoiler workflows, and agent interfaces are locked behind automated symbolic/numerical/protocol regression suites, **real high-school student testing has not been performed yet**; empirical learner comprehension and pacing feedback remain an explicit next-stage validation goal before claiming classroom-validated efficacy.
+- **Browser Runtime Spot-Check**: Automated verification in headless CI environments without Node.js/Playwright validates HTML5 structure, WCAG 2.1 AA contrast math, ARIA semantics, JS lexical balance, math-aware table parsing across all 20 embedded chapters, 51 base64 offline media URIs, live HTTP `serve.py` `200`/`403` behavior, and Python numerical cross-validation of all 16 kernels; manual visual/keyboard spot-checking of `dist/index.html` in Chrome, Firefox, and Safari (including `file://`, `360px` mobile viewport, lightbox figure inspection, bridge courses, POE lab gating & `m6-advanced-panel`, Chapter 08 `<details>` drawers, and dark-mode print preview) is recommended prior to tagging final `v2.0.0`.

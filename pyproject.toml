@@ -10,8 +10,8 @@
 
 [project]
 name = "math-physics-atlas"
-version = "1.0.0rc4"  # PEP 440 equivalent of SemVer 1.0.0-rc.4 in VERSION
-description = "Standalone offline interactive knowledge atlas, textbook, classroom lab suite, and agent-native Socratic tutoring toolkit (CLI, MCP, Agent Skill, JSON Schemas) for foundational mathematics, physics, and scientific measurement (Noncommercial: PolyForm-Noncommercial-1.0.0 AND CC-BY-NC-SA-4.0; not OSI Open Source)."
+version = "2.0.0rc4"  # PEP 440 equivalent of SemVer 2.0.0-rc.4 in VERSION
+description = "Standalone offline interactive knowledge atlas, high-school zero-jump bridge curriculum, textbook, POE classroom lab suite, verified visual media atlas, and agent-native Socratic tutoring toolkit (CLI, MCP, Agent Skill, JSON Schemas) for foundational mathematics, physics, and scientific measurement (Noncommercial: PolyForm-Noncommercial-1.0.0 AND CC-BY-NC-SA-4.0; not OSI Open Source)."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "PolyForm-Noncommercial-1.0.0 AND CC-BY-NC-SA-4.0"
@@ -28,6 +28,8 @@ keywords = [
   "metrology",
   "knowledge-graph",
   "interactive-textbook",
+  "high-school-bridge",
+  "poe-labs",
   "offline-education",
   "noncommercial-education",
   "socratic-tutoring",

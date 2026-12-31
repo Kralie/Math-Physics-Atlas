@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="310" viewBox="0 0 760 310" role="img" aria-label="高中到研究生三阶学习阶梯">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="760" height="310" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" fill="#0f172a">
+
+    <text x="380" y="34" text-anchor="middle" font-size="18" font-weight="700">Math-Physics Atlas 三阶零跳跃学习阶梯</text>
+    <rect x="28" y="64" width="160" height="186" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="108" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#065f46">L0 科学通识启蒙</text>
+    <text x="108" y="114" text-anchor="middle" font-size="12" fill="#047857">PR01–PR04</text>
+    <text x="42" y="144" font-size="12" fill="#1e293b">• 量纲与数量级估算</text>
+    <text x="42" y="168" font-size="12" fill="#1e293b">• 数值离散与误差</text>
+    <text x="42" y="192" font-size="12" fill="#1e293b">• 测量不确定度</text>
+    <text x="42" y="216" font-size="12" fill="#1e293b">• 统计防坑与复现</text>
+
+    <rect x="214" y="64" width="156" height="186" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="292" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">B01–B06 桥接短课</text>
+    <text x="292" y="114" text-anchor="middle" font-size="12" fill="#2563eb">高中 → 大学零断层</text>
+    <text x="228" y="144" font-size="12" fill="#1e293b">• B01 向量与矩阵</text>
+    <text x="228" y="166" font-size="12" fill="#1e293b">• B02 导数积分偏导</text>
+    <text x="228" y="188" font-size="12" fill="#1e293b">• B03 复数与欧拉</text>
+    <text x="228" y="210" font-size="12" fill="#1e293b">• B04 期望方差贝叶斯</text>
+    <text x="228" y="232" font-size="12" fill="#1e293b">• B05–B06 方程与波</text>
+
+    <rect x="396" y="64" width="160" height="186" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+    <text x="476" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">L1–L2 核心方法论</text>
+    <text x="476" y="114" text-anchor="middle" font-size="12" fill="#6d28d9">M01–M02, M04–M10</text>
+    <text x="410" y="144" font-size="12" fill="#1e293b">• 线代 SVD 与多元微积分</text>
+    <text x="410" y="168" font-size="12" fill="#1e293b">• 复分析、概率与傅里叶</text>
+    <text x="410" y="192" font-size="12" fill="#1e293b">• 常微分方程与稳定性</text>
+    <text x="410" y="216" font-size="12" fill="#1e293b">• 力学、热学与基础量子</text>
+
+    <rect x="582" y="64" width="150" height="186" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+    <text x="657" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">L3 研究生综合</text>
+    <text x="657" y="114" text-anchor="middle" font-size="12" fill="#c2410c">M03, M11, M12</text>
+    <text x="594" y="144" font-size="12" fill="#1e293b">• 矢量场论与拓扑</text>
+    <text x="594" y="168" font-size="12" fill="#1e293b">• 协方差传播与失配</text>
+    <text x="594" y="192" font-size="12" fill="#1e293b">• 厄米谱与变分大统一</text>
+    <text x="594" y="216" font-size="12" fill="#1e293b">• 独立建模与验证</text>
+
+    <line x1="188" y1="156" x2="210" y2="156" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)"/>
+    <line x1="370" y1="156" x2="392" y2="156" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)"/>
+    <line x1="556" y1="156" x2="578" y2="156" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="380" y="284" text-anchor="middle" font-size="12" fill="#475569">任意章节遇到陌生记号，均可一键直达对应桥接短课 B01–B06，无需跳出教材另找参考书</text>
+
+  </g>
+</svg>

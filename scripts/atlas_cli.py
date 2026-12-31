@@ -10,9 +10,12 @@ misconception-aware attempt grading, and verified open-access references.
 
 Examples:
   python3 scripts/atlas_cli.py catalog
+  python3 scripts/atlas_cli.py bridges
+  python3 scripts/atlas_cli.py bridge B01
+  python3 scripts/atlas_cli.py media --unit M10
   python3 scripts/atlas_cli.py search "量子隧穿" --limit 5
   python3 scripts/atlas_cli.py prereqs M10-04 --mastered PR01,M01-01
-  python3 scripts/atlas_cli.py lesson M10 --section intuition
+  python3 scripts/atlas_cli.py lesson M10 --section summary
   python3 scripts/atlas_cli.py chapter 06 --section "势垒" --max-chars 2000
   python3 scripts/atlas_cli.py plan M10-04 --max-minutes 90
   python3 scripts/atlas_cli.py quiz Q30
@@ -55,15 +58,110 @@ def _render_markdown(command: str, data: Dict[str, Any]) -> str:
         lines = [
             f"# {data['title']} (`v{data['version']}`)",
             "",
-            f"- Primers: {c['primers']} | Modules: {c['modules']} | Nodes: {c['nodes']} | Edges: {c['edges']}",
-            f"- Learning Paths: {c['learning_paths']} | Quizzes: {c['quizzes']} (anti-spoiler) | Chapters: {c['textbook_chapters']} | Refs: {c['verified_references']}",
+            f"- Bridges: {c.get('bridges', 0)} | Primers: {c['primers']} | Modules: {c['modules']} | Nodes: {c['nodes']} | Edges: {c['edges']}",
+            f"- Lesson Guides (POE): {c.get('lesson_guides', 0)} | Media: {c.get('media', 0)} | Learning Paths: {c['learning_paths']} | Quizzes: {c['quizzes']} (anti-spoiler) | Chapters: {c['textbook_chapters']} | Refs: {c['verified_references']}",
             "",
-            "## Primers & Modules",
         ]
+        if data.get("bridges"):
+            lines.append("## High-School Bridge Micro-Courses (B01–B06)")
+            for b in data["bridges"]:
+                unlocks = ", ".join(b.get("unlocksModules", []))
+                lines.append(
+                    f"- **{b['id']}** ({b['tier']}, {b['readMinutes']}m, unlocks {unlocks}): {b['title']}"
+                )
+            lines.append("")
+        lines.append("## Primers & Modules")
         for p in data["primers"]:
             lines.append(f"- **{p['id']}** ({p['tier']}, {p['read_minutes']}m): {p['title']}")
         for m in data["modules"]:
             lines.append(f"- **{m['id']}** ({m['tier']}, {m['read_minutes']}m): {m['title']} — nodes: {', '.join(m['node_ids'])}")
+        return "\n".join(lines) + "\n"
+
+    if command == "bridges":
+        lines = [f"## High-School Bridge Micro-Courses ({data['count']} total — anti-spoiler)"]
+        for b in data["bridges"]:
+            unlocks = ", ".join(b.get("unlocksModules", []))
+            figs = ", ".join(b.get("figureIds", [])) or "None"
+            lines.append(
+                f"- **{b['id']}** ({b['tier']}, {b['readMinutes']} min): {b['title']} ({b['titleEn']})"
+                f" — unlocks: {unlocks} | starting point: {b['hsStartingPoint']}"
+                f" | figures: {figs} | self-checks: {b['selfCheckCount']} | doc: `{b['docPath']}`"
+            )
+        return "\n".join(lines) + "\n"
+
+    if command == "bridge":
+        lines = [
+            f"## {data['id']} — {data['title']} ({data['tier']}, {data['readMinutes']} min)",
+            f"- **English**: {data['titleEn']}",
+            f"- **High-School Starting Point**: {data['hsStartingPoint']}",
+            f"- **Unlocks Modules**: {', '.join(data.get('unlocksModules', [])) or 'None'}",
+            f"- **Doc**: `{data['docPath']}`",
+        ]
+        if data.get("publicHook"):
+            lines.extend(["", f"**Hook**: {data['publicHook']}"])
+        if data.get("intuition"):
+            lines.extend(["", f"**Intuition**: {data['intuition']}"])
+        if data.get("symbolGlossary"):
+            lines.append("\n### Symbol Glossary")
+            for g in data["symbolGlossary"]:
+                lines.append(
+                    f"- `{g.get('symbol', '')}` (**{g.get('name', '')}**): {g.get('plainMeaning', '')}"
+                    + (f" *(HS analogy: {g['hsAnalogy']})*" if g.get("hsAnalogy") else "")
+                )
+        if data.get("coreConcepts"):
+            lines.append("\n### Core Concepts")
+            for c in data["coreConcepts"]:
+                lines.append(f"- **{c.get('title', '')}**: `{c.get('formula', '')}` — {c.get('plainExplanation', '')}")
+        if data.get("zeroSkipDerivations"):
+            lines.append("\n### Zero-Skip Derivations")
+            for d in data["zeroSkipDerivations"]:
+                lines.append(f"#### {d.get('title', '')}")
+                for st in d.get("steps", []):
+                    lines.append(f"{st.get('step', '')}. {st.get('action', '')}: `{st.get('math', '')}` ({st.get('why', '')})")
+        if data.get("workedExamples"):
+            lines.append("\n### Worked Examples")
+            for ex in data["workedExamples"]:
+                lines.append(f"- **{ex.get('title', '')}**: {ex.get('problem', '')} -> **Answer**: {ex.get('answer', '')}")
+        if data.get("pitfalls"):
+            lines.append("\n### Common Pitfalls")
+            for pf in data["pitfalls"]:
+                if isinstance(pf, dict):
+                    lines.append(f"- **Myth**: {pf.get('myth', '')} -> **Truth**: {pf.get('truth', '')}")
+                else:
+                    lines.append(f"- {pf}")
+        if data.get("figures"):
+            lines.append("\n### Verified Figures")
+            for fig in data["figures"]:
+                lines.append(
+                    f"- **{fig['id']}** (`{fig['local_path']}`, {fig['license']}, {fig['author']}): {fig['caption_zh']}"
+                )
+                for pt in fig.get("observation_points_zh", []):
+                    lines.append(f"  - Observation: {pt}")
+        if data.get("selfCheckQuiz"):
+            lines.append("\n### Self-Check Quiz")
+            for q in data["selfCheckQuiz"]:
+                lines.append(f"- **{q['id']}**: {q['prompt']}")
+                for idx, ch in enumerate(q.get("choices", [])):
+                    letter = ("A", "B", "C", "D")[idx] if idx < 4 else str(idx)
+                    lines.append(f"  - **{letter}**. {ch}")
+                if q.get("answer_revealed"):
+                    lines.append(f"  - **Answer**: {q.get('answer_letter', '')} — {q.get('explanation', '')}")
+                else:
+                    lines.append("  - _Answer withheld (anti-spoiler)._")
+        return "\n".join(lines) + "\n"
+
+    if command == "media":
+        filt = f" (unit={data['unit_filter']})" if data.get("unit_filter") else ""
+        lines = [f"## Verified Visual Assets{filt} ({data['count']} items)"]
+        for item in data["items"]:
+            units = ", ".join(item.get("units", []))
+            lines.append(
+                f"- **{item['id']}** [{item['source_type']}, `{item['mime']}`] (`{item['local_path']}`) — units: {units}"
+            )
+            lines.append(f"  - Caption: {item['caption_zh']}")
+            lines.append(f"  - Attribution: {item['author']} | License: {item['license']} | Source: {item['source_url']}")
+            for pt in item.get("observation_points_zh", []):
+                lines.append(f"  - Observation: {pt}")
         return "\n".join(lines) + "\n"
 
     if command == "search":
@@ -100,7 +198,7 @@ def _render_markdown(command: str, data: Dict[str, Any]) -> str:
             lines.append(f"{idx}. **{item['node_id']}** ({item['tier']}, {item['role']}): {item['label_zh']} — `{item['doc_path']}`")
         return "\n".join(lines) + "\n"
 
-    if command == "lesson":
+    if command in ("lesson", "unit"):
         lines = [
             f"## {data['unit_id']} — {data['title']} ({data['tier']}, {data['read_minutes']} min)",
             f"- Section: `{data['section']}` | Doc: `{data['doc_path']}` | Quizzes: {', '.join(data['quiz_ids'])}",
@@ -127,6 +225,21 @@ def _render_markdown(command: str, data: Dict[str, Any]) -> str:
                     lines.append(f"- **Myth**: {pf.get('myth', '')} -> **Truth**: {pf.get('truth', '')}")
                 else:
                     lines.append(f"- {pf}")
+        lg = data.get("lesson_guide")
+        if isinstance(lg, dict):
+            lines.append("\n### Zero-Skip Lesson Guide")
+            if lg.get("hsEntryStory"):
+                lines.append(f"- **Entry Story**: {lg['hsEntryStory']}")
+            if lg.get("symbolGlossary"):
+                lines.append(f"- **Symbol Glossary**: {len(lg['symbolGlossary'])} symbols")
+            if lg.get("figures"):
+                lines.append(f"- **Verified Figures**: {', '.join(f['id'] for f in lg['figures'])}")
+            poe = lg.get("poeLab")
+            if isinstance(poe, dict):
+                lines.append(
+                    f"- **POE Lab**: {poe.get('title', '')} "
+                    f"(answers_revealed={poe.get('answers_revealed', False)})"
+                )
         return "\n".join(lines) + "\n"
 
     if command == "chapter":
@@ -229,32 +342,65 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("catalog", help="Show full curriculum catalog (spoiler-free).")
 
-    p_search = sub.add_parser("search", help="Bilingual search across nodes, lessons, quizzes, chapters, and refs.")
+    sub.add_parser("bridges", help="List all 6 high-school bridge micro-courses (B01..B06, spoiler-free).")
+
+    p_bridge = sub.add_parser("bridge", help="Inspect one high-school bridge micro-course (B01..B06).")
+    p_bridge.add_argument("bridge_id", help="Bridge micro-course ID (B01..B06).")
+    p_bridge.add_argument(
+        "--include-answers",
+        action="store_true",
+        help="Reveal selfCheckQuiz answerIndex and explanation (withheld by default).",
+    )
+
+    p_media = sub.add_parser("media", help="List verified visual assets, optionally filtered by unit ID.")
+    p_media.add_argument(
+        "--unit",
+        dest="unit_id",
+        help="Optional unit ID filter (B01..B06, PR01..PR04, or M01..M12).",
+    )
+
+    p_search = sub.add_parser(
+        "search",
+        help="Bilingual search across nodes, modules, primers, bridges, quizzes, chapters, refs, and media.",
+    )
     p_search.add_argument("query", help="Search query (Chinese or English).")
-    p_search.add_argument("--types", help="Comma-separated filter: node,module,primer,quiz,chapter,reference.")
+    p_search.add_argument(
+        "--types",
+        help="Comma-separated filter: node,module,primer,bridge,quiz,chapter,reference,media.",
+    )
     p_search.add_argument("--domain", help="Domain filter: math, physics, measurement, primer, bridge.")
     p_search.add_argument("--tier", help="Difficulty tier filter: L0, L1, L2, L3.")
     p_search.add_argument("--limit", type=int, default=10, help="Max results (1..50, default 10).")
 
     p_node = sub.add_parser("node", help="Inspect one knowledge graph concept node and its neighbors.")
-    p_node.add_argument("node_id", help="Node ID (e.g. M01-01, M10-04, PR01).")
+    p_node.add_argument("node_id", help="Node ID (e.g. M01-01, M10-04, PR01, B01-01).")
 
     p_prereqs = sub.add_parser("prereqs", help="Compute transitive prerequisite DAG and topological study order.")
-    p_prereqs.add_argument("target_id", help="Target node ID (M10-04) or unit ID (M10, PR01).")
+    p_prereqs.add_argument("target_id", help="Target node ID (M10-04) or unit ID (M10, PR01, B01).")
     p_prereqs.add_argument("--mastered", help="Comma-separated mastered node/unit IDs to skip.")
-    p_prereqs.add_argument("--no-primers", action="store_true", help="Exclude L0 primer_for edges.")
+    p_prereqs.add_argument("--no-primers", action="store_true", help="Exclude L0 primer_for and bridge_for edges.")
 
-    p_lesson = sub.add_parser("lesson", help="Retrieve layered concept lesson for a module or primer.")
-    p_lesson.add_argument("unit_id", help="Module (M01..M12) or primer (PR01..PR04) ID.")
+    p_lesson = sub.add_parser("lesson", aliases=["unit"], help="Retrieve layered concept lesson for a module, primer, or bridge.")
+    p_lesson.add_argument("unit_id", help="Module (M01..M12), primer (PR01..PR04), or bridge (B01..B06) ID.")
     p_lesson.add_argument(
         "--section",
         default="summary",
         choices=("summary", "intuition", "derivations", "examples", "pitfalls", "connections", "all"),
         help="Lesson slice to retrieve (default: summary).",
     )
+    p_lesson.add_argument(
+        "--include-poe-answers",
+        action="store_true",
+        help="Reveal POE lab predict/check answers inside lesson_guide (withheld by default).",
+    )
+    p_lesson.add_argument(
+        "--strict-predict-first",
+        action="store_true",
+        help="Strict Predict-First mode: withhold post-lab equations, derivations, counterexamples, pitfalls, and examples until Step 1 Predict (ignored if --include-poe-answers is set).",
+    )
 
     p_chap = sub.add_parser("chapter", help="Retrieve textbook chapter outline and bounded Markdown slice.")
-    p_chap.add_argument("chapter_ref", help="Chapter ID (00, PR01..PR04, 01..09), module ID (M10), or path.")
+    p_chap.add_argument("chapter_ref", help="Chapter ID (00, PR01..PR04, B01..B06, 01..09), module ID (M10), or path.")
     p_chap.add_argument("--section", dest="section_query", help="Section heading keyword to extract.")
     p_chap.add_argument("--max-chars", type=int, default=4000, help="Max characters returned (200..30000).")
     p_chap.add_argument("--offset", type=int, default=0, help="Character offset for pagination.")
@@ -269,14 +415,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Confirm the learner has genuinely attempted exercises before unlocking Chapter 08 solutions.",
     )
 
-    p_path = sub.add_parser("path", help="List all 5 learning paths or inspect one path (P0..P4).")
-    p_path.add_argument("path_id", nargs="?", help="Optional path ID: P0, P1, P2, P3, or P4.")
+    p_path = sub.add_parser("path", help="List all 6 learning paths or inspect one path (P0..P5).")
+    p_path.add_argument("path_id", nargs="?", help="Optional path ID: P0, P1, P2, P3, P4, or P5.")
 
     p_plan = sub.add_parser("plan", help="Build a prerequisite-respecting, time-budgeted study plan.")
     p_plan.add_argument("target_id", help="Target node ID or module ID.")
     p_plan.add_argument("--mastered", help="Comma-separated mastered node/unit IDs.")
     p_plan.add_argument("--max-minutes", type=int, default=90, help="Session budget in minutes (15..600).")
-    p_plan.add_argument("--no-primers", action="store_true", help="Exclude L0 primer_for edges.")
+    p_plan.add_argument("--no-primers", action="store_true", help="Exclude L0 primer_for and bridge_for edges.")
 
     p_quizzes = sub.add_parser("quizzes", help="List quiz items (spoiler-free metadata only).")
     p_quizzes.add_argument("--module", dest="module_id", help="Filter by module/primer ID.")
@@ -312,7 +458,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_refs.add_argument("--ref", dest="ref_id", help="Inspect one reference ID (R01..R20).")
 
     # Also accept global flags after subcommands (ergonomic for agents & humans)
+    seen_parsers = set()
     for sp in sub.choices.values():
+        if id(sp) in seen_parsers:
+            continue
+        seen_parsers.add(id(sp))
         sp.add_argument(
             "--repo-root",
             type=Path,
@@ -339,6 +489,15 @@ def dispatch(engine: AtlasEngine, args: argparse.Namespace) -> Dict[str, Any]:
     cmd = args.command
     if cmd == "catalog":
         return engine.get_catalog()
+    if cmd == "bridges":
+        return engine.list_bridges()
+    if cmd == "bridge":
+        return engine.get_bridge(
+            bridge_id=args.bridge_id,
+            include_answers=args.include_answers,
+        )
+    if cmd == "media":
+        return engine.list_media(unit_id=args.unit_id)
     if cmd == "search":
         return engine.search(
             query=args.query,
@@ -355,8 +514,13 @@ def dispatch(engine: AtlasEngine, args: argparse.Namespace) -> Dict[str, Any]:
             mastered=_split_csv_arg(args.mastered),
             include_primers=not args.no_primers,
         )
-    if cmd == "lesson":
-        return engine.get_lesson(unit_id=args.unit_id, section=args.section)
+    if cmd in ("lesson", "unit"):
+        return engine.get_lesson(
+            unit_id=args.unit_id,
+            section=args.section,
+            include_poe_answers=args.include_poe_answers,
+            strict_predict_first=args.strict_predict_first,
+        )
     if cmd == "chapter":
         return engine.get_chapter(
             chapter_ref=args.chapter_ref,
