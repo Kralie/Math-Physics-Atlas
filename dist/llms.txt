@@ -1,42 +1,48 @@
-# Math-Physics Atlas (v2.0.0-rc.4)
+# Math-Physics Atlas (v3.0.0-rc.1)
 
-> Standalone, offline-first, public source-available noncommercial (PolyForm-Noncommercial-1.0.0 software + CC-BY-NC-SA-4.0 educational content; NOT OSI Open Source) interactive knowledge atlas, textbook, high-school bridge curriculum, zero-skip lesson guides with POE interactive labs, and Socratic AI-tutoring resource for foundational mathematics, classical/quantum physics, and scientific measurement — maintained by Kralie (https://github.com/Kralie/Math-Physics-Atlas).
+> Standalone, offline-first, public source-available noncommercial (PolyForm-Noncommercial-1.0.0 software + CC-BY-NC-SA-4.0 educational content; NOT OSI Open Source) interactive knowledge atlas, 4-pillar cognitive-load-aware textbook, reusable Agent-native teaching template, high-school JIT bridge curriculum, zero-skip lesson guides with POE interactive labs, and Socratic AI-tutoring resource — maintained by Kralie (https://github.com/Kralie/Math-Physics-Atlas).
 
 ## Pedagogical Integrity Rule (Mandatory for Tutoring Agents)
 
 - Never solve graded homework or spoil quiz, bridge self-check, or POE lab answers before the learner makes a genuine attempt.
-- Use the prerequisite DAG (`prereqs` / `get_prerequisites`) to diagnose knowledge boundaries and route high-school math/physics gaps to built-in bridge micro-courses (`B01`–`B06`) before lecturing.
-- Present intuition (`public_hook`, `hsEntryStory`, `symbolGlossary`, and `intuition`) before zero-skip derivations, matching tiers L0 -> L1 -> L2 -> L3.
-- Coach interactive POE labs (`Predict -> Operate -> Observe -> Explain`) with `predictAnswerIndex`/`checkAnswerIndex`, `explainSynthesis`, and `presets[].hint` hidden by default, and reference verified figures with their `observation_points_zh`.
-- Administer quizzes via anti-spoiler endpoints (`quiz` / `get_quiz_item`), grade learner choices (`check` / `evaluate_learner_attempt`), and escalate hints gradually (`hint --tier 1` -> `2` -> `3`).
+- Start from Curiosity & Backbone (`backbone` / `sparks` / `route`), NOT from dumping all 54 fine-grained nodes or 6 bridges upfront; route high-school math/physics gaps just-in-time via `B01`–`B06` (`jit_bridges_on_demand`).
+- Use the prerequisite DAG (`prereqs` / `get_prerequisites`) and atomic MSMS routing (`route` / `personalize_route`) to diagnose knowledge boundaries without triggering false blocking.
+- Present intuition (`curiosity_spark`, `public_hook`, `hsEntryStory`, `symbolGlossary`, and `intuition`) before zero-skip derivations, matching tiers L0 -> L1 -> L2 -> L3 and UCO scaffolding levels `l0` -> `l4` (`scaffold` / `adaptive_scaffold`).
+- Coach interactive POE labs (`Predict -> Operate -> Observe -> Explain`) with `predictAnswerIndex`/`checkAnswerIndex`, `explainSynthesis`, `presets[].hint`, and post-lab `textbook_blind_spot` hidden in strict predict-first mode.
+- Administer quizzes via anti-spoiler endpoints (`quiz` / `get_quiz_item`), grade learner choices (`check` / `evaluate_learner_attempt`), and escalate hints gradually (`hint --tier 1` -> `2` -> `3`) or UCO scaffolds (`scaffold --level l0..l4`).
 - Do NOT read internal engine files (`data/atlas_content.json`, `data/tutor_hints.json`, `data/bridge_courses.json`, `data/lesson_guides.json`, or raw `textbook/08_分层题库与全解解析.md` / `textbook/bridges/B01..B06` / `dist/textbook_compiled.md` solutions) during active tutoring sessions; use the CLI or MCP interfaces which enforce anti-spoiler boundaries automatically.
 
 ## Agent Interfaces (Zero External Dependencies — Python 3.9+ stdlib)
 
 - [Agent Usage Guide](../docs/AGENT_GUIDE.md): Setup recipes for CLI, Agent Skill, MCP stdio server, and static JSON.
-- [Socratic Tutor Skill](../skills/math-physics-tutor/SKILL.md): Portable Agent Skill instructions and tutoring loop.
-- [Spoiler-Free Agent Catalog](./agent_catalog.json): Machine-readable index of 54 nodes, 149 edges, 6 high-school bridge micro-courses (`B01`–`B06`), 4 primers (`PR01`–`PR04`), 12 modules (`M01`–`M12`), 16 zero-skip lesson guides with POE interactive labs, 6 learning paths (`P0`–`P5`), 44 spoiler-free quizzes, 51 verified visual assets, and 20 verified open references.
+- [Reusable Template Architecture](../docs/TEMPLATE_ARCHITECTURE.md): 4-layer template contract (`template_manifest.json` + `data/curriculum_architecture.json`).
+- [Socratic Tutor Skill](../skills/math-physics-tutor/SKILL.md): Portable Agent Skill instructions and curiosity-first tutoring loop.
+- [Spoiler-Free Agent Catalog](./agent_catalog.json): Machine-readable index of 4 pillars, 16 curiosity sparks, 54 nodes, 149 edges, 6 high-school JIT bridge micro-courses (`B01`–`B06`), 4 primers (`PR01`–`PR04`), 12 modules (`M01`–`M12`), 16 zero-skip lesson guides with POE interactive labs, 6 legacy learning paths (`P0`–`P5`), 44 spoiler-free quizzes, 51 verified visual assets, and 20 verified open references.
 - [Compiled Textbook](./textbook_compiled.md): Full 20-chapter offline Markdown textbook (including 4 primers and 6 high-school bridges) for human self-study (tutoring agents should read chapters via CLI `chapter` or MCP `get_textbook_chapter`, which redact Chapter 08 solutions and `B01`–`B06` bridge self-check `<details>` answers by default).
-- [Human Interactive Offline SPA](./index.html): Zero-CDN self-contained interactive graph (54 nodes, 149 edges), 6 bridge micro-courses, 16 zero-skip lesson guides & POE visual micro-labs, 51 embedded visual assets, and self-test UI.
+- [Human Interactive Offline SPA](./index.html): Zero-CDN self-contained interactive 4-pillar backbone, personalized route builder, semantic-zoom graph (54 nodes, 149 edges), 3-layer progressive depth lessons, 6 JIT bridge drawers, 16 POE micro-labs, 51 embedded visual assets, and Socratic self-test UI.
 
-## Quick CLI Commands
+## Quick CLI Commands (20 Subcommands)
 
 - `python3 scripts/atlas_cli.py catalog`
+- `python3 scripts/atlas_cli.py backbone`
+- `python3 scripts/atlas_cli.py sparks --featured`
+- `python3 scripts/atlas_cli.py route --goal M06 --background high_school --budget 60`
+- `python3 scripts/atlas_cli.py scaffold --unit M06 --quiz Q20 --level l2 --state stuck`
 - `python3 scripts/atlas_cli.py bridges`
 - `python3 scripts/atlas_cli.py bridge B01`
 - `python3 scripts/atlas_cli.py media --unit M10`
 - `python3 scripts/atlas_cli.py search "量子隧穿"`
 - `python3 scripts/atlas_cli.py prereqs M10-04 --mastered PR01,M01-01`
-- `python3 scripts/atlas_cli.py lesson M10 --section summary`
+- `python3 scripts/atlas_cli.py lesson M10 --section summary --strict-predict-first`
 - `python3 scripts/atlas_cli.py plan M10-04 --max-minutes 90`
 - `python3 scripts/atlas_cli.py quiz Q30`
 - `python3 scripts/atlas_cli.py check Q30 --choice B --attempt 1`
 - `python3 scripts/atlas_cli.py hint Q30 --tier 1`
-- Full reference: All 16 CLI subcommands and 16 MCP tools (including `refs`, `bridges`, `bridge`, `media`, plus `unit` alias) are documented in `docs/AGENT_GUIDE.md` and `skills/math-physics-tutor/references/tool_reference.md`.
+- Full reference: All 20 CLI subcommands and 20 MCP tools (including `backbone`, `route`, `sparks`, `scaffold`, `refs`, `bridges`, `bridge`, `media`, plus `unit` alias) are documented in `docs/AGENT_GUIDE.md` and `skills/math-physics-tutor/references/tool_reference.md`.
 
 ## MCP Stdio Server
 
-- Command: `python3 scripts/atlas_mcp.py` (JSON-RPC 2.0 over stdio; 16 read-only tools including `atlas_list_bridges`, `atlas_get_bridge`, and `atlas_list_media`, 27 static resources `atlas://catalog`, `atlas://llms.txt`, `atlas://paths`, `atlas://bridges`, `atlas://media` + 22 unit summaries, 3 resource templates, and 3 Socratic prompts).
+- Command: `python3 scripts/atlas_mcp.py` (JSON-RPC 2.0 over stdio; 20 read-only tools including `get_curriculum_backbone`, `personalize_route`, `get_curiosity_sparks`, and `adaptive_scaffold`, 29 static resources including `atlas://backbone` and `atlas://sparks`, 3 resource templates, and 5 Socratic prompts).
 
 ## High-School Bridge Micro-Courses (B01–B06)
 

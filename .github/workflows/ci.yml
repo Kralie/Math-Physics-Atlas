@@ -43,6 +43,9 @@ jobs:
       - name: Run zero-dependency agent-interface E2E verification suite (CLI, MCP, Skill, Schemas)
         run: python3 -B -u tests/verify_agent_interfaces.py
 
+      - name: Run zero-dependency manifest-driven template contract & portability suite
+        run: python3 -B -u tests/verify_template_contract.py
+
       - name: Install scientific verification dependencies
         run: |
           python3 -m pip install --upgrade pip
@@ -95,9 +98,10 @@ jobs:
       - name: Verify deterministic build across OS
         run: python -B scripts/build.py --check
 
-      - name: Run zero-dependency agent-interface E2E suite & demo across OS
+      - name: Run zero-dependency agent-interface E2E, template contract & demo across OS
         run: |
           python -B -u tests/verify_agent_interfaces.py
+          python -B -u tests/verify_template_contract.py
           python -B -u examples/05_agent_socratic_tutoring_demo.py
 
       - name: Smoke-test local offline server (scripts/serve.py)

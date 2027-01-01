@@ -218,49 +218,116 @@ def _chapter_sort_key(ch_id: str) -> Tuple[int, str]:
 class AtlasEngine:
     """In-memory read-only Math-Physics Atlas tutoring & curriculum engine."""
 
-    def __init__(self, repo_root: Optional[Path] = None) -> None:
+    def __init__(self, repo_root: Optional[Path] = None, manifest_path: Optional[Path] = None) -> None:
         self.repo_root = (repo_root or Path(__file__).resolve().parent.parent).resolve()
         self.data_dir = self.repo_root / "data"
-        self.textbook_dir = self.repo_root / "textbook"
 
         ver_path = self.repo_root / "VERSION"
         self.version = ver_path.read_text(encoding="utf-8").strip() if ver_path.is_file() else "unknown"
 
-        with (self.data_dir / "atlas_content.json").open("r", encoding="utf-8") as f:
+        # Load optional reusable template manifest (Layer 4 declarative config)
+        m_path = Path(manifest_path) if manifest_path is not None else (self.repo_root / "template_manifest.json")
+        if m_path.is_file():
+            with m_path.open("r", encoding="utf-8") as f:
+                self.manifest: Dict[str, Any] = json.load(f)
+        else:
+            self.manifest = {
+                "templateSchemaVersion": "1.0.0",
+                "domainSlug": "math-physics-atlas",
+                "version": self.version,
+                "taxonomy": {
+                    "domains": list(VALID_DOMAINS),
+                    "domainAliases": {"桥接短课": "bridge"},
+                    "tiers": list(TIER_ORDER.keys()),
+                },
+                "antiSpoilerRules": {"minAttemptsForRevealOnWrong": 3},
+                "agentRuntime": {"serverName": "math-physics-atlas", "skillName": "math-physics-tutor"},
+            }
+
+        tax = self.manifest.get("taxonomy", {})
+        manifest_domains = [str(d).strip().lower() for d in tax.get("domains", list(VALID_DOMAINS)) if str(d).strip()]
+        self.valid_domains: Tuple[str, ...] = tuple(manifest_domains) if manifest_domains else VALID_DOMAINS
+        self.domain_aliases: Dict[str, str] = {
+            str(k).strip().lower(): str(v).strip().lower()
+            for k, v in tax.get("domainAliases", {"桥接短课": "bridge"}).items()
+        }
+        manifest_tiers = [str(t).strip().upper() for t in tax.get("tiers", list(TIER_ORDER.keys())) if str(t).strip()]
+        self.tier_order: Dict[str, int] = (
+            {t: idx for idx, t in enumerate(manifest_tiers)} if manifest_tiers else dict(TIER_ORDER)
+        )
+        self.min_attempts_for_reveal: int = int(
+            self.manifest.get("antiSpoilerRules", {}).get("minAttemptsForRevealOnWrong", 3)
+        )
+        tb_layout = self.manifest.get("textbookLayout", {})
+        tb_root_rel = str(tb_layout.get("rootDir") or "textbook").strip() or "textbook"
+        self.textbook_dir = self.repo_root / tb_root_rel
+        self.chapter_groups: List[Dict[str, Any]] = list(tb_layout.get("chapterGroups", []))
+        pe_cfg = tax.get("prereqEdgeTypes", {})
+        self.prereq_edge_types_core: Set[str] = set(pe_cfg.get("core") or PREREQ_EDGE_TYPES_CORE)
+        # Keep include_primers=False strictly core-only unless custom domain defines non-default edges
+        if "primer_for" in self.prereq_edge_types_core and "prerequisite" in self.prereq_edge_types_core:
+            self.prereq_edge_types_core = {"prerequisite"}
+        self.prereq_edge_types_with_primers: Set[str] = set(
+            pe_cfg.get("withBridges") or PREREQ_EDGE_TYPES_WITH_PRIMERS
+        )
+
+        data_files = self.manifest.get("dataFiles", {})
+        def _data_path(key: str, default_rel: str) -> Path:
+            rel = data_files.get(key) or default_rel
+            return self.repo_root / rel
+
+        with _data_path("content", "data/atlas_content.json").open("r", encoding="utf-8") as f:
             self.content: Dict[str, Any] = json.load(f)
 
-        hints_path = self.data_dir / "tutor_hints.json"
+        hints_path = _data_path("hints", "data/tutor_hints.json")
         if hints_path.is_file():
             with hints_path.open("r", encoding="utf-8") as f:
                 self.hints_doc: Dict[str, Any] = json.load(f)
         else:
             self.hints_doc = {"schemaVersion": "1.0.0", "items": []}
 
-        bridges_path = self.data_dir / "bridge_courses.json"
+        bridges_path = _data_path("bridges", "data/bridge_courses.json")
         if bridges_path.is_file():
             with bridges_path.open("r", encoding="utf-8") as f:
                 self.bridges_doc: Dict[str, Any] = json.load(f)
         else:
             self.bridges_doc = {"schemaVersion": "2.0.0", "bridges": []}
 
-        lesson_guides_path = self.data_dir / "lesson_guides.json"
+        lesson_guides_path = _data_path("lessonGuides", "data/lesson_guides.json")
         if lesson_guides_path.is_file():
             with lesson_guides_path.open("r", encoding="utf-8") as f:
                 self.lesson_guides_doc: Dict[str, Any] = json.load(f)
         else:
             self.lesson_guides_doc = {"schemaVersion": "2.0.0", "unitCount": 0, "units": {}}
 
-        media_path = self.data_dir / "media_manifest.json"
+        media_path = _data_path("mediaManifest", "data/media_manifest.json")
         if media_path.is_file():
             with media_path.open("r", encoding="utf-8") as f:
                 self.media_doc: Dict[str, Any] = json.load(f)
         else:
             self.media_doc = {"schemaVersion": "2.0.0", "count": 0, "totalBytes": 0, "items": []}
 
-        self.nodes: List[Dict[str, str]] = _read_csv(self.data_dir / "knowledge_graph_nodes.csv")
-        self.edges: List[Dict[str, str]] = _read_csv(self.data_dir / "knowledge_graph_edges.csv")
-        self.path_rows: List[Dict[str, str]] = _read_csv(self.data_dir / "learning_paths.csv")
-        self.references: List[Dict[str, str]] = _read_csv(self.data_dir / "verified_references.csv")
+        arch_path = _data_path("curriculumArchitecture", "data/curriculum_architecture.json")
+        if arch_path.is_file():
+            with arch_path.open("r", encoding="utf-8") as f:
+                self.arch_doc: Dict[str, Any] = json.load(f)
+        else:
+            self.arch_doc = {
+                "schemaVersion": "3.0.0",
+                "semanticZoomLevels": [],
+                "canonicalDomains": {"enum": list(self.valid_domains), "legacyAliasMap": dict(self.domain_aliases)},
+                "pillars": [],
+                "unitRegistry": {},
+                "jitBridgeRules": [],
+                "curiositySparks": [],
+                "routeTemplates": [],
+                "transitiveShortcuts": {"count": 0, "totalUniqueDirectedPairs": 0, "edges": []},
+            }
+
+        self.nodes: List[Dict[str, str]] = _read_csv(_data_path("nodes", "data/knowledge_graph_nodes.csv"))
+        self.edges: List[Dict[str, str]] = _read_csv(_data_path("edges", "data/knowledge_graph_edges.csv"))
+        self.path_rows: List[Dict[str, str]] = _read_csv(_data_path("paths", "data/learning_paths.csv"))
+        self.references: List[Dict[str, str]] = _read_csv(_data_path("references", "data/verified_references.csv"))
 
         # Primary lookup indices
         self.node_by_id: Dict[str, Dict[str, str]] = {n["node_id"]: n for n in self.nodes}
@@ -281,6 +348,23 @@ class AtlasEngine:
             h["quiz_id"]: h for h in self.hints_doc.get("items", [])
         }
         self.ref_by_id: Dict[str, Dict[str, str]] = {r["ref_id"]: r for r in self.references}
+
+        # v3 Curriculum Architecture indices (pillars, backbone/branch roles, JIT bridges, curiosity sparks)
+        self.pillars: List[Dict[str, Any]] = list(self.arch_doc.get("pillars", []))
+        self.pillar_by_id: Dict[str, Dict[str, Any]] = {p["pillarId"]: p for p in self.pillars}
+        self.unit_registry: Dict[str, Dict[str, Any]] = dict(self.arch_doc.get("unitRegistry", {}))
+        self.jit_bridge_rules: List[Dict[str, Any]] = list(self.arch_doc.get("jitBridgeRules", []))
+        self.jit_rule_by_bridge: Dict[str, Dict[str, Any]] = {r["bridgeId"]: r for r in self.jit_bridge_rules}
+        self.curiosity_sparks: List[Dict[str, Any]] = list(self.arch_doc.get("curiositySparks", []))
+        self.spark_by_unit: Dict[str, Dict[str, Any]] = {s["unitId"]: s for s in self.curiosity_sparks}
+        self.spark_by_id: Dict[str, Dict[str, Any]] = {s["sparkId"]: s for s in self.curiosity_sparks}
+        self.route_templates: List[Dict[str, Any]] = list(self.arch_doc.get("routeTemplates", []))
+        self.transitive_shortcuts: List[Dict[str, str]] = list(
+            self.arch_doc.get("transitiveShortcuts", {}).get("edges", [])
+        )
+        self.transitive_shortcut_set: Set[Tuple[str, str, str]] = {
+            (e["source_id"], e["target_id"], e["relation_type"]) for e in self.transitive_shortcuts
+        }
 
         # Graph indices
         self.nodes_by_unit: Dict[str, List[str]] = defaultdict(list)
@@ -335,18 +419,33 @@ class AtlasEngine:
         self.chapter_by_id: Dict[str, Dict[str, Any]] = {c["chapter_id"]: c for c in self.chapters}
         self.chapter_by_path: Dict[str, Dict[str, Any]] = {c["path"]: c for c in self.chapters}
 
+    def _canonical_domain(self, raw: Optional[str]) -> str:
+        s = str(raw or "").strip().lower()
+        return self.domain_aliases.get(s, s)
+
     def _load_chapters(self) -> List[Dict[str, Any]]:
-        candidates: List[Path] = []
+        candidates: List[Tuple[Path, Optional[Dict[str, Any]]]] = []
+        seen_paths: Set[Path] = set()
         if self.textbook_dir.is_dir():
-            candidates.extend(sorted(self.textbook_dir.glob("*.md")))
-            primers_dir = self.textbook_dir / "primers"
-            if primers_dir.is_dir():
-                candidates.extend(sorted(primers_dir.glob("*.md")))
-            bridges_dir = self.textbook_dir / "bridges"
-            if bridges_dir.is_dir():
-                candidates.extend(sorted(bridges_dir.glob("*.md")))
+            if self.chapter_groups:
+                for grp in self.chapter_groups:
+                    sub = str(grp.get("subdir") or "").strip().strip("/")
+                    target_dir = (self.textbook_dir / sub) if sub else self.textbook_dir
+                    if target_dir.is_dir():
+                        for p in sorted(target_dir.glob("*.md")):
+                            if p not in seen_paths:
+                                seen_paths.add(p)
+                                candidates.append((p, grp))
+            # Also include standard root / primers / bridges if not yet scanned
+            for extra_sub in ("", "primers", "bridges"):
+                target_dir = (self.textbook_dir / extra_sub) if extra_sub else self.textbook_dir
+                if target_dir.is_dir():
+                    for p in sorted(target_dir.glob("*.md")):
+                        if p not in seen_paths:
+                            seen_paths.add(p)
+                            candidates.append((p, None))
         chapters: List[Dict[str, Any]] = []
-        for path in candidates:
+        for path, grp in candidates:
             rel = path.relative_to(self.repo_root).as_posix()
             ch_id = _chapter_id_from_path(rel)
             text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -360,6 +459,7 @@ class AtlasEngine:
                     "char_count": len(text),
                     "sections": sections,
                     "_text": text,
+                    "_group": grp,
                 }
             )
         chapters.sort(key=lambda c: (_chapter_sort_key(c["chapter_id"]), c["path"]))
@@ -520,6 +620,8 @@ class AtlasEngine:
                 ),
             },
             "counts": {
+                "pillars": len(self.pillars),
+                "curiosity_sparks": len(self.curiosity_sparks),
                 "bridges": len(self.bridge_by_id),
                 "primers": len(self.primer_by_id),
                 "modules": len(self.module_by_id),
@@ -727,15 +829,16 @@ class AtlasEngine:
         else:
             target_types = allowed_types
 
-        dom_filter = domain.strip().lower() if isinstance(domain, str) and domain.strip() else None
-        if dom_filter and dom_filter not in VALID_DOMAINS:
+        dom_raw = domain.strip() if isinstance(domain, str) and domain.strip() else None
+        dom_filter = self._canonical_domain(dom_raw) if dom_raw else None
+        if dom_filter and dom_filter not in self.valid_domains:
             raise AtlasError(
                 "INVALID_DOMAIN",
-                f"Unknown domain {dom_filter!r}; expected one of {list(VALID_DOMAINS)}.",
+                f"Unknown domain {dom_raw!r}; expected one of {list(self.valid_domains)}.",
             )
         tier_filter = tier.strip().upper() if isinstance(tier, str) and tier.strip() else None
-        if tier_filter and tier_filter not in TIER_ORDER:
-            raise AtlasError("INVALID_TIER", f"Unknown tier {tier_filter!r}; expected L0, L1, L2, or L3.")
+        if tier_filter and tier_filter not in self.tier_order:
+            raise AtlasError("INVALID_TIER", f"Unknown tier {tier_filter!r}; expected {list(self.tier_order.keys())}.")
 
         q_lower = q_clean.lower()
         tokens = _tokenize_query(q_clean)
@@ -743,7 +846,7 @@ class AtlasEngine:
 
         if "node" in target_types:
             for n in self.nodes:
-                if dom_filter and n["domain"].lower() != dom_filter:
+                if dom_filter and self._canonical_domain(n["domain"]) != dom_filter:
                     continue
                 if tier_filter and n["tier"].upper() != tier_filter:
                     continue
@@ -758,7 +861,7 @@ class AtlasEngine:
                             "title": n["label_zh"],
                             "title_en": n["label_en"],
                             "module_id": n["module_id"],
-                            "domain": n["domain"],
+                            "domain": self._canonical_domain(n["domain"]),
                             "tier": n["tier"],
                             "snippet": n["one_liner"],
                             "doc_path": n["doc_path"],
@@ -768,7 +871,7 @@ class AtlasEngine:
 
         if "module" in target_types:
             for m in self.content.get("modules", []):
-                if dom_filter and m["domain"].lower() != dom_filter:
+                if dom_filter and self._canonical_domain(m["domain"]) != dom_filter:
                     continue
                 if tier_filter and m["tier"].upper() != tier_filter:
                     continue
@@ -791,7 +894,7 @@ class AtlasEngine:
                             "id": m["id"],
                             "title": m["title"],
                             "title_en": m.get("enTitle", ""),
-                            "domain": m["domain"],
+                            "domain": self._canonical_domain(m["domain"]),
                             "tier": m["tier"],
                             "snippet": m.get("publicHook", ""),
                             "doc_path": m["docPath"],
@@ -801,7 +904,7 @@ class AtlasEngine:
 
         if "primer" in target_types:
             for p in self.content.get("primers", []):
-                if dom_filter and p["domain"].lower() != dom_filter:
+                if dom_filter and self._canonical_domain(p["domain"]) != dom_filter:
                     continue
                 if tier_filter and p["tier"].upper() != tier_filter:
                     continue
@@ -823,7 +926,7 @@ class AtlasEngine:
                             "id": p["id"],
                             "title": p["title"],
                             "title_en": p.get("titleEn", ""),
-                            "domain": p["domain"],
+                            "domain": self._canonical_domain(p["domain"]),
                             "tier": p["tier"],
                             "snippet": p.get("publicHook", ""),
                             "doc_path": p["docPath"],
@@ -833,8 +936,8 @@ class AtlasEngine:
 
         if "bridge" in target_types:
             for b in self.bridges:
-                b_dom = b.get("domain", "桥接短课")
-                if dom_filter and b_dom.lower() != dom_filter:
+                b_dom = self._canonical_domain(b.get("domain", "bridge"))
+                if dom_filter and b_dom != dom_filter:
                     continue
                 if tier_filter and b.get("tier", "L0").upper() != tier_filter:
                     continue
@@ -872,8 +975,8 @@ class AtlasEngine:
         if "quiz" in target_types:
             for q in self.content.get("quizzes", []):
                 unit = self.unit_by_id.get(q["moduleId"], {})
-                q_dom = unit.get("domain", "")
-                if dom_filter and q_dom.lower() != dom_filter:
+                q_dom = self._canonical_domain(unit.get("domain", ""))
+                if dom_filter and q_dom != dom_filter:
                     continue
                 if tier_filter and q["tier"].upper() != tier_filter:
                     continue
@@ -1086,7 +1189,7 @@ class AtlasEngine:
         """Compute transitive prerequisite DAG closure and deterministic topological study order."""
         canonical_target, target_nodes = self._resolve_target_nodes(target_id)
         mastered_set = self._expand_mastered_set(mastered)
-        allowed_rels = PREREQ_EDGE_TYPES_WITH_PRIMERS if include_primers else PREREQ_EDGE_TYPES_CORE
+        allowed_rels = self.prereq_edge_types_with_primers if include_primers else self.prereq_edge_types_core
 
         # Backward BFS over prerequisite edges
         closure: Set[str] = set(target_nodes)
@@ -1405,6 +1508,42 @@ class AtlasEngine:
             )
             if lesson_guide is not None:
                 base["lesson_guide"] = lesson_guide
+
+        reg = self.unit_registry.get(uid)
+        if reg:
+            base["architecture"] = {
+                "pillar_id": reg["pillarId"],
+                "track_role": reg["trackRole"],
+                "backbone_order": reg.get("backboneOrder"),
+                "core_atoms": list(reg.get("coreAtoms", [])),
+                "deepening_atoms": list(reg.get("deepeningAtoms", [])),
+                "direct_bridges": list(reg.get("directBridges", [])),
+                "branch_reason": reg.get("branchReason", ""),
+            }
+
+        spark = self.spark_by_unit.get(uid)
+        if spark:
+            if sec in ("summary", "intuition", "all"):
+                base["curiosity_spark"] = {
+                    "spark_id": spark["sparkId"],
+                    "badge": spark["badge"],
+                    "title": spark["title"],
+                    "paradox": spark["paradox"],
+                    "stakes": list(spark["stakes"]),
+                    "everyday_anchor": spark["everydayAnchor"],
+                    "thinking_method": spark["thinkingMethod"],
+                    "spoiler_safe_blind_spot": spark["spoilerSafeBlindSpot"],
+                    "real_world_lens": (
+                        [
+                            {"domain": item["domain"], "mechanism": "完成本节 POE 预测实验后解锁详细物理与工程机制剖析。"}
+                            for item in spark["realWorldLens"]
+                        ]
+                        if post_lab_redacted
+                        else list(spark["realWorldLens"])
+                    ),
+                }
+            if sec in ("summary", "pitfalls", "all") and not post_lab_redacted:
+                base["textbook_blind_spot"] = dict(spark["textbookBlindSpot"])
         return base
 
     def get_unit(
@@ -1440,16 +1579,49 @@ class AtlasEngine:
                 payload["lesson_guide"] = guide
         return payload
 
+    def _chapter_redaction_rule(self, chap: Dict[str, Any]) -> Tuple[str, Optional[str]]:
+        """Resolve manifest-driven chapter redaction mode ('none'|'details_blocks'|'heading_cut', keyword)."""
+        cid = str(chap["chapter_id"]).upper()
+        grp = chap.get("_group") or {}
+        mode = str(grp.get("redactionMode") or "").strip().lower()
+        if mode == "details_blocks":
+            r_ids = {str(x).upper() for x in grp.get("redactionChapterIds", [])}
+            if not r_ids or cid in r_ids:
+                return ("details_blocks", None)
+        elif mode == "heading_cut":
+            r_ids = {str(x).upper() for x in grp.get("redactionChapterIds", [])}
+            kw = str(grp.get("redactionHeadingKeyword") or "").strip()
+            if (not r_ids or cid in r_ids) and kw:
+                return ("heading_cut", kw)
+        # Check any group declaring explicit redactionChapterIds
+        for g in self.chapter_groups:
+            g_mode = str(g.get("redactionMode") or "").strip().lower()
+            r_ids = {str(x).upper() for x in g.get("redactionChapterIds", [])}
+            if cid in r_ids:
+                if g_mode == "details_blocks":
+                    return ("details_blocks", None)
+                if g_mode == "heading_cut":
+                    kw = str(g.get("redactionHeadingKeyword") or "").strip()
+                    if kw:
+                        return ("heading_cut", kw)
+        # Legacy fallback when manifest has no chapterGroups
+        if not self.chapter_groups:
+            if cid in self.bridge_by_id or cid in {"B01", "B02", "B03", "B04", "B05", "B06"}:
+                return ("details_blocks", None)
+            if cid == "08":
+                return ("heading_cut", "全解解析附录")
+        return ("none", None)
+
     def _visible_chapter_view(
         self, chap: Dict[str, Any], allow_solutions: bool
     ) -> Tuple[List[Dict[str, Any]], str, bool]:
         """Return (visible_sections, visible_text, solutions_redacted) for a chapter."""
         full_text: str = chap["_text"]
-        cid = chap["chapter_id"]
         if allow_solutions:
             return chap["sections"], full_text, False
 
-        if cid in {"B01", "B02", "B03", "B04", "B05", "B06"}:
+        mode, keyword = self._chapter_redaction_rule(chap)
+        if mode == "details_blocks":
             placeholder = (
                 "> [ANTI-SPOILER REDACTED: 自测题答案与分步解析默认隐藏；请引导学习者先独立作答，"
                 "再在尝试后使用 include_solutions=true & learner_attempted=true 或 bridge 工具核对解析。]"
@@ -1461,25 +1633,25 @@ class AtlasEngine:
             visible_sections = _parse_markdown_sections(safe_text)
             return visible_sections, safe_text, True
 
-        if cid != "08":
-            return chap["sections"], full_text, False
+        if mode == "heading_cut" and keyword:
+            kw_low = keyword.lower()
+            appendix_sec = next(
+                (s for s in chap["sections"] if kw_low in s["title"].lower()),
+                None,
+            )
+            if appendix_sec is None:
+                return chap["sections"], full_text, False
+            cut = appendix_sec["start_char"]
+            visible_sections = [s for s in chap["sections"] if s["start_char"] < cut]
+            notice = (
+                f"\n\n> [ANTI-SPOILER REDACTED] 本章「{appendix_sec['title']}」在陪学模式下默认隐藏，以防提前剧透标准答案。"
+                "请先引导学习者独立作答，并使用 `quiz` / `check` / `hint` 阶梯提示接口；"
+                "仅在学习者已完成独立尝试后，通过 `include_solutions=true` 且 `learner_attempted=true` 解锁完整解析。\n"
+            )
+            safe_text = full_text[:cut].rstrip() + notice
+            return visible_sections, safe_text, True
 
-        appendix_sec = next(
-            (s for s in chap["sections"] if "全解解析附录" in s["title"]),
-            None,
-        )
-        if appendix_sec is None:
-            return chap["sections"], full_text, False
-
-        cut = appendix_sec["start_char"]
-        visible_sections = [s for s in chap["sections"] if s["start_char"] < cut]
-        notice = (
-            "\n\n> [ANTI-SPOILER REDACTED] 本章「三、全解解析附录」在陪学模式下默认隐藏，以防提前剧透标准答案。"
-            "请先引导学习者独立作答，并使用 `quiz` / `check` / `hint` 阶梯提示接口；"
-            "仅在学习者已完成独立尝试后，通过 `include_solutions=true` 且 `learner_attempted=true` 解锁完整解析。\n"
-        )
-        safe_text = full_text[:cut].rstrip() + notice
-        return visible_sections, safe_text, True
+        return chap["sections"], full_text, False
 
     def get_chapter(
         self,
@@ -1612,7 +1784,7 @@ class AtlasEngine:
             "next_offset": (offset + len(chunk)) if truncated else None,
             "content": chunk,
         }
-        if chap["chapter_id"] in {"08", "B01", "B02", "B03", "B04", "B05", "B06"} and include_solutions and not learner_attempted:
+        if self._chapter_redaction_rule(chap)[0] != "none" and include_solutions and not learner_attempted:
             res["policy_notice"] = (
                 f"Anti-spoiler guard active: Chapter {chap['chapter_id']} solutions require both "
                 "include_solutions=true and learner_attempted=true after learner engagement."
@@ -2007,6 +2179,936 @@ class AtlasEngine:
         return {"count": len(rows), "module_filter": mod_f, "references": rows}
 
     # ------------------------------------------------------------------
+    # v3 Knowledge Backbone, Personalized MSMS Routing, Sparks & Scaffolding
+    # ------------------------------------------------------------------
+
+    def get_curriculum_backbone(
+        self,
+        pillar_id: Optional[str] = None,
+        include_branches: bool = True,
+        include_bridges: bool = True,
+        include_atoms: bool = False,
+    ) -> Dict[str, Any]:
+        """Return the 4-pillar knowledge backbone, elective branches, JIT bridges, and zoom hierarchy."""
+        pid_filter = _normalize_id(pillar_id) if pillar_id else None
+        if pid_filter and pid_filter not in self.pillar_by_id:
+            raise AtlasError(
+                "PILLAR_NOT_FOUND",
+                f"Unknown pillar ID: {pillar_id!r} (expected {sorted(self.pillar_by_id.keys())}).",
+                {"valid_pillar_ids": sorted(self.pillar_by_id.keys())},
+            )
+
+        selected = [self.pillar_by_id[pid_filter]] if pid_filter else list(self.pillars)
+
+        def _enrich_unit(uid: str) -> Dict[str, Any]:
+            u = self.unit_by_id.get(uid, {})
+            reg = self.unit_registry.get(uid, {})
+            spark = self.spark_by_unit.get(uid)
+            out: Dict[str, Any] = {
+                "unit_id": uid,
+                "title": u.get("title", uid),
+                "tier": u.get("tier", "L1"),
+                "track_role": reg.get("trackRole", "backbone"),
+                "backbone_order": reg.get("backboneOrder"),
+                "spark_minutes": reg.get("sparkMinutes", min(8, int(u.get("readMinutes", 10)))),
+                "read_minutes": reg.get("readMinutes", int(u.get("readMinutes", 15))),
+                "core_atoms": list(reg.get("coreAtoms", self.nodes_by_unit.get(uid, []))),
+                "deepening_atoms": list(reg.get("deepeningAtoms", [])),
+                "direct_bridges": list(reg.get("directBridges", [])),
+                "spark_title": spark["title"] if spark else "",
+                "doc_path": u.get("docPath", ""),
+            }
+            if reg.get("branchReason"):
+                out["branch_reason"] = reg["branchReason"]
+            if include_atoms:
+                atom_ids = list(self.nodes_by_unit.get(uid, []))
+                out["atoms"] = [
+                    {
+                        "node_id": nid,
+                        "label_zh": self.node_by_id[nid]["label_zh"],
+                        "tier": self.node_by_id[nid]["tier"],
+                        "is_core_atom": nid in out["core_atoms"],
+                    }
+                    for nid in atom_ids
+                    if nid in self.node_by_id
+                ]
+            return out
+
+        def _enrich_bridge(bid: str) -> Dict[str, Any]:
+            b = self.bridge_by_id.get(bid, {})
+            rule = self.jit_rule_by_bridge.get(bid, {})
+            return {
+                "bridge_id": bid,
+                "title": b.get("title", bid),
+                "estimated_minutes": rule.get("estimatedMinutes", b.get("readMinutes", 12)),
+                "skill_key": rule.get("skillKey", ""),
+                "self_check_prompt": rule.get("selfCheckPrompt", ""),
+                "trigger_symptom": rule.get("triggerSymptom", ""),
+                "direct_trigger_units": list(rule.get("directTriggerUnits", [])),
+                "doc_path": b.get("docPath", ""),
+            }
+
+        pillars_out: List[Dict[str, Any]] = []
+        for p in selected:
+            pillars_out.append(
+                {
+                    "pillar_id": p["pillarId"],
+                    "order": p["order"],
+                    "title_zh": p["titleZh"],
+                    "title_en": p["titleEn"],
+                    "tagline": p["tagline"],
+                    "big_idea": p["bigIdea"],
+                    "accent_color": p["accentColor"],
+                    "backbone_units": [_enrich_unit(uid) for uid in p.get("backboneUnits", [])],
+                    "branch_units": [_enrich_unit(uid) for uid in p.get("branchUnits", [])] if include_branches else [],
+                    "primary_bridges": [_enrich_bridge(bid) for bid in p.get("primaryBridges", [])] if include_bridges else [],
+                }
+            )
+
+        backbone_count = sum(1 for r in self.unit_registry.values() if r.get("trackRole") == "backbone")
+        branch_count = sum(1 for r in self.unit_registry.values() if r.get("trackRole") == "branch")
+        bridge_count = sum(1 for r in self.unit_registry.values() if r.get("trackRole") == "bridge")
+        return {
+            "schema_version": self.arch_doc.get("schemaVersion", "3.0.0"),
+            "pillar_filter": pid_filter,
+            "pillar_count": len(pillars_out),
+            "summary": {
+                "total_pillars": len(self.pillars),
+                "backbone_units": backbone_count,
+                "branch_units": branch_count,
+                "bridge_units": bridge_count,
+                "total_atoms": len(self.nodes),
+                "total_edges": len(self.edges),
+                "transitive_shortcut_edges": len(self.transitive_shortcuts),
+            },
+            "semantic_zoom_levels": list(self.arch_doc.get("semanticZoomLevels", [])),
+            "pillars": pillars_out,
+        }
+
+    def personalize_route(
+        self,
+        goal_unit_or_node: Optional[str] = None,
+        background: str = "high_school",
+        time_budget_minutes: int = 90,
+        mastered: Optional[Sequence[str]] = None,
+        mode: str = "2h_sprint",
+        pillar_id: Optional[str] = None,
+        include_branches: bool = False,
+    ) -> Dict[str, Any]:
+        """Generate an MSMS cognitive-load-aware personalized route with JIT bridges (zero spoilers)."""
+        valid_bgs = ("high_school", "undergrad_stem", "grad_researcher", "curious_public")
+        bg = str(background or "high_school").strip().lower()
+        if bg not in valid_bgs:
+            raise AtlasError(
+                "INVALID_BACKGROUND",
+                f"Unknown background {background!r}; expected one of {list(valid_bgs)}.",
+            )
+
+        valid_modes = ("15m_spark", "2h_sprint", "full_mastery")
+        m = str(mode or "2h_sprint").strip().lower()
+        if m not in valid_modes:
+            raise AtlasError(
+                "INVALID_MODE",
+                f"Unknown route mode {mode!r}; expected one of {list(valid_modes)}.",
+            )
+
+        budget = _require_int(time_budget_minutes, "time_budget_minutes", 15, 600, "INVALID_BUDGET")
+
+        pid_filter = _normalize_id(pillar_id) if pillar_id else None
+        if pid_filter and pid_filter not in self.pillar_by_id:
+            raise AtlasError(
+                "PILLAR_NOT_FOUND",
+                f"Unknown pillar ID: {pillar_id!r}.",
+                {"valid_pillar_ids": sorted(self.pillar_by_id.keys())},
+            )
+
+        mastered_nodes = self._expand_mastered_set(mastered)
+        mastered_units: Set[str] = set()
+        for uid, nids in self.nodes_by_unit.items():
+            if nids and all(nid in mastered_nodes for nid in nids):
+                mastered_units.add(uid)
+        if mastered:
+            for raw in mastered:
+                norm = _normalize_id(raw)
+                if norm in self.unit_by_id:
+                    mastered_units.add(norm)
+
+        needs_jit_bridges = bg in ("high_school", "curious_public")
+        starting_depth = (
+            "spark" if (m == "15m_spark" or bg in ("high_school", "curious_public"))
+            else ("horizon" if bg == "grad_researcher" and m == "full_mastery" else "rigor")
+        )
+        strict_predict_rec = bg != "grad_researcher"
+
+        def _collect_jit_bridge_card(bid: str, triggered_by: str) -> Dict[str, Any]:
+            b = self.bridge_by_id.get(bid, {})
+            rule = self.jit_rule_by_bridge.get(bid, {})
+            return {
+                "bridge_id": bid,
+                "title": b.get("title", bid),
+                "triggered_by_unit": triggered_by,
+                "estimated_minutes": rule.get("estimatedMinutes", b.get("readMinutes", 12)),
+                "self_check_prompt": rule.get("selfCheckPrompt", ""),
+                "trigger_symptom": rule.get("triggerSymptom", ""),
+                "doc_path": b.get("docPath", ""),
+            }
+
+        def _build_unit_step(
+            uid: str,
+            role: str,
+            focus_atom_ids: List[str],
+            depth_layer: str,
+            est_min: int,
+            why_now: str,
+        ) -> Dict[str, Any]:
+            u = self.unit_by_id[uid]
+            reg = self.unit_registry.get(uid, {})
+            spark = self.spark_by_unit.get(uid)
+            qids: List[str] = []
+            for nid in focus_atom_ids:
+                for qid in self.quizzes_by_node.get(nid, []):
+                    if qid not in qids:
+                        qids.append(qid)
+            if not qids:
+                qids = list(self.quizzes_by_unit.get(uid, [])[:2])
+            return {
+                "unit_id": uid,
+                "title": u.get("title", uid),
+                "pillar_id": reg.get("pillarId", ""),
+                "track_role": reg.get("trackRole", "bridge" if uid in self.bridge_by_id else "backbone"),
+                "step_role": role,
+                "tier": u.get("tier", "L1"),
+                "depth_layer": depth_layer,
+                "estimated_minutes": est_min,
+                "new_concept_count": max(1, len(focus_atom_ids)),
+                "focus_atoms": [
+                    {
+                        "node_id": nid,
+                        "label_zh": self.node_by_id[nid]["label_zh"],
+                        "tier": self.node_by_id[nid]["tier"],
+                    }
+                    for nid in focus_atom_ids
+                    if nid in self.node_by_id
+                ],
+                "spark_title": spark["title"] if spark else u.get("publicHook", ""),
+                "why_now": why_now,
+                "recommended_quizzes": qids[:2],
+                "doc_path": u.get("docPath", ""),
+                "optional_if_familiar": role == "jit_bridge",
+            }
+
+        planned_steps: List[Dict[str, Any]] = []
+        jit_on_demand: List[Dict[str, Any]] = []
+        seen_jit_ids: Set[str] = set()
+        skipped_ids: List[str] = sorted(mastered_nodes)
+        canonical_goal: Optional[str] = None
+        route_rationale: List[str] = []
+
+        if goal_unit_or_node:
+            gid = _normalize_id(goal_unit_or_node)
+            if gid not in self.node_by_id and gid not in self.unit_by_id:
+                raise AtlasError(
+                    "TARGET_NOT_FOUND",
+                    f"Unknown goal unit or concept node ID: {goal_unit_or_node!r}.",
+                    {"valid_unit_ids": sorted(self.unit_by_id.keys())},
+                )
+            canonical_goal = gid
+            target_uid = self.node_by_id[gid]["module_id"] if gid in self.node_by_id else gid
+
+            if m == "15m_spark":
+                reg = self.unit_registry.get(target_uid, {})
+                atoms = [gid] if gid in self.node_by_id else list(reg.get("coreAtoms", self.nodes_by_unit.get(target_uid, [])))[:2]
+                est = min(budget, max(5, int(reg.get("sparkMinutes", 8))))
+                planned_steps.append(
+                    _build_unit_step(
+                        target_uid,
+                        role="target_spark",
+                        focus_atom_ids=atoms,
+                        depth_layer="spark",
+                        est_min=est,
+                        why_now="15 分钟好奇心直通模式：跳过冗长前置清单，先用反直觉现象和交互微实验点亮直觉。",
+                    )
+                )
+                for bid in reg.get("directBridges", []):
+                    if bid not in mastered_units and bid not in seen_jit_ids:
+                        seen_jit_ids.add(bid)
+                        jit_on_demand.append(_collect_jit_bridge_card(bid, target_uid))
+                route_rationale.append(
+                    "15m_spark 模式遵循 IAMEC 好奇心先导原则，将首屏前置负担降为 0，仅在右侧挂载按需桥接抽屉。"
+                )
+            elif m == "2h_sprint":
+                # Atomic MSMS closure over core prerequisite edges (excluding bridge_for upfront dump)
+                if gid in self.node_by_id:
+                    target_atoms = [gid]
+                else:
+                    reg = self.unit_registry.get(gid, {})
+                    if bg in ("high_school", "curious_public") and reg.get("coreAtoms"):
+                        target_atoms = list(reg["coreAtoms"])
+                        if reg.get("deepeningAtoms"):
+                            route_rationale.append(
+                                f"对 {gid} 采用原子级主线切片（核心原子 {', '.join(target_atoms)}），避免进阶原子（{', '.join(reg['deepeningAtoms'])}）的旁支先修产生伪阻塞。"
+                            )
+                    else:
+                        target_atoms = sorted(self.nodes_by_unit.get(gid, []))
+
+                core_rels = {"prerequisite", "primer_for"}
+                closure: Set[str] = set(target_atoms)
+                q_bfs: List[str] = list(target_atoms)
+                sub_edges: List[Dict[str, str]] = []
+                seen_ek: Set[Tuple[str, str, str]] = set()
+                while q_bfs:
+                    cur = q_bfs.pop(0)
+                    for e in self.incoming_edges.get(cur, []):
+                        if e["relation_type"] not in core_rels:
+                            continue
+                        src = e["source_id"]
+                        ek = (src, e["target_id"], e["relation_type"])
+                        if ek not in seen_ek:
+                            seen_ek.add(ek)
+                            sub_edges.append(e)
+                        if src not in closure:
+                            closure.add(src)
+                            q_bfs.append(src)
+
+                # MSMS topological ordering: minimize context switching between units & minimize new concepts
+                indeg: Dict[str, int] = {nid: 0 for nid in closure}
+                adj: Dict[str, List[str]] = defaultdict(list)
+                for e in sub_edges:
+                    if e["source_id"] in closure and e["target_id"] in closure:
+                        adj[e["source_id"]].append(e["target_id"])
+                        indeg[e["target_id"]] += 1
+
+                ready = [nid for nid, d in indeg.items() if d == 0]
+                topo: List[str] = []
+                last_unit: Optional[str] = None
+                while ready:
+                    ready.sort(
+                        key=lambda nid: (
+                            0 if self.node_by_id[nid]["module_id"] == last_unit else 1,
+                            self.tier_order.get(self.node_by_id[nid]["tier"], 99),
+                            self.unit_registry.get(self.node_by_id[nid]["module_id"], {}).get("backboneOrder") or 999,
+                            nid,
+                        )
+                    )
+                    cur = ready.pop(0)
+                    topo.append(cur)
+                    last_unit = self.node_by_id[cur]["module_id"]
+                    for nxt in adj.get(cur, []):
+                        indeg[nxt] -= 1
+                        if indeg[nxt] == 0:
+                            ready.append(nxt)
+
+                target_atom_set = set(target_atoms)
+                skipped_ids = [nid for nid in topo if nid in mastered_nodes and nid not in target_atom_set]
+                active_atoms = [nid for nid in topo if nid not in mastered_nodes or nid in target_atom_set]
+
+                # Group by unit preserving topological appearance
+                unit_seq: List[str] = []
+                unit_atoms_map: Dict[str, List[str]] = defaultdict(list)
+                for nid in active_atoms:
+                    uid = self.node_by_id[nid]["module_id"]
+                    if uid not in unit_atoms_map:
+                        unit_seq.append(uid)
+                    unit_atoms_map[uid].append(nid)
+
+                inserted_bridges: Set[str] = set()
+                for uid in unit_seq:
+                    reg = self.unit_registry.get(uid, {})
+                    # Collect direct JIT bridges just-in-time before the triggering unit
+                    for bid in reg.get("directBridges", []):
+                        if bid in mastered_units:
+                            continue
+                        if bid not in seen_jit_ids:
+                            seen_jit_ids.add(bid)
+                            jit_on_demand.append(_collect_jit_bridge_card(bid, uid))
+                        if needs_jit_bridges and bid not in inserted_bridges and uid != unit_seq[0]:
+                            # Insert inline JIT bridge right before its triggering unit (never front-load wall at step 1 unless target itself needs it)
+                            inserted_bridges.add(bid)
+                            b_atoms = list(self.nodes_by_unit.get(bid, []))
+                            b_min = self.jit_rule_by_bridge.get(bid, {}).get("estimatedMinutes", 12)
+                            planned_steps.append(
+                                _build_unit_step(
+                                    bid,
+                                    role="jit_bridge",
+                                    focus_atom_ids=b_atoms,
+                                    depth_layer="spark",
+                                    est_min=b_min,
+                                    why_now=f"即时微桥接（可跳过）：即将进入 {uid}，若对「{self.jit_rule_by_bridge.get(bid, {}).get('labelZh', bid)}」略感生疏，花 {b_min} 分钟补齐再继续。",
+                                )
+                            )
+                        elif needs_jit_bridges and bid not in inserted_bridges and len(unit_seq) == 1:
+                            # Single-unit target: keep JIT bridge in jit_bridges_on_demand so learner starts with Curiosity Spark immediately!
+                            pass
+
+                    u = self.unit_by_id[uid]
+                    total_u_nodes = max(len(self.nodes_by_unit.get(uid, [])), 1)
+                    sel_atoms = unit_atoms_map[uid]
+                    frac = len(sel_atoms) / total_u_nodes
+                    est_min = max(8, int(math.ceil(u.get("readMinutes", 15) * frac)))
+                    is_target_unit = uid == target_uid
+                    step_depth = "spark" if (bg in ("high_school", "curious_public") and not is_target_unit) else starting_depth
+                    planned_steps.append(
+                        _build_unit_step(
+                            uid,
+                            role="target" if is_target_unit else "prerequisite",
+                            focus_atom_ids=sel_atoms,
+                            depth_layer=step_depth,
+                            est_min=est_min,
+                            why_now=(
+                                f"冲刺目标单元：聚焦 {', '.join(sel_atoms)}，建议先做 POE 预测再展开推导。"
+                                if is_target_unit
+                                else f"到达 {canonical_goal} 所需的最小前置支架（仅需 {len(sel_atoms)}/{total_u_nodes} 个原子）。"
+                            ),
+                        )
+                    )
+                route_rationale.append(
+                    "2h_sprint 模式基于原子级 MSMS 最小先修闭包生成，剔除了 6 门前置桥接的开篇堆砌，改为在卡点单元前按需挂载 JIT 桥接。"
+                )
+            else:
+                # full_mastery with goal: follow backbone sequence up to target_uid (plus target if it is a branch)
+                backbone_ordered = sorted(
+                    [uid for uid, r in self.unit_registry.items() if r.get("trackRole") == "backbone"],
+                    key=lambda uid: int(self.unit_registry[uid].get("backboneOrder") or 999),
+                )
+                target_reg = self.unit_registry.get(target_uid, {})
+                cutoff = target_reg.get("backboneOrder")
+                seq_units: List[str] = []
+                if cutoff is not None:
+                    seq_units = [u for u in backbone_ordered if int(self.unit_registry[u]["backboneOrder"]) <= int(cutoff)]
+                else:
+                    # Target is a branch or bridge: include its pillar's earlier backbone + target
+                    t_pillar = target_reg.get("pillarId", "PL1")
+                    p_order = self.pillar_by_id.get(t_pillar, {}).get("order", 4)
+                    for p in self.pillars:
+                        if p["order"] <= p_order:
+                            seq_units.extend(p.get("backboneUnits", []))
+                    if target_uid not in seq_units:
+                        seq_units.append(target_uid)
+
+                inserted_bridges: Set[str] = set()
+                for uid in seq_units:
+                    if uid in mastered_units and uid != target_uid:
+                        continue
+                    reg = self.unit_registry.get(uid, {})
+                    for bid in reg.get("directBridges", []):
+                        if bid not in mastered_units and bid not in seen_jit_ids:
+                            seen_jit_ids.add(bid)
+                            jit_on_demand.append(_collect_jit_bridge_card(bid, uid))
+                        if needs_jit_bridges and bid not in mastered_units and bid not in inserted_bridges:
+                            inserted_bridges.add(bid)
+                            b_min = self.jit_rule_by_bridge.get(bid, {}).get("estimatedMinutes", 12)
+                            planned_steps.append(
+                                _build_unit_step(
+                                    bid,
+                                    role="jit_bridge",
+                                    focus_atom_ids=list(self.nodes_by_unit.get(bid, [])),
+                                    depth_layer="spark",
+                                    est_min=b_min,
+                                    why_now=f"进入 {uid} 前的按需高中微桥接（熟悉即可一键跳过）。",
+                                )
+                            )
+                    planned_steps.append(
+                        _build_unit_step(
+                            uid,
+                            role="target" if uid == target_uid else "backbone",
+                            focus_atom_ids=list(self.nodes_by_unit.get(uid, [])),
+                            depth_layer=starting_depth,
+                            est_min=int(self.unit_by_id[uid].get("readMinutes", 15)),
+                            why_now="系统深耕主脊单元：按四大支柱顺序稳步建立完整数理骨架。",
+                        )
+                    )
+                route_rationale.append("full_mastery 模式沿 11 单元知识主干系统推进，并仅在需要处插入即时桥接。")
+        else:
+            # No specific goal: build from sparks (15m_spark) or 4-pillar backbone
+            if m == "15m_spark":
+                sparks_pool = [
+                    s for s in self.curiosity_sparks
+                    if (not pid_filter or s["pillarId"] == pid_filter)
+                    and s["unitId"] not in mastered_units
+                ]
+                sparks_pool.sort(key=lambda s: (0 if s.get("featuredHome") else 1, self.unit_registry.get(s["unitId"], {}).get("backboneOrder") or 99))
+                for sp in sparks_pool[:6]:
+                    uid = sp["unitId"]
+                    reg = self.unit_registry.get(uid, {})
+                    est = int(reg.get("sparkMinutes", 6))
+                    planned_steps.append(
+                        _build_unit_step(
+                            uid,
+                            role="curiosity_spark",
+                            focus_atom_ids=list(reg.get("coreAtoms", self.nodes_by_unit.get(uid, [])))[:2],
+                            depth_layer="spark",
+                            est_min=est,
+                            why_now=f"好奇心火花入口（{sp['badge']}）：{sp['title']}",
+                        )
+                    )
+                route_rationale.append("精选高好奇心、低门槛引子，帮助学习者在 15 分钟内建立正反馈并自主挑选主线。")
+            else:
+                target_pillars = [self.pillar_by_id[pid_filter]] if pid_filter else list(self.pillars)
+                want_branches = bool(include_branches or bg == "grad_researcher")
+                inserted_bridges: Set[str] = set()
+                for p in target_pillars:
+                    p_units = list(p.get("backboneUnits", []))
+                    if want_branches:
+                        p_units.extend(p.get("branchUnits", []))
+                    for uid in p_units:
+                        if uid in mastered_units:
+                            continue
+                        reg = self.unit_registry.get(uid, {})
+                        for bid in reg.get("directBridges", []):
+                            if bid not in mastered_units and bid not in seen_jit_ids:
+                                seen_jit_ids.add(bid)
+                                jit_on_demand.append(_collect_jit_bridge_card(bid, uid))
+                            if needs_jit_bridges and bid not in mastered_units and bid not in inserted_bridges and len(planned_steps) > 0:
+                                inserted_bridges.add(bid)
+                                b_min = self.jit_rule_by_bridge.get(bid, {}).get("estimatedMinutes", 12)
+                                planned_steps.append(
+                                    _build_unit_step(
+                                        bid,
+                                        role="jit_bridge",
+                                        focus_atom_ids=list(self.nodes_by_unit.get(bid, [])),
+                                        depth_layer="spark",
+                                        est_min=b_min,
+                                        why_now=f"进入 {uid} 前的按需微桥接（若已掌握可直接跳过）。",
+                                    )
+                                )
+                        is_br = reg.get("trackRole") == "branch"
+                        planned_steps.append(
+                            _build_unit_step(
+                                uid,
+                                role="branch" if is_br else "backbone",
+                                focus_atom_ids=list(reg.get("coreAtoms", self.nodes_by_unit.get(uid, []))) if m == "2h_sprint" else list(self.nodes_by_unit.get(uid, [])),
+                                depth_layer=starting_depth,
+                                est_min=int(reg.get("sparkMinutes", 10)) if (m == "2h_sprint" and not is_br and bg == "curious_public") else int(self.unit_by_id[uid].get("readMinutes", 15)),
+                                why_now=(
+                                    f"进阶分支（{reg.get('branchReason', '选修深化')}）"
+                                    if is_br
+                                    else f"支柱 {p['pillarId']}（{p['titleZh']}）核心主脊单元。"
+                                ),
+                            )
+                        )
+                route_rationale.append(
+                    f"沿{'指定支柱 ' + pid_filter if pid_filter else '四大知识主干'}按认知负荷最优顺序编排，默认折叠进阶分支与前置桥接。"
+                )
+
+        # Split into current_session (within budget, always >= 1 step if available) and deferred_steps
+        current_session: List[Dict[str, Any]] = []
+        deferred_steps: List[Dict[str, Any]] = []
+        used_minutes = 0
+        for st in planned_steps:
+            if not current_session or (used_minutes + st["estimated_minutes"] <= budget):
+                current_session.append(st)
+                used_minutes += st["estimated_minutes"]
+            else:
+                deferred_steps.append(st)
+
+        # Count upfront consecutive bridges at the start of current_session
+        upfront_bridges = 0
+        for st in current_session:
+            if st["step_role"] == "jit_bridge":
+                upfront_bridges += 1
+            else:
+                break
+
+        max_new_concepts = max((st["new_concept_count"] for st in current_session), default=0)
+        return {
+            "mode": m,
+            "background": bg,
+            "goal": canonical_goal,
+            "pillar_id": pid_filter,
+            "include_branches": bool(include_branches or bg == "grad_researcher"),
+            "time_budget_minutes": budget,
+            "session_estimated_minutes": used_minutes,
+            "total_estimated_minutes": sum(st["estimated_minutes"] for st in planned_steps),
+            "starting_depth_layer": starting_depth,
+            "recommended_strict_predict_mode": strict_predict_rec,
+            "skipped_mastered_ids": skipped_ids,
+            "cognitive_load_profile": {
+                "new_concepts_per_step_max": max_new_concepts,
+                "upfront_bridge_count": upfront_bridges,
+                "jit_bridge_count": len(jit_on_demand),
+                "current_session_steps": len(current_session),
+                "deferred_step_count": len(deferred_steps),
+            },
+            "route_rationale": route_rationale,
+            "current_session": current_session,
+            "deferred_steps": deferred_steps,
+            "jit_bridges_on_demand": jit_on_demand,
+            "answers_revealed": False,
+        }
+
+    def get_curiosity_sparks(
+        self,
+        unit_id: Optional[str] = None,
+        pillar_id: Optional[str] = None,
+        featured_only: bool = False,
+        limit: int = 16,
+    ) -> Dict[str, Any]:
+        """Return strictly spoiler-free curiosity spark cards (paradox, stakes, thinking method, everyday anchor)."""
+        limit = _require_int(limit, "limit", 1, 50, "INVALID_LIMIT")
+        uid_f = _normalize_id(unit_id) if unit_id else None
+        if uid_f and uid_f not in self.unit_by_id:
+            raise AtlasError("UNIT_NOT_FOUND", f"Unknown unit ID: {unit_id!r}.")
+        pid_f = _normalize_id(pillar_id) if pillar_id else None
+        if pid_f and pid_f not in self.pillar_by_id:
+            raise AtlasError("PILLAR_NOT_FOUND", f"Unknown pillar ID: {pillar_id!r}.")
+
+        out: List[Dict[str, Any]] = []
+        for sp in self.curiosity_sparks:
+            if uid_f and sp["unitId"] != uid_f:
+                continue
+            if pid_f and sp["pillarId"] != pid_f:
+                continue
+            if featured_only and not sp.get("featuredHome"):
+                continue
+            uid = sp["unitId"]
+            u = self.unit_by_id.get(uid, {})
+            reg = self.unit_registry.get(uid, {})
+            # Anti-spoiler: intentionally omit textbookBlindSpot (contains post-lab numerical values)
+            out.append(
+                {
+                    "spark_id": sp["sparkId"],
+                    "unit_id": uid,
+                    "unit_title": u.get("title", uid),
+                    "pillar_id": sp["pillarId"],
+                    "tier": u.get("tier", "L1"),
+                    "track_role": reg.get("trackRole", "backbone"),
+                    "spark_minutes": reg.get("sparkMinutes", 6),
+                    "read_minutes": reg.get("readMinutes", int(u.get("readMinutes", 15))),
+                    "featured_home": bool(sp.get("featuredHome")),
+                    "badge": sp["badge"],
+                    "title": sp["title"],
+                    "paradox": sp["paradox"],
+                    "stakes": list(sp["stakes"]),
+                    "everyday_anchor": sp["everydayAnchor"],
+                    "thinking_method": sp["thinkingMethod"],
+                    "spoiler_safe_blind_spot": sp["spoilerSafeBlindSpot"],
+                    "real_world_lens": [
+                        {"domain": item["domain"], "mechanism": "完成本节 POE 预测实验后解锁详细物理与工程机制剖析。"}
+                        for item in sp["realWorldLens"]
+                    ],
+                    "linked_node_ids": list(sp["linkedNodeIds"]),
+                }
+            )
+            if len(out) >= limit:
+                break
+
+        return {
+            "count": len(out),
+            "featured_only": bool(featured_only),
+            "filters": {"unit_id": uid_f, "pillar_id": pid_f},
+            "answers_revealed": False,
+            "sparks": out,
+        }
+
+    def adaptive_scaffold(
+        self,
+        unit_id: Optional[str] = None,
+        quiz_id: Optional[str] = None,
+        level: str = "l1",
+        learner_state: str = "neutral",
+        learner_choice: Optional[str] = None,
+        attempt_count: int = 1,
+    ) -> Dict[str, Any]:
+        """Provide UCO 5-level adaptive scaffolding (l0..l4) + affective support without spoiling quiz answers."""
+        valid_levels = ("l0", "l1", "l2", "l3", "l4")
+        lvl = str(level or "l1").strip().lower()
+        if lvl not in valid_levels:
+            raise AtlasError(
+                "INVALID_SCAFFOLD_LEVEL",
+                f"Unknown scaffold level {level!r}; expected one of {list(valid_levels)}.",
+            )
+        valid_states = ("curious", "neutral", "stuck", "frustrated", "confident")
+        state = str(learner_state or "neutral").strip().lower()
+        if state not in valid_states:
+            raise AtlasError(
+                "INVALID_LEARNER_STATE",
+                f"Unknown learner_state {learner_state!r}; expected one of {list(valid_states)}.",
+            )
+        attempt_count = _require_int(attempt_count, "attempt_count", 1, 1000, "INVALID_ATTEMPT_COUNT")
+
+        if not unit_id and not quiz_id:
+            raise AtlasError("INVALID_ARGUMENT", "adaptive_scaffold requires at least 'unit_id' or 'quiz_id'.")
+
+        qid: Optional[str] = None
+        q_obj: Optional[Dict[str, Any]] = None
+        hint_meta: Dict[str, Any] = {}
+        if quiz_id:
+            qid = _normalize_id(quiz_id)
+            if qid not in self.quiz_by_id:
+                raise AtlasError("QUIZ_NOT_FOUND", f"Unknown quiz_id: {quiz_id!r}.")
+            q_obj = self.quiz_by_id[qid]
+            hint_meta = self.hint_by_quiz.get(qid, {})
+
+        uid = _normalize_id(unit_id) if unit_id else (q_obj["moduleId"] if q_obj else "")
+        if uid not in self.unit_by_id:
+            raise AtlasError("UNIT_NOT_FOUND", f"Unknown unit_id: {uid!r}.")
+        if q_obj is not None and unit_id and uid != q_obj["moduleId"]:
+            raise AtlasError(
+                "UNIT_QUIZ_MISMATCH",
+                f"Quiz {qid} belongs to unit {q_obj['moduleId']}, not {uid}.",
+                {"quiz_id": qid, "expected_unit_id": q_obj["moduleId"], "provided_unit_id": uid},
+            )
+
+        u = self.unit_by_id[uid]
+        reg = self.unit_registry.get(uid, {})
+        spark = self.spark_by_unit.get(uid)
+        guide = self.lesson_guides_by_id.get(uid, {})
+
+        # Affective policy (SDT autonomy + competence + zero-shame escape hatch)
+        affective_map = {
+            "frustrated": {
+                "tone": "warm_deescalating",
+                "encouragement_zh": "卡壳是概念重构的正常信号，不是能力不足——我们先把公式放一边，退回直观画面或 10 分钟微桥接，一步步来。",
+                "cognitive_chunk_cap": 1,
+                "suggest_escape_hatch": True,
+                "recommended_next_level": "l2" if lvl in ("l0", "l1") else lvl,
+            },
+            "stuck": {
+                "tone": "supportive_structured",
+                "encouragement_zh": "你已经走到了关键转折点；我们把问题拆成一个极小的直觉检查，先确认前提符号再推进。",
+                "cognitive_chunk_cap": 2,
+                "suggest_escape_hatch": True,
+                "recommended_next_level": "l2" if lvl == "l0" else ("l3" if lvl == "l2" else lvl),
+            },
+            "curious": {
+                "tone": "exploratory_playful",
+                "encouragement_zh": "很好的探索欲！先大胆写下你的直觉预测，再动手拨参数看自然规律是否和直觉一致。",
+                "cognitive_chunk_cap": 3,
+                "suggest_escape_hatch": False,
+                "recommended_next_level": "l0",
+            },
+            "confident": {
+                "tone": "challenging_transfer",
+                "encouragement_zh": "基础已经很稳了！试试把这个规律迁移到真实工程边界或反例条件下，看看哪里会失效。",
+                "cognitive_chunk_cap": 3,
+                "suggest_escape_hatch": False,
+                "recommended_next_level": "l0",
+            },
+            "neutral": {
+                "tone": "calm_socratic",
+                "encouragement_zh": "保持自己的节奏，先抓住物理/几何画面，再核对代数步骤。",
+                "cognitive_chunk_cap": 2,
+                "suggest_escape_hatch": False,
+                "recommended_next_level": lvl,
+            },
+        }
+        affective_policy = dict(affective_map[state])
+
+        # Direct JIT bridge escape hatch for this unit
+        escape_hatches: List[Dict[str, Any]] = []
+        for bid in reg.get("directBridges", []):
+            b = self.bridge_by_id.get(bid, {})
+            rule = self.jit_rule_by_bridge.get(bid, {})
+            escape_hatches.append(
+                {
+                    "bridge_id": bid,
+                    "title": b.get("title", bid),
+                    "estimated_minutes": rule.get("estimatedMinutes", b.get("readMinutes", 12)),
+                    "self_check_prompt": rule.get("selfCheckPrompt", ""),
+                    "trigger_symptom": rule.get("triggerSymptom", ""),
+                }
+            )
+
+        # Optional distractor feedback without acting as answer oracle
+        distractor_feedback: Optional[Dict[str, Any]] = None
+        choice_note: Optional[str] = None
+        if q_obj and learner_choice is not None and str(learner_choice).strip() != "":
+            c_idx = _normalize_choice(learner_choice)
+            c_letter = OPTION_LETTERS[c_idx]
+            if c_idx == int(q_obj["answerIndex"]):
+                choice_note = (
+                    "脚手架接口不直接公布或确认正确答案；请先请学习者说明推理过程，再调用 evaluate_learner_attempt 正式判题。"
+                )
+            else:
+                dmap = hint_meta.get("distractor_misconceptions", {}).get(c_letter, {})
+                if dmap:
+                    distractor_feedback = {
+                        "chosen_letter": c_letter,
+                        "misconception": dmap["misconception"],
+                        "socratic_probe": dmap["socratic_probe"],
+                        "review_node": dmap["review_node"],
+                    }
+
+        level_labels = {
+            "l0": ("Metacognitive Prompt", "元认知自查"),
+            "l1": ("Strategic Guidance", "策略方向引导"),
+            "l2": ("Conceptual Scaffolding", "概念与符号支架"),
+            "l3": ("Procedural Breakdown", "步骤拆解与前置回溯"),
+            "l4": ("Worked Analog Demonstration", "同类例题示范（严防直接剧透原题答案）"),
+        }
+        lvl_en, lvl_zh = level_labels[lvl]
+
+        scaffold_payload: Dict[str, Any] = {
+            "level": lvl,
+            "level_name_en": lvl_en,
+            "level_name_zh": lvl_zh,
+            "prompt_zh": "",
+            "key_check_questions": [],
+        }
+
+        if lvl == "l0":
+            tm = spark["thinkingMethod"] if spark else "先查定义与极端情形，再看量纲与边界条件。"
+            scaffold_payload["prompt_zh"] = f"先不急着算：回想本单元的科学家思考法——{tm} 你目前卡在“读懂题意/符号”“选模型”还是“代数变形”哪一环？"
+            scaffold_payload["key_check_questions"] = [
+                "如果把关键参数推向 0 或无穷大，你的直觉预测结果会怎样变化？",
+                "这道题里最让你拿不准的符号或物理量是哪一个？",
+            ]
+        elif lvl == "l1":
+            if qid and hint_meta.get("hints"):
+                h1 = next((h for h in hint_meta["hints"] if h["tier"] == 1), hint_meta["hints"][0])
+                scaffold_payload["prompt_zh"] = h1["prompt"]
+                scaffold_payload["source_hint_tier"] = 1
+            else:
+                steps = guide.get("ladderSteps", [])
+                step0 = steps[0] if steps else {}
+                scaffold_payload["prompt_zh"] = (
+                    f"先抓住主线入口：{step0.get('title', u.get('title', uid))} —— "
+                    f"{step0.get('takeaway', u.get('publicHook', '先观察直观几何与物理含义。'))}"
+                )
+            glossary_preview = [
+                {"symbol": g.get("symbol", ""), "name": g.get("name", ""), "plain_meaning": g.get("plainMeaning", "")}
+                for g in guide.get("symbolGlossary", [])[:3]
+            ]
+            if glossary_preview:
+                scaffold_payload["symbol_focus"] = glossary_preview
+            scaffold_payload["key_check_questions"] = ["你打算先用哪一条核心关系或守恒/对称判据作为起点？"]
+        elif lvl == "l2":
+            if qid and hint_meta.get("hints"):
+                h2 = next((h for h in hint_meta["hints"] if h["tier"] == 2), hint_meta["hints"][-1])
+                scaffold_payload["prompt_zh"] = h2["prompt"]
+                scaffold_payload["source_hint_tier"] = 2
+            else:
+                scaffold_payload["prompt_zh"] = (
+                    u.get("intuition", "")
+                    or (spark["paradox"] if spark else "请先对照定义与几何图像确认前提条件。")
+                )
+            if spark:
+                scaffold_payload["spoiler_safe_blind_spot"] = spark["spoilerSafeBlindSpot"]
+            scaffold_payload["key_check_questions"] = ["该公式或结论成立的前提条件（如线性、独立、边界光滑）在这里是否满足？"]
+        elif lvl == "l3":
+            if qid and hint_meta.get("hints"):
+                h3 = next((h for h in hint_meta["hints"] if h["tier"] == 3), hint_meta["hints"][-1])
+                scaffold_payload["prompt_zh"] = h3["prompt"]
+                scaffold_payload["source_hint_tier"] = 3
+            else:
+                scaffold_payload["prompt_zh"] = "将任务拆成 3 小步：1) 列出已知量与单位；2) 写出控制关系；3) 代入简单特例做自检。"
+            rem_ids = list(hint_meta.get("remediation_nodes", [])) if qid else list(reg.get("coreAtoms", [])[:2])
+            if distractor_feedback and distractor_feedback["review_node"] not in rem_ids:
+                rem_ids.insert(0, distractor_feedback["review_node"])
+            scaffold_payload["remediation_nodes"] = [
+                {
+                    "node_id": nid,
+                    "label_zh": self.node_by_id[nid]["label_zh"],
+                    "tier": self.node_by_id[nid]["tier"],
+                    "one_liner": self.node_by_id[nid]["one_liner"],
+                }
+                for nid in rem_ids
+                if nid in self.node_by_id
+            ]
+            scaffold_payload["key_check_questions"] = ["完成前置概念核对后，请写出你重新计算的第一步表达式。"]
+        else:
+            # l4: Worked Analog Demonstration — strictly isolated from target quiz answers!
+            worked_analog: Optional[Dict[str, Any]] = None
+            candidate_examples: List[Dict[str, Any]] = []
+            candidate_examples.extend(guide.get("workedExamples", []))
+            if uid in self.bridge_by_id:
+                candidate_examples.extend(self.bridge_by_id[uid].get("workedExamples", []))
+            for bid in reg.get("directBridges", []):
+                candidate_examples.extend(self.bridge_by_id.get(bid, {}).get("workedExamples", []))
+
+            def _overlaps_target_quiz(ex_obj: Dict[str, Any]) -> bool:
+                if q_obj is None:
+                    return False
+                ex_blob = " ".join(
+                    [
+                        str(ex_obj.get("title", "")),
+                        str(ex_obj.get("problem", "")),
+                        " ".join(str(s) for s in (ex_obj.get("steps", []) if isinstance(ex_obj.get("steps"), list) else [])[:4]),
+                        str(ex_obj.get("takeaway", "")),
+                    ]
+                )
+                ex_low = ex_blob.lower()
+                ans_text = str(q_obj["options"][int(q_obj["answerIndex"])])
+                other_text = " ".join(
+                    str(opt) for i, opt in enumerate(q_obj["options"]) if i != int(q_obj["answerIndex"])
+                ).lower()
+                stem_text = str(q_obj.get("question", "")) + " " + ans_text
+                # 1) Any distinctive numeric/percent/fraction token in the correct option
+                num_re = re.compile(r"\d+\.\d+%?|\d+%|\d+/\d+|√\d+|1/√2|0\.707\d*")
+                ans_nums = {m.group(0).lower() for m in num_re.finditer(ans_text)}
+                ex_nums = {m.group(0).lower() for m in num_re.finditer(ex_blob)}
+                for tok in ans_nums:
+                    if tok in ex_nums or tok in ex_low:
+                        return True
+                # 2) Shared stem+answer multi-digit / percent numbers (>=2 shared numbers implies same problem)
+                stem_nums = {m.group(0).lower() for m in re.finditer(r"\d+(?:\.\d+)?%?", stem_text) if len(m.group(0)) >= 2}
+                shared_stem_nums = {t for t in stem_nums if t in ex_low}
+                if len(shared_stem_nums) >= 2:
+                    return True
+                # 3) Distinctive formulas/phrases appearing uniquely in the correct option
+                formula_re = re.compile(r"[ωζσλκρΔ][^，。；、\s]{3,18}")
+                for m in formula_re.finditer(ans_text):
+                    frag = m.group(0).strip().lower()
+                    if len(frag) >= 5 and frag not in other_text and frag in ex_low:
+                        return True
+                # 4) Exact 8+ char Chinese/formula clause unique to correct option
+                for clause in re.split(r"[，。；：、（）()\s]+", ans_text):
+                    cl = clause.strip().lower()
+                    if len(cl) >= 8 and cl not in other_text and cl in ex_low:
+                        return True
+                return False
+
+            safe_ex = next((ex for ex in candidate_examples if not _overlaps_target_quiz(ex)), None)
+            if safe_ex is not None:
+                worked_analog = {
+                    "title": safe_ex.get("title", "同类例题示范"),
+                    "problem": safe_ex.get("problem", ""),
+                    "steps": list(safe_ex.get("steps", []))[:4] if isinstance(safe_ex.get("steps"), list) else [],
+                    "method_takeaway": safe_ex.get("takeaway", safe_ex.get("sanityCheck", "观察每一步如何先定前提、再算数值、最后做边界自检。")),
+                }
+            else:
+                tm = spark["thinkingMethod"] if spark else "先界定物理/数学前提，再建立控制方程，最后做量纲与极限自检。"
+                worked_analog = {
+                    "title": f"{uid} 结构化同类解题示范骨架（参数脱敏，严防剧透原题）",
+                    "problem": f"假设我们面对与 {uid} 同一物理机制、但输入参数改为一般符号 [A, B] 的平行问题，需要判断输出量的定性或定量行为。",
+                    "steps": [
+                        "步骤 1（前提核查）：写明定义域、对称性、独立性或线性/边界条件，排除违背前提的选项。",
+                        "步骤 2（符号建模）：仅用一般符号 [A, B] 写出控制方程或比值关系，暂不代入原题具体数值。",
+                        "步骤 3（极端情形检验）：令关键无量纲参数趋于 0 或极大值，检验关系式的变化方向是否符合物理直觉。",
+                        "步骤 4（迁移回原题）：将原题中的具体数值代入你在步骤 2 推导出的关系式，独立算出并核对结论。",
+                    ],
+                    "method_takeaway": f"迁移口诀：{tm}",
+                }
+            scaffold_payload["prompt_zh"] = (
+                "先看一道同单元的平行示范例题（不是原题答案），照着它的拆解节奏，再回到你的原题尝试下一步："
+                if qid
+                else "以下提供本单元的一道同类示范例题，你可以模仿其中的分步推理方式："
+            )
+            scaffold_payload["worked_analog"] = worked_analog
+            scaffold_payload["key_check_questions"] = ["对比示范例题与你的题目，哪一步的建模思路可以直接迁移过去？"]
+
+        out: Dict[str, Any] = {
+            "unit_id": uid,
+            "unit_title": u.get("title", uid),
+            "quiz_id": qid,
+            "attempt_count": attempt_count,
+            "learner_state": state,
+            "answer_revealed": False,
+            "anti_spoiler_policy": (
+                "adaptive_scaffold never reveals target quiz answers (even at l4); "
+                "l4 supplies a same-unit worked analog, and formal grading/reveal requires evaluate_learner_attempt."
+            ),
+            "affective_policy": affective_policy,
+            "scaffold": scaffold_payload,
+            "jit_bridge_escape_hatch": escape_hatches,
+        }
+        if distractor_feedback:
+            out["distractor_feedback"] = distractor_feedback
+        if choice_note:
+            out["hint_choice_note"] = choice_note
+        return out
+
+    # ------------------------------------------------------------------
     # Deterministic Machine-Readable Dist Artifact Builders
     # ------------------------------------------------------------------
 
@@ -2015,6 +3117,31 @@ class AtlasEngine:
         catalog = self.get_catalog()
         return {
             **catalog,
+            "template_manifest": {
+                "template_schema_version": self.manifest.get("templateSchemaVersion", "1.0.0"),
+                "domain_slug": self.manifest.get("domainSlug", "math-physics-atlas"),
+                "server_name": self.manifest.get("agentRuntime", {}).get("serverName", "math-physics-atlas"),
+                "canonical_domains": list(self.valid_domains),
+            },
+            "curriculum_architecture": {
+                "schema_version": self.arch_doc.get("schemaVersion", "3.0.0"),
+                "pillar_count": len(self.pillars),
+                "backbone_units": sum(1 for r in self.unit_registry.values() if r.get("trackRole") == "backbone"),
+                "branch_units": sum(1 for r in self.unit_registry.values() if r.get("trackRole") == "branch"),
+                "bridge_units": sum(1 for r in self.unit_registry.values() if r.get("trackRole") == "bridge"),
+                "transitive_shortcut_edges": len(self.transitive_shortcuts),
+                "pillars": [
+                    {
+                        "pillar_id": p["pillarId"],
+                        "order": p["order"],
+                        "title_zh": p["titleZh"],
+                        "backbone_units": list(p.get("backboneUnits", [])),
+                        "branch_units": list(p.get("branchUnits", [])),
+                        "primary_bridges": list(p.get("primaryBridges", [])),
+                    }
+                    for p in self.pillars
+                ],
+            },
             "nodes": [
                 {
                     **dict(n),
@@ -2058,6 +3185,7 @@ class AtlasEngine:
                 "mcp_stdio": "python3 scripts/atlas_mcp.py",
                 "agent_skill": "skills/math-physics-tutor/SKILL.md",
                 "human_offline_app": "dist/index.html",
+                "template_manifest": "template_manifest.json",
                 "schemas": [
                     "schemas/agent_catalog.schema.json",
                     "schemas/tutor_hints.schema.json",
@@ -2065,6 +3193,8 @@ class AtlasEngine:
                     "schemas/bridge_courses.schema.json",
                     "schemas/lesson_guides.schema.json",
                     "schemas/media_manifest.schema.json",
+                    "schemas/template_manifest.schema.json",
+                    "schemas/curriculum_architecture.schema.json",
                 ],
             },
         }
@@ -2076,48 +3206,55 @@ class AtlasEngine:
         lines = [
             f"# Math-Physics Atlas (v{self.version})",
             "",
-            "> Standalone, offline-first, public source-available noncommercial (PolyForm-Noncommercial-1.0.0 software + CC-BY-NC-SA-4.0 educational content; NOT OSI Open Source) interactive knowledge atlas, textbook, high-school bridge curriculum, zero-skip lesson guides with POE interactive labs, and Socratic AI-tutoring resource for foundational mathematics, classical/quantum physics, and scientific measurement — maintained by Kralie (https://github.com/Kralie/Math-Physics-Atlas).",
+            "> Standalone, offline-first, public source-available noncommercial (PolyForm-Noncommercial-1.0.0 software + CC-BY-NC-SA-4.0 educational content; NOT OSI Open Source) interactive knowledge atlas, 4-pillar cognitive-load-aware textbook, reusable Agent-native teaching template, high-school JIT bridge curriculum, zero-skip lesson guides with POE interactive labs, and Socratic AI-tutoring resource — maintained by Kralie (https://github.com/Kralie/Math-Physics-Atlas).",
             "",
             "## Pedagogical Integrity Rule (Mandatory for Tutoring Agents)",
             "",
             "- Never solve graded homework or spoil quiz, bridge self-check, or POE lab answers before the learner makes a genuine attempt.",
-            "- Use the prerequisite DAG (`prereqs` / `get_prerequisites`) to diagnose knowledge boundaries and route high-school math/physics gaps to built-in bridge micro-courses (`B01`–`B06`) before lecturing.",
-            "- Present intuition (`public_hook`, `hsEntryStory`, `symbolGlossary`, and `intuition`) before zero-skip derivations, matching tiers L0 -> L1 -> L2 -> L3.",
-            "- Coach interactive POE labs (`Predict -> Operate -> Observe -> Explain`) with `predictAnswerIndex`/`checkAnswerIndex`, `explainSynthesis`, and `presets[].hint` hidden by default, and reference verified figures with their `observation_points_zh`.",
-            "- Administer quizzes via anti-spoiler endpoints (`quiz` / `get_quiz_item`), grade learner choices (`check` / `evaluate_learner_attempt`), and escalate hints gradually (`hint --tier 1` -> `2` -> `3`).",
+            "- Start from Curiosity & Backbone (`backbone` / `sparks` / `route`), NOT from dumping all 54 fine-grained nodes or 6 bridges upfront; route high-school math/physics gaps just-in-time via `B01`–`B06` (`jit_bridges_on_demand`).",
+            "- Use the prerequisite DAG (`prereqs` / `get_prerequisites`) and atomic MSMS routing (`route` / `personalize_route`) to diagnose knowledge boundaries without triggering false blocking.",
+            "- Present intuition (`curiosity_spark`, `public_hook`, `hsEntryStory`, `symbolGlossary`, and `intuition`) before zero-skip derivations, matching tiers L0 -> L1 -> L2 -> L3 and UCO scaffolding levels `l0` -> `l4` (`scaffold` / `adaptive_scaffold`).",
+            "- Coach interactive POE labs (`Predict -> Operate -> Observe -> Explain`) with `predictAnswerIndex`/`checkAnswerIndex`, `explainSynthesis`, `presets[].hint`, and post-lab `textbook_blind_spot` hidden in strict predict-first mode.",
+            "- Administer quizzes via anti-spoiler endpoints (`quiz` / `get_quiz_item`), grade learner choices (`check` / `evaluate_learner_attempt`), and escalate hints gradually (`hint --tier 1` -> `2` -> `3`) or UCO scaffolds (`scaffold --level l0..l4`).",
             "- Do NOT read internal engine files (`data/atlas_content.json`, `data/tutor_hints.json`, `data/bridge_courses.json`, `data/lesson_guides.json`, or raw `textbook/08_分层题库与全解解析.md` / `textbook/bridges/B01..B06` / `dist/textbook_compiled.md` solutions) during active tutoring sessions; use the CLI or MCP interfaces which enforce anti-spoiler boundaries automatically.",
             "",
             "## Agent Interfaces (Zero External Dependencies — Python 3.9+ stdlib)",
             "",
             "- [Agent Usage Guide](../docs/AGENT_GUIDE.md): Setup recipes for CLI, Agent Skill, MCP stdio server, and static JSON.",
-            "- [Socratic Tutor Skill](../skills/math-physics-tutor/SKILL.md): Portable Agent Skill instructions and tutoring loop.",
+            "- [Reusable Template Architecture](../docs/TEMPLATE_ARCHITECTURE.md): 4-layer template contract (`template_manifest.json` + `data/curriculum_architecture.json`).",
+            "- [Socratic Tutor Skill](../skills/math-physics-tutor/SKILL.md): Portable Agent Skill instructions and curiosity-first tutoring loop.",
             "- [Spoiler-Free Agent Catalog](./agent_catalog.json): Machine-readable index of "
-            f"{counts['nodes']} nodes, {counts['edges']} edges, {counts['bridges']} high-school bridge micro-courses (`B01`–`B06`), "
+            f"{counts['pillars']} pillars, {counts['curiosity_sparks']} curiosity sparks, {counts['nodes']} nodes, {counts['edges']} edges, "
+            f"{counts['bridges']} high-school JIT bridge micro-courses (`B01`–`B06`), "
             f"{counts['primers']} primers (`PR01`–`PR04`), {counts['modules']} modules (`M01`–`M12`), "
             f"{counts['lesson_guides']} zero-skip lesson guides with POE interactive labs, "
-            f"{counts['learning_paths']} learning paths (`P0`–`P5`), {counts['quizzes']} spoiler-free quizzes, "
+            f"{counts['learning_paths']} legacy learning paths (`P0`–`P5`), {counts['quizzes']} spoiler-free quizzes, "
             f"{counts['media']} verified visual assets, and {counts['verified_references']} verified open references.",
             f"- [Compiled Textbook](./textbook_compiled.md): Full {counts['textbook_chapters']}-chapter offline Markdown textbook (including 4 primers and 6 high-school bridges) for human self-study (tutoring agents should read chapters via CLI `chapter` or MCP `get_textbook_chapter`, which redact Chapter 08 solutions and `B01`–`B06` bridge self-check `<details>` answers by default).",
-            f"- [Human Interactive Offline SPA](./index.html): Zero-CDN self-contained interactive graph ({counts['nodes']} nodes, {counts['edges']} edges), {counts['bridges']} bridge micro-courses, {counts['lesson_guides']} zero-skip lesson guides & POE visual micro-labs, {counts['media']} embedded visual assets, and self-test UI.",
+            f"- [Human Interactive Offline SPA](./index.html): Zero-CDN self-contained interactive 4-pillar backbone, personalized route builder, semantic-zoom graph ({counts['nodes']} nodes, {counts['edges']} edges), 3-layer progressive depth lessons, {counts['bridges']} JIT bridge drawers, {counts['lesson_guides']} POE micro-labs, {counts['media']} embedded visual assets, and Socratic self-test UI.",
             "",
-            "## Quick CLI Commands",
+            "## Quick CLI Commands (20 Subcommands)",
             "",
             "- `python3 scripts/atlas_cli.py catalog`",
+            "- `python3 scripts/atlas_cli.py backbone`",
+            "- `python3 scripts/atlas_cli.py sparks --featured`",
+            "- `python3 scripts/atlas_cli.py route --goal M06 --background high_school --budget 60`",
+            "- `python3 scripts/atlas_cli.py scaffold --unit M06 --quiz Q20 --level l2 --state stuck`",
             "- `python3 scripts/atlas_cli.py bridges`",
             "- `python3 scripts/atlas_cli.py bridge B01`",
             "- `python3 scripts/atlas_cli.py media --unit M10`",
             "- `python3 scripts/atlas_cli.py search \"量子隧穿\"`",
             "- `python3 scripts/atlas_cli.py prereqs M10-04 --mastered PR01,M01-01`",
-            "- `python3 scripts/atlas_cli.py lesson M10 --section summary`",
+            "- `python3 scripts/atlas_cli.py lesson M10 --section summary --strict-predict-first`",
             "- `python3 scripts/atlas_cli.py plan M10-04 --max-minutes 90`",
             "- `python3 scripts/atlas_cli.py quiz Q30`",
             "- `python3 scripts/atlas_cli.py check Q30 --choice B --attempt 1`",
             "- `python3 scripts/atlas_cli.py hint Q30 --tier 1`",
-            "- Full reference: All 16 CLI subcommands and 16 MCP tools (including `refs`, `bridges`, `bridge`, `media`, plus `unit` alias) are documented in `docs/AGENT_GUIDE.md` and `skills/math-physics-tutor/references/tool_reference.md`.",
+            "- Full reference: All 20 CLI subcommands and 20 MCP tools (including `backbone`, `route`, `sparks`, `scaffold`, `refs`, `bridges`, `bridge`, `media`, plus `unit` alias) are documented in `docs/AGENT_GUIDE.md` and `skills/math-physics-tutor/references/tool_reference.md`.",
             "",
             "## MCP Stdio Server",
             "",
-            "- Command: `python3 scripts/atlas_mcp.py` (JSON-RPC 2.0 over stdio; 16 read-only tools including `atlas_list_bridges`, `atlas_get_bridge`, and `atlas_list_media`, 27 static resources `atlas://catalog`, `atlas://llms.txt`, `atlas://paths`, `atlas://bridges`, `atlas://media` + 22 unit summaries, 3 resource templates, and 3 Socratic prompts).",
+            f"- Command: `python3 scripts/atlas_mcp.py` (JSON-RPC 2.0 over stdio; 20 read-only tools including `get_curriculum_backbone`, `personalize_route`, `get_curiosity_sparks`, and `adaptive_scaffold`, {7 + len(self.unit_by_id)} static resources including `atlas://backbone` and `atlas://sparks`, 3 resource templates, and 5 Socratic prompts).",
             "",
             "## High-School Bridge Micro-Courses (B01–B06)",
             "",

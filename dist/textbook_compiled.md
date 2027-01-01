@@ -1,4 +1,4 @@
-# 数学物理知识图谱与交互教材 · 全书合辑 (v2.0.0-rc.4)
+# 数学物理知识图谱与交互教材 · 全书合辑 (v3.0.0-rc.1)
 
 > 本文件由 `scripts/build.py` 从仓库 `textbook/`、`textbook/primers/` 与 `textbook/bridges/` 源文件确定性自动编译生成，支持离线阅读、检索与打印（原创教材内容采用 CC BY-NC-SA 4.0 非商业许可）。
 

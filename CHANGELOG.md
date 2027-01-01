@@ -4,16 +4,35 @@ All notable changes to `math-physics-atlas` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0-rc.1] - 2026-12-31
+
+This future-oriented cognitive-architecture, anti-aversion UX, Agent-tutoring, and reusable-template pre-release (`Kralie/Math-Physics-Atlas`, maintained by **Kralie**) builds directly on `v2.0.0-rc.4` — preserving 100% of its `54` nodes, `149` edges, `6` high-school bridges (`B01`–`B06`), `4` primers (`PR01`–`PR04`), `12` core modules (`M01`–`M12`), `16` interactive numerical kernels, `44` balanced diagnostic quizzes, `51` verified offline visual assets, strict `v2.0.0-rc.4` dual-mode (`🔒 严格先预测` vs `📖 自由自学浏览`) zero-spoiler gating, dual-noncommercial licensing (`PolyForm-Noncommercial-1.0.0` + `CC-BY-NC-SA-4.0`, NOT OSI Open Source), and zero-dependency offline runtime — while solving the core fragmentation & cognitive-overload pain point ("现有知识点太细、太杂") and turning Atlas into a manifest-driven, reusable STEM teaching template.
+
+### Added
+
+- **4-Pillar Knowledge Backbone, Elective Branches & Just-in-Time Bridges (`data/curriculum_architecture.json`, `schemas/curriculum_architecture.schema.json`)**:
+  - Reorganized the `22` curriculum units into **4 coherent Pillars (`PL1`–`PL4`)**, **11 Backbone units** (`PR01, M01, M02` · `M04, M06, M07` · `PR03, M05` · `M08, M10, M12`), **5 Elective Advanced Branches** (`M03, PR02, PR04, M11, M09`), and **6 Just-in-Time (JIT) Bridges** (`B01`–`B06`, with symptom-triggered `jitBridgeRules`), without deleting any fine-grained rigor or atom.
+  - Split `M04` into `coreAtoms` (`M04-01`, `M04-02`) vs `deepeningAtoms` (`M04-03`, `M04-04`) to prevent contour-integration overload on the main path.
+  - Computed and persisted the exact `51` transitive shortcut edges out of `145` unique directed pairs (`35.2%`) so both UI and Agent views can present a decluttered Hasse/Backbone skeleton by default while keeping all `149` edges intact for full graph queries.
+- **Anti-Aversion Learning Experience (Zero Cheap Gamification — `src/templates/index.html.tmpl`, `src/styles/atlas.css`, `src/js/app.js`)**:
+  - **Curiosity Spark Home (`#spark-home-section`, 16 `curiositySparks`)**: Opens with paradoxical, knowable, spoiler-free questions (`spoilerSafeBlindSpot`) and real-world stakes rather than an intimidating wall of formulas; post-lab `textbookBlindSpot` and `realWorldLens` unlock cleanly after POE prediction (strictly honoring `🔒 严格先预测`).
+  - **3-Layer Progressive Depth Switch (`#depth-layer-toggle`: `✨ 直觉火花` / `📐 严格推导` / `🔭 学科视野`)**: Independently modulates reading depth (orthogonal to `strictPredictMode`, never weakening anti-spoiler protection).
+  - **Zero-Shame Inline JIT Bridge Drawer (`#jit-bridge-drawer`)**: Summon any required bridge (`B01`–`B06`) inline alongside the current module without losing place or returning to a remedial track.
+  - **Inline Socratic 3-Tier Quiz Hints & Aha! Discovery Log (`#aha-log-section`)**: Surfaces `ATLAS_DATA.tutorHints` (`132` progressive hints + `132` distractor diagnostics) right inside the offline quiz runner without spoiling answers, and lets learners capture personal "Aha!" moments (persisted in `localStorage` and round-tripped in JSON export/import).
+  - **Personalized Route Wizard (`#route-wizard-panel`) & Semantic-Zoom Knowledge Graph**: Generates budgeted backbone + branch + JIT bridge routes tailored to background, goal, and time budget, and adds Pillar/Backbone semantic zoom with transitive-edge decluttering.
+- **4 New Agent-Native Tools, 2 Static Resources & 2 Prompts (`scripts/atlas_core.py`, `scripts/atlas_cli.py`, `scripts/atlas_mcp.py`, `schemas/tool_io.schema.json`)**:
+  - Expanded CLI (`backbone`, `route`, `sparks`, `scaffold`, plus normalized `--domain bridge`) and MCP server (`20` read-only tools, `29` static resources including `atlas://backbone` and spoiler-free `atlas://sparks`, `5` prompts adding `curiosity_spark_onboarding` and `adaptive_deescalation_coach`).
+  - Implemented MSMS-inspired budgeted route personalization (`personalize_route`) and 5-level UCO cognitive-load + affective-state scaffolding (`adaptive_scaffold` `l0`–`l4`, with `l4` returning a same-unit worked analog while strictly preserving `answer_revealed: false`).
+- **Manifest-Driven Reusable STEM Template Contract (`template_manifest.json`, `schemas/template_manifest.schema.json`, `docs/TEMPLATE_ARCHITECTURE.md`, `tests/verify_template_contract.py`)**:
+  - Decoupled subject metadata, taxonomy, data paths, textbook redaction rules, anti-spoiler rules, and agent runtime identifiers into `template_manifest.json`, verified via an automated zero-code-change portability test running `AtlasEngine` and `AtlasMCPServer` on a synthetic Statistical Ecology curriculum.
+- **Deep Review & Future Innovation Research Report (`docs/DEEP_REVIEW_V3_REPORT.md`)**:
+  - Documented the 4-role multi-agent deep review, peer-reviewed learning-science synthesis (Cognitive Load Theory, Epistemic Curiosity, Self-Determination Theory, Conceptual Change, and Socratic AI tutoring), architectural redesign, and independent verification evidence.
+
+---
+
 ## [2.0.0-rc.4] - 2026-12-30
 
 This focused pedagogical interaction release (`Kralie/Math-Physics-Atlas`, maintained by **Kralie**) builds directly on `v2.0.0-rc.3` (preserving all 6 high-school bridges `B01`–`B06`, `M06` hand-calculation bridge `2/3` & `5/6`, Steps 2–4 POE gating, `M = 4/16/45` active-term feedback, cross-platform IEEE-754 error envelopes, 51 verified visual assets, dual-noncommercial licensing, and zero-dependency Agent CLI/MCP interfaces) to resolve the final same-page spoiler friction without sacrificing free self-study browsing or any derivation depth.
-
-### Independent pre-release correction (Windows / Edge)
-
-- Restricted study-mode synchronization and event listeners to the actual segmented buttons, rather than the surrounding lesson article. This fixes the explicit single-unit prediction-skip action being immediately reset by event bubbling and avoids placing a button-state ARIA attribute on the article.
-- Emit CLI JSON/Markdown as UTF-8 even when redirected on Windows; test/demo subprocesses now explicitly decode UTF-8 instead of the active system code page. The Python 3.9 CI matrix uses Ubuntu 24.04 because Ubuntu 26.04 has no official setup-python 3.9 build.
-- Preserve original bytes of attributed third-party SVG files during Git checkout, so their manifest hashes and offline build remain reproducible on Windows, macOS and Linux.
-- The original Lab candidate archive is preserved separately; release assets are rebuilt from the corrected source. Independent offline Edge checks cover all 16 strict/free/relock modes, M06 visible pre-prediction spoiler removal, answer/skip unlock, numerical presets, and four viewport widths. No actual learner study is claimed.
 
 ### Added
 

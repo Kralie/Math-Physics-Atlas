@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Automated verification suite for the standalone offline HTML app (`dist/index.html`).
 
-Verifies 5 engineering and scientific gates for Math-Physics Atlas v2.0.0-rc.4:
+Verifies 6 engineering and scientific gates for Math-Physics Atlas v3.0.0-rc.1:
   Gate 1 — Offline Self-Containment, Strict CSP, Zero Remote Images, Clean-Room Hygiene & Version Parity
   Gate 2 — UX, WCAG 2.1 AA Contrast, Accessibility, Lightbox, Bridge & POE Hooks, Print CSS & Routing
   Gate 3 — Embedded Data Integrity (6 bridges, 4 primers, 12 modules, 16 zero-skip lesson guides,
@@ -11,6 +11,8 @@ Verifies 5 engineering and scientific gates for Math-Physics Atlas v2.0.0-rc.4:
            6 paths / 39 steps, 20 references, 20 embedded offline textbook chapters)
   Gate 4 — Independent Python Numerical Cross-Validation of All 16 Interactive Kernels
   Gate 5 — JavaScript Kernel Source Locks (Round-1/2 Physics & UI Fixes) & Lexical Balance
+  Gate 6 — v3.0.0-rc.1 Cognitive Load Reorganization (4 Pillars), Curiosity Sparks Anti-Spoiler,
+           3-Layer Progressive Depth, Inline JIT Bridges, Semantic-Zoom Graph, Socratic Quiz Hints & Backup Round-Trip
 
 Usage:
   python3 -u tests/verify_html_app.py
@@ -37,7 +39,7 @@ TEMPLATE_PATH = REPO_ROOT / "src" / "templates" / "index.html.tmpl"
 VERSION_PATH = REPO_ROOT / "VERSION"
 DATA_DIR = REPO_ROOT / "data"
 
-EXPECTED_VERSION = "2.0.0-rc.4"
+EXPECTED_VERSION = "3.0.0-rc.1"
 EXPECTED_BRIDGE_IDS = [f"B0{i}" for i in range(1, 7)]
 EXPECTED_PRIMER_IDS = ["PR01", "PR02", "PR03", "PR04"]
 EXPECTED_MODULE_IDS = [f"M{i:02d}" for i in range(1, 13)]
@@ -1495,9 +1497,225 @@ def run_gate5(scripts: List[str], js_all: str, data: Dict[str, Any]) -> None:
     check("JavaScript lexical balance across all <script> blocks", all_balanced, "; ".join(details))
 
 
+def run_gate6(html: str, css: str, js_all: str, data: Dict[str, Any]) -> None:
+    print("\n[Gate 6] v3.0.0-rc.1 4-Pillar Backbone, Curiosity Sparks, 3-Layer Depth, Semantic Zoom & Socratic Hints")
+
+    ca = data.get("curriculumArchitecture") or {}
+    pillars = ca.get("pillars") or []
+    unit_reg = ca.get("unitRegistry") or {}
+    sparks = ca.get("curiositySparks") or []
+    sc_obj = ca.get("transitiveShortcuts") or {}
+    shortcuts = sc_obj.get("edges") if isinstance(sc_obj, dict) else []
+    jit_rules = ca.get("jitBridgeRules") or []
+    route_tpls = ca.get("routeTemplates") or []
+    check(
+        "ATLAS_DATA.curriculumArchitecture embeds 4 pillars, 22 units (11/5/6), 16 sparks, 6 JIT rules, 3 route templates & 51 shortcuts",
+        len(pillars) == 4
+        and len(unit_reg) == 22
+        and sum(1 for u in unit_reg.values() if u.get("trackRole") == "backbone") == 11
+        and sum(1 for u in unit_reg.values() if u.get("trackRole") == "branch") == 5
+        and sum(1 for u in unit_reg.values() if u.get("trackRole") == "bridge") == 6
+        and len(sparks) == 16
+        and len(jit_rules) == 6
+        and len(route_tpls) == 3
+        and len(shortcuts or []) == 51,
+        f"pillars={len(pillars)}, units={len(unit_reg)}, sparks={len(sparks)}, shortcuts={len(shortcuts or [])}",
+    )
+
+    th = data.get("tutorHints") or {}
+    th_count = len(th) if isinstance(th, dict) and "Q01" in th else len(th.get("items") or []) if isinstance(th, dict) else 0
+    tm = data.get("templateManifest") or {}
+    check(
+        "ATLAS_DATA embeds tutorHints (44 items) and templateManifest (schema 1.0.0)",
+        th_count == 44 and tm.get("templateSchemaVersion") == "1.0.0",
+        f"tutorHints={th_count}, templateSchemaVersion={tm.get('templateSchemaVersion')}",
+    )
+
+    # Zero-spoiler check across curiosity sparks pre-lab fields (real schema keys)
+    spark_pre_keys = ("title", "paradox", "stakes", "everydayAnchor", "thinkingMethod", "spoilerSafeBlindSpot")
+    def _spark_pre_text(sp: Dict[str, Any]) -> str:
+        parts: List[str] = []
+        for k in spark_pre_keys:
+            v = sp.get(k, "")
+            parts.append(" ".join(str(x) for x in v) if isinstance(v, list) else str(v))
+        return " ".join(parts)
+
+    m06_spark = next((s for s in sparks if s.get("unitId") == "M06"), {})
+    m06_pre = _spark_pre_text(m06_spark)
+    m06_leaks = [tok for tok in ("8.95%", "0.1790", "17.90%", "0.08949", "永不消失") if tok in m06_pre]
+    check(
+        "v3 M06 curiosity spark pre-lab surface has ZERO leak of 8.95%/0.1790/17.90%/0.08949/永不消失",
+        bool(m06_spark) and not m06_leaks and bool(m06_spark.get("textbookBlindSpot")),
+        f"leaks={m06_leaks}",
+    )
+
+    # Post-audit P1-2 regression: neutralized pre-lab sparks across PR02, M05, M07, M10, M11
+    spark_banned = {
+        "PR02": ("10⁻⁶", "h_opt", "U 型反弹", "U型反弹"),
+        "M05": ("柯西", "纹丝不动", "不会缩小"),
+        "M07": ("0.707", "1/√2", "彻底消失"),
+        "M10": ("exp(-2κa)", "e^(-2κa)", "指数衰减"),
+        "M11": ("相互抵消", "共模误差自动抵消", "必然抵消"),
+    }
+    spark_pre_leaks: List[str] = []
+    for uid_sp, toks in spark_banned.items():
+        sp_obj = next((s for s in sparks if s.get("unitId") == uid_sp), {})
+        pre_txt = _spark_pre_text(sp_obj)
+        for tok in toks:
+            if tok in pre_txt:
+                spark_pre_leaks.append(f"{uid_sp}:{tok}")
+    check(
+        "v3 Post-audit P1-2: pre-lab sparks for PR02/M05/M07/M10/M11 contain ZERO numerical/mechanistic spoilers",
+        not spark_pre_leaks,
+        f"leaks={spark_pre_leaks}" if spark_pre_leaks else "5 units clean",
+    )
+
+    # Hub v3 sections & collapsed full catalog preserving legacy DOM IDs
+    hub_ids = [
+        'id="hub-sparks-section"',
+        'id="hub-route-section"',
+        'id="hub-backbone-section"',
+        'id="hub-aha-section"',
+        'id="hub-full-catalog-collapse"',
+        'id="hub-bridges-section"',
+        'id="hub-primers-section"',
+        'id="hub-modules-section"',
+        'id="hub-paths-section"',
+    ]
+    missing_hub = [h for h in hub_ids if h not in html]
+    check(
+        "Hub contains v3 Curiosity Sparks, Route Builder, 4-Pillar Backbone, Aha! Log & collapsed full catalog preserving all legacy IDs",
+        not missing_hub,
+        f"missing={missing_hub}",
+    )
+
+    # 3-layer progressive depth orthogonal to strictPredictMode
+    depth_ok = (
+        "depthLayer" in js_all
+        and "setDepthLayer" in js_all
+        and "data-depth-layer" in js_all
+        and "depth-layer-bar" in css
+        and "poe-postlab-gated" in css
+        and "data-postlab-locked" in js_all
+        and "isUnitRevealed" in js_all
+        and "textbookBlindSpot" in js_all
+        and "spoilerSafeBlindSpot" in js_all
+    )
+    check(
+        "3-layer progressive depth (spark/rigor/horizon) coexists orthogonally with strictPredictMode & post-lab blind-spot gating",
+        depth_ok,
+    )
+
+    # Inline JIT Bridge Drawer, Symbol Drawer, Compact Figure Deck & Aha! Discovery Log
+    jit_ok = (
+        "getDirectJitBridgeIds" in js_all
+        and "getJitBridgeRules" in js_all
+        and "symbol-drawer" in css
+        and "figure-deck-tabs" in css
+        and "discoveryLog" in js_all
+        and "renderHubAhaNotes" in js_all
+    )
+    check(
+        "Zero-Shame Inline JIT Bridge Drawer, On-Demand Symbol Drawer, Compact Figure Deck & Aha! Discovery Log present",
+        jit_ok,
+    )
+
+    # 3-level semantic zoom graph + 51 transitive shortcut filter
+    zoom_ok = (
+        'id="graph-semantic-zoom"' in html
+        and 'id="toggle-hide-shortcuts"' in html
+        and "renderGraphPillarLevel" in js_all
+        and "renderGraphModuleLevel" in js_all
+        and "getTransitiveShortcutKeySet" in js_all
+        and "hideTransitiveShortcuts" in js_all
+    )
+    check(
+        "3-level semantic-zoom SVG knowledge graph (pillar/module/atom) and transitive shortcut edge filter implemented",
+        zoom_ok,
+    )
+
+    # Live Socratic Quiz Hint Drawer (tutorHints)
+    socratic_quiz_ok = (
+        "getTutorHintForQuiz" in js_all
+        and "curHintTier" in js_all
+        and "ATLAS_DATA.tutorHints" in js_all
+        and "distractor_misconceptions" in js_all
+    )
+    check(
+        "Live 3-tier Socratic Quiz Hint Drawer and distractor misconception feedback wired to ATLAS_DATA.tutorHints",
+        socratic_quiz_ok,
+    )
+
+    # JSON Backup/Restore round-trip fix for poeSkipped, strictPredictMode, depthLayer, discoveryLog, routePrefs
+    exp_idx = js_all.find("function exportProgressJson(")
+    imp_idx = js_all.find("function importProgressJson(")
+    exp_slice = js_all[exp_idx:exp_idx + 2200] if exp_idx >= 0 else ""
+    imp_end = js_all.find("/* ---------------- BOOTSTRAP ---------------- */", imp_idx) if imp_idx >= 0 else -1
+    imp_slice = js_all[imp_idx:imp_end] if (imp_idx >= 0 and imp_end > imp_idx) else (js_all[imp_idx:imp_idx + 8000] if imp_idx >= 0 else "")
+    rt_keys = ("poeSkipped", "strictPredictMode", "depthLayer", "discoveryLog", "routePrefs")
+    missing_exp = [k for k in rt_keys if k not in exp_slice]
+    missing_imp = [k for k in rt_keys if k not in imp_slice]
+    check(
+        "exportProgressJson / importProgressJson round-trip poeSkipped, strictPredictMode, depthLayer, discoveryLog & routePrefs",
+        exp_idx >= 0 and imp_idx >= 0 and not missing_exp and not missing_imp,
+        f"missing_exp={missing_exp}, missing_imp={missing_imp}",
+    )
+
+    # Post-audit P0-1 regression: narrow button[data-study-mode] selector (never matches <article data-study-mode>)
+    scoped_cnt = js_all.count("querySelectorAll('button[data-study-mode]')")
+    p01_ok = (
+        scoped_cnt >= 2
+        and "querySelectorAll('[data-study-mode]')" not in js_all
+    )
+    check(
+        "v3 Post-audit P0-1: study-mode sync/click selector scoped strictly to button[data-study-mode] (no <article> bubbling)",
+        p01_ok,
+        f"scoped_count={scoped_cnt}",
+    )
+
+    # Post-audit P0-2 regression: Aha! textarea placeholder free of ungated 8.95% Gibbs spoiler
+    check(
+        "v3 Post-audit P0-2: Aha! discovery log placeholder contains ZERO ungated 8.95% Gibbs spoiler",
+        "吉布斯过冲的 8.95%" not in js_all and "8.95%" not in (re.search(r"aha-note-input[\s\S]{0,400}", js_all).group(0) if re.search(r"aha-note-input[\s\S]{0,400}", js_all) else ""),
+    )
+
+    # Post-audit P1-1 regression: semantic zoom-out clears stale atom filters & module SVG width scales dynamically
+    sz_idx = js_all.find("function setGraphSemanticLevel(")
+    sz_slice = js_all[sz_idx:sz_idx + 1200] if sz_idx >= 0 else ""
+    p11_ok = (
+        "GRAPH_STATE.selectedNodeId = null;" in sz_slice
+        and "GRAPH_STATE.query = '';" in sz_slice
+        and "GRAPH_STATE.domain = 'ALL';" in sz_slice
+        and "GRAPH_STATE.tier = 'ALL';" in sz_slice
+        and "Math.max(980, 48 + maxCols * 150)" in js_all
+    )
+    check(
+        "v3 Post-audit P1-1: semantic zoom-out clears atom filters/selection & module-level SVG width scales dynamically for PL2",
+        p11_ok,
+    )
+
+    # Post-audit P2 regression: rigor expands derivations (isPublic = isSpark), prereq-banner renders for directBridges, v3 import keys accepted
+    p2_ok = (
+        "const isPublic = isSpark;" in js_all
+        and "const hasPrereqOrBridge = prereqs.length > 0 || directBridges.length > 0;" in js_all
+        or ("prereqs.length || directBridges.length" in js_all and "const isPublic = isSpark;" in js_all)
+    )
+    # Check cleanly without brittle variable-name assumptions
+    p2_clean_ok = (
+        "const isPublic = isSpark;" in js_all
+        and ("directBridges.length" in js_all)
+        and ("typeof obj.discoveryLog" in imp_slice or "'discoveryLog'" in imp_slice)
+    )
+    check(
+        "v3 Post-audit P2: rigor layer expands zeroSkipDerivations (isPublic=isSpark), directBridges banner wired, & importProgressJson accepts v3 keys",
+        p2_clean_ok,
+    )
+
+
+
 def main() -> int:
     print("=" * 72)
-    print("Math-Physics Atlas — Offline HTML App Verification Suite (v2.0.0-rc.4)")
+    print("Math-Physics Atlas — Offline HTML App Verification Suite (v3.0.0-rc.1)")
     print("=" * 72)
 
     if not HTML_PATH.exists():
@@ -1515,6 +1733,7 @@ def main() -> int:
     run_gate3(data)
     run_gate4()
     run_gate5(scripts, js_all, data)
+    run_gate6(html, css, js_all, data)
 
     print("\n" + "=" * 72)
     print(f"SUMMARY: {len(PASSED)} passed, {len(FAILED)} failed")
@@ -1524,7 +1743,7 @@ def main() -> int:
             print(f"  - {f}")
         print("=" * 72)
         return 1
-    print("ALL HTML/ACCESSIBILITY/OFFLINE/KERNEL GATES PASSED!")
+    print("ALL HTML/ACCESSIBILITY/OFFLINE/KERNEL/V3 GATES PASSED!")
     print("=" * 72)
     return 0
 

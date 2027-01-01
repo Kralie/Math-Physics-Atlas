@@ -1,0 +1,1442 @@
+{
+  "schemaVersion": "3.0.0",
+  "contentLicense": "CC-BY-NC-SA-4.0",
+  "compatibleWithAtlas": "3.0.0-rc.1",
+  "semanticZoomLevels": [
+    {
+      "level": 0,
+      "name": "pillars",
+      "labelZh": "四大知识主干",
+      "maxVisibleItems": 4
+    },
+    {
+      "level": 1,
+      "name": "units",
+      "labelZh": "主干单元与分支",
+      "showRolesByDefault": [
+        "backbone"
+      ],
+      "collapsibleRoles": [
+        "branch"
+      ],
+      "jitRoles": [
+        "bridge"
+      ]
+    },
+    {
+      "level": 2,
+      "name": "atoms",
+      "labelZh": "全部 54 细粒度概念原子",
+      "totalAtoms": 54
+    }
+  ],
+  "canonicalDomains": {
+    "enum": [
+      "primer",
+      "math",
+      "physics",
+      "measurement",
+      "bridge"
+    ],
+    "legacyAliasMap": {
+      "桥接短课": "bridge"
+    }
+  },
+  "pillars": [
+    {
+      "pillarId": "PL1",
+      "order": 1,
+      "titleZh": "空间、变化与尺度骨架",
+      "titleEn": "Geometry, Linearization & Scaling",
+      "tagline": "先看量级、再抓主轴、局部线性化万物",
+      "bigIdea": "复杂系统如何用量纲标度、线性分解与局部微积分拆解为清晰可算的几何主轴？",
+      "backboneUnits": [
+        "PR01",
+        "M01",
+        "M02"
+      ],
+      "branchUnits": [
+        "M03"
+      ],
+      "primaryBridges": [
+        "B01",
+        "B02"
+      ],
+      "accentColor": "#2563eb"
+    },
+    {
+      "pillarId": "PL2",
+      "order": 2,
+      "titleZh": "振动、频谱与演化规律",
+      "titleEn": "Oscillations, Spectra & Dynamics",
+      "tagline": "旋转相量、频域拆波与共振稳定性",
+      "bigIdea": "随时间演化的系统如何振荡、共振、拆成正弦频谱并在离散采样下不失真？",
+      "backboneUnits": [
+        "M04",
+        "M06",
+        "M07"
+      ],
+      "branchUnits": [
+        "PR02"
+      ],
+      "primaryBridges": [
+        "B03",
+        "B05",
+        "B06"
+      ],
+      "accentColor": "#7c3aed"
+    },
+    {
+      "pillarId": "PL3",
+      "order": 3,
+      "titleZh": "随机性、证据与科学测量",
+      "titleEn": "Uncertainty, Inference & Measurement",
+      "tagline": "直面噪声、误差传播与统计防坑底盘",
+      "bigIdea": "在真实噪声、有限样本与模型失配下，如何量化不确定度并避免被假显著误导？",
+      "backboneUnits": [
+        "PR03",
+        "M05"
+      ],
+      "branchUnits": [
+        "PR04",
+        "M11"
+      ],
+      "primaryBridges": [
+        "B04"
+      ],
+      "accentColor": "#0d9488"
+    },
+    {
+      "pillarId": "PL4",
+      "order": 4,
+      "titleZh": "自然定律与大统一同构",
+      "titleEn": "Laws of Nature & Cross-Domain Unification",
+      "tagline": "对称守恒、不可逆箭头与量子干涉大统一",
+      "bigIdea": "前三支柱的数学骨架如何统一解释宏观力学、热统不可逆、量子隧穿与跨学科同构？",
+      "backboneUnits": [
+        "M08",
+        "M10",
+        "M12"
+      ],
+      "branchUnits": [
+        "M09"
+      ],
+      "primaryBridges": [],
+      "accentColor": "#d97706"
+    }
+  ],
+  "unitRegistry": {
+    "PR01": {
+      "pillarId": "PL1",
+      "trackRole": "backbone",
+      "backboneOrder": 1,
+      "canonicalDomain": "primer",
+      "coreAtoms": [
+        "PR01"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 5,
+      "readMinutes": 10
+    },
+    "M01": {
+      "pillarId": "PL1",
+      "trackRole": "backbone",
+      "backboneOrder": 2,
+      "canonicalDomain": "math",
+      "coreAtoms": [
+        "M01-01",
+        "M01-02",
+        "M01-03"
+      ],
+      "deepeningAtoms": [
+        "M01-04"
+      ],
+      "directBridges": [
+        "B01"
+      ],
+      "sparkMinutes": 6,
+      "readMinutes": 15
+    },
+    "M02": {
+      "pillarId": "PL1",
+      "trackRole": "backbone",
+      "backboneOrder": 3,
+      "canonicalDomain": "math",
+      "coreAtoms": [
+        "M02-01",
+        "M02-02",
+        "M02-03",
+        "M02-04"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [
+        "B02"
+      ],
+      "sparkMinutes": 6,
+      "readMinutes": 18
+    },
+    "M03": {
+      "pillarId": "PL1",
+      "trackRole": "branch",
+      "backboneOrder": null,
+      "canonicalDomain": "math",
+      "coreAtoms": [
+        "M03-01",
+        "M03-02",
+        "M03-03"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 6,
+      "readMinutes": 18,
+      "branchReason": "面向电磁场/流体通量与留数定理的场论深化，不阻塞 PL2 与 PL4 主线"
+    },
+    "M04": {
+      "pillarId": "PL2",
+      "trackRole": "backbone",
+      "backboneOrder": 4,
+      "canonicalDomain": "math",
+      "coreAtoms": [
+        "M04-01",
+        "M04-02"
+      ],
+      "deepeningAtoms": [
+        "M04-03",
+        "M04-04"
+      ],
+      "directBridges": [
+        "B03"
+      ],
+      "sparkMinutes": 6,
+      "readMinutes": 25
+    },
+    "M06": {
+      "pillarId": "PL2",
+      "trackRole": "backbone",
+      "backboneOrder": 5,
+      "canonicalDomain": "math",
+      "coreAtoms": [
+        "M06-01",
+        "M06-03",
+        "M06-04"
+      ],
+      "deepeningAtoms": [
+        "M06-02"
+      ],
+      "directBridges": [
+        "B06"
+      ],
+      "sparkMinutes": 6,
+      "readMinutes": 30
+    },
+    "M07": {
+      "pillarId": "PL2",
+      "trackRole": "backbone",
+      "backboneOrder": 6,
+      "canonicalDomain": "math",
+      "coreAtoms": [
+        "M07-01",
+        "M07-02"
+      ],
+      "deepeningAtoms": [
+        "M07-03"
+      ],
+      "directBridges": [
+        "B05"
+      ],
+      "sparkMinutes": 6,
+      "readMinutes": 30
+    },
+    "PR02": {
+      "pillarId": "PL2",
+      "trackRole": "branch",
+      "backboneOrder": null,
+      "canonicalDomain": "primer",
+      "coreAtoms": [
+        "PR02"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [
+        "B02"
+      ],
+      "sparkMinutes": 5,
+      "readMinutes": 12,
+      "branchReason": "面向计算仿真与信号采集的离散误差、混叠与步长陷阱专题"
+    },
+    "PR03": {
+      "pillarId": "PL3",
+      "trackRole": "backbone",
+      "backboneOrder": 7,
+      "canonicalDomain": "primer",
+      "coreAtoms": [
+        "PR03"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [
+        "B04"
+      ],
+      "sparkMinutes": 5,
+      "readMinutes": 12
+    },
+    "M05": {
+      "pillarId": "PL3",
+      "trackRole": "backbone",
+      "backboneOrder": 8,
+      "canonicalDomain": "math",
+      "coreAtoms": [
+        "M05-01",
+        "M05-02",
+        "M05-03"
+      ],
+      "deepeningAtoms": [
+        "M05-04"
+      ],
+      "directBridges": [
+        "B04"
+      ],
+      "sparkMinutes": 6,
+      "readMinutes": 25
+    },
+    "PR04": {
+      "pillarId": "PL3",
+      "trackRole": "branch",
+      "backboneOrder": null,
+      "canonicalDomain": "primer",
+      "coreAtoms": [
+        "PR04"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [
+        "B04"
+      ],
+      "sparkMinutes": 5,
+      "readMinutes": 12,
+      "branchReason": "面向科研评审与数据决策的 FPRP、多重检验与因果图专题"
+    },
+    "M11": {
+      "pillarId": "PL3",
+      "trackRole": "branch",
+      "backboneOrder": null,
+      "canonicalDomain": "measurement",
+      "coreAtoms": [
+        "M11-01",
+        "M11-02",
+        "M11-03",
+        "M11-04"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 7,
+      "readMinutes": 28,
+      "branchReason": "面向实验计量与科研数据分析的残差诊断、相关协方差传播与暗不确定度进阶"
+    },
+    "M08": {
+      "pillarId": "PL4",
+      "trackRole": "backbone",
+      "backboneOrder": 9,
+      "canonicalDomain": "physics",
+      "coreAtoms": [
+        "M08-01",
+        "M08-02",
+        "M08-03"
+      ],
+      "deepeningAtoms": [
+        "M08-04"
+      ],
+      "directBridges": [
+        "B06"
+      ],
+      "sparkMinutes": 6,
+      "readMinutes": 25
+    },
+    "M10": {
+      "pillarId": "PL4",
+      "trackRole": "backbone",
+      "backboneOrder": 10,
+      "canonicalDomain": "physics",
+      "coreAtoms": [
+        "M10-01",
+        "M10-02",
+        "M10-03",
+        "M10-04"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [
+        "B06"
+      ],
+      "sparkMinutes": 6,
+      "readMinutes": 30
+    },
+    "M12": {
+      "pillarId": "PL4",
+      "trackRole": "backbone",
+      "backboneOrder": 11,
+      "canonicalDomain": "bridge",
+      "coreAtoms": [
+        "M12-01",
+        "M12-02",
+        "M12-03"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 6,
+      "readMinutes": 25
+    },
+    "M09": {
+      "pillarId": "PL4",
+      "trackRole": "branch",
+      "backboneOrder": null,
+      "canonicalDomain": "physics",
+      "coreAtoms": [
+        "M09-01",
+        "M09-02",
+        "M09-03"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 6,
+      "readMinutes": 25,
+      "branchReason": "连接概率统计与宏观能量定律的热力学与统计物理深化分支，不阻塞直通量子"
+    },
+    "B01": {
+      "pillarId": "PL1",
+      "trackRole": "bridge",
+      "backboneOrder": null,
+      "canonicalDomain": "bridge",
+      "coreAtoms": [
+        "B01-01"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 10,
+      "readMinutes": 12
+    },
+    "B02": {
+      "pillarId": "PL1",
+      "trackRole": "bridge",
+      "backboneOrder": null,
+      "canonicalDomain": "bridge",
+      "coreAtoms": [
+        "B02-01"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 12,
+      "readMinutes": 15
+    },
+    "B03": {
+      "pillarId": "PL2",
+      "trackRole": "bridge",
+      "backboneOrder": null,
+      "canonicalDomain": "bridge",
+      "coreAtoms": [
+        "B03-01"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 10,
+      "readMinutes": 12
+    },
+    "B04": {
+      "pillarId": "PL3",
+      "trackRole": "bridge",
+      "backboneOrder": null,
+      "canonicalDomain": "bridge",
+      "coreAtoms": [
+        "B04-01"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 12,
+      "readMinutes": 14
+    },
+    "B05": {
+      "pillarId": "PL2",
+      "trackRole": "bridge",
+      "backboneOrder": null,
+      "canonicalDomain": "bridge",
+      "coreAtoms": [
+        "B05-01"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 12,
+      "readMinutes": 14
+    },
+    "B06": {
+      "pillarId": "PL2",
+      "trackRole": "bridge",
+      "backboneOrder": null,
+      "canonicalDomain": "bridge",
+      "coreAtoms": [
+        "B06-01"
+      ],
+      "deepeningAtoms": [],
+      "directBridges": [],
+      "sparkMinutes": 12,
+      "readMinutes": 15
+    }
+  },
+  "jitBridgeRules": [
+    {
+      "bridgeId": "B01",
+      "skillKey": "matrix_mul",
+      "labelZh": "向量点积与 2×2 矩阵乘法",
+      "selfCheckPrompt": "能否不查公式说出 2×2 矩阵乘向量的几何含义（列向量组合与面积缩放）？",
+      "triggerSymptom": "看到矩阵乘法、基底变换或行列式面积含义就发懵",
+      "directTriggerUnits": [
+        "M01"
+      ],
+      "directTriggerAtoms": [
+        "M01-01"
+      ],
+      "estimatedMinutes": 12
+    },
+    {
+      "bridgeId": "B02",
+      "skillKey": "calc_deriv_int",
+      "labelZh": "导数、定积分与偏导数",
+      "selfCheckPrompt": "能否直观解释导数是局部切线斜率、积分是面积累积、偏导是固定其余变量？",
+      "triggerSymptom": "对链式法则、局部线性化或偏导符号感到陌生",
+      "directTriggerUnits": [
+        "M02",
+        "PR02"
+      ],
+      "directTriggerAtoms": [
+        "M02-01",
+        "PR02"
+      ],
+      "estimatedMinutes": 15
+    },
+    {
+      "bridgeId": "B03",
+      "skillKey": "complex_euler",
+      "labelZh": "复平面旋转与欧拉公式",
+      "selfCheckPrompt": "能否把复数相乘看作“模长相乘、幅角相加”，并写出 e^(iθ) 的圆周位置？",
+      "triggerSymptom": "看到 e^(iωt) 或复阻抗不知如何对应到真实正弦波",
+      "directTriggerUnits": [
+        "M04"
+      ],
+      "directTriggerAtoms": [
+        "M04-01"
+      ],
+      "estimatedMinutes": 12
+    },
+    {
+      "bridgeId": "B04",
+      "skillKey": "prob_var_bayes",
+      "labelZh": "随机变量、方差与贝叶斯",
+      "selfCheckPrompt": "能否区分条件概率 P(A|B) 与 P(B|A)，并解释方差刻画波动宽度的含义？",
+      "triggerSymptom": "容易把假阳性率与患病后验混淆，或对期望/方差公式发怵",
+      "directTriggerUnits": [
+        "PR03",
+        "PR04",
+        "M05"
+      ],
+      "directTriggerAtoms": [
+        "PR03",
+        "PR04",
+        "M05-01"
+      ],
+      "estimatedMinutes": 14
+    },
+    {
+      "bridgeId": "B05",
+      "skillKey": "ode_basic",
+      "labelZh": "微分方程与相空间轨迹",
+      "selfCheckPrompt": "能否从 y' = f(y) 的斜率场直接看出解曲线会往上爬还是趋于平衡点？",
+      "triggerSymptom": "看到微分方程只想着背通解套路，无法想象解曲线演化",
+      "directTriggerUnits": [
+        "M07"
+      ],
+      "directTriggerAtoms": [
+        "M07-01"
+      ],
+      "estimatedMinutes": 14
+    },
+    {
+      "bridgeId": "B06",
+      "skillKey": "wave_potential",
+      "labelZh": "简谐波、相量与势能谷底",
+      "selfCheckPrompt": "能否从 cos(kx-ωt) 判别行波方向，并由势能曲线 V(x) 的谷底判断稳定平衡？",
+      "triggerSymptom": "对波数 k、角频率 ω 或势能-力关系 F = -dV/dx 缺少直观画面",
+      "directTriggerUnits": [
+        "M06",
+        "M08",
+        "M10"
+      ],
+      "directTriggerAtoms": [
+        "M06-01",
+        "M08-01",
+        "M10-01"
+      ],
+      "estimatedMinutes": 15
+    }
+  ],
+  "curiositySparks": [
+    {
+      "sparkId": "SPK-PR01",
+      "unitId": "PR01",
+      "pillarId": "PL1",
+      "featuredHome": true,
+      "badge": "尺度谜题",
+      "title": "大土豆煮熟为何要花近 4 倍时间，蚂蚁从高楼摔下却安然无恙？",
+      "paradox": "直径翻倍的土豆煮熟时间并非翻倍而是接近 4 倍；而把蚂蚁等比例放大到大象体型，它的腿甚至撑不起自己的体重——决定生死的真是“绝对大小”吗？",
+      "stakes": [
+        "不解微分方程，30 秒内靠量纲与标度律否决离谱方案",
+        "看穿微米芯片散热与大型设备传热为何遵循完全不同的规律",
+        "警惕数学公式完全等价、代码计算却突然丢光精度的隐蔽陷阱"
+      ],
+      "everydayAnchor": "烹饪传热、生物体型极限、芯片封装散热、声学分贝估算",
+      "thinkingMethod": "先查量纲齐次、再看无量纲控制数与极端尺度极限，动笔算前先估数量级。",
+      "spoilerSafeBlindSpot": "传统教材常把量纲分析压缩成“课后查单位”，而通用 AI 容易忽略尺度跨越后的主导机制切换与数值表达式重排。",
+      "textbookBlindSpot": {
+        "trap": "教材常忽略毕奥数 Bi=hL/κ 决定的传热机制切换；通用 LLM 写小角代码时常随手写出 1 - cos(x)，在极小角度下因相近大数相减触发双精度浮点灾难性抵消。",
+        "scientistHeuristic": "先量纲、再极限、后数量级——动笔推演前先算无量纲控制数，并一眼筛查代码中是否存在“相近大数相减”。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "芯片封装与动力电池热管理",
+          "mechanism": "薄片散热受表面对流主导（τ∝L），厚电芯内部温升受热扩散锁死（τ∝L²/α），工程上必须缩短内部导热路径而非只加大风量。"
+        },
+        {
+          "domain": "通信与声学分贝预算",
+          "mechanism": "用 +3 dB ≈ 2× 功率与 +6 dB ≈ 2× 振幅跨越 10¹² 量级快速心算，混用 10 log₁₀ 与 20 log₁₀ 会直接算错功率级。"
+        }
+      ],
+      "linkedNodeIds": [
+        "PR01"
+      ]
+    },
+    {
+      "sparkId": "SPK-PR02",
+      "unitId": "PR02",
+      "pillarId": "PL2",
+      "featuredHome": false,
+      "badge": "离散陷阱",
+      "title": "求导步长越接近 0，电脑算出的导数就一定越准吗？",
+      "paradox": "微积分课说步长 h 越小导数越准——但在真实双精度计算机里，把 h 从 0.1 一路压到 10⁻¹⁵ 时，数值误差真的会一直单调缩小吗？高速旋转的车轮在手机视频里又为何会“倒转”？",
+      "stakes": [
+        "探究采样频率不足时信号频谱究竟会发生什么变化，以及后期软件能否挽救",
+        "亲手测出数值微分步长在真实浮点精度下的最佳区间，避开盲目调小参数的误区",
+        "识破高次多项式拟合在区间边缘剧烈抖动的假象"
+      ],
+      "everydayAnchor": "视频车轮倒转、数码相机摩尔纹、44.1 kHz 音频采样、数值求导代码",
+      "thinkingMethod": "把连续公式搬进离散计算机前，先评估截断误差与舍入误差的折中点，以及采样前的频带上限。",
+      "spoilerSafeBlindSpot": "微积分教材与数值计算常分家，通用 AI 写代码时极易随手给数值差分设过小步长，或建议在采样完成后再做数字滤波“去混叠”。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 写数值梯度代码常随手设 eps=1e-12（落入浮点舍入反弹区），或误称“采样率等于 2f_max 即够”“采样后再做数字低通滤波即可消除混叠”。",
+        "scientistHeuristic": "连续进离散，先撞两道墙——双精度中心差分步长卡在 h_opt ≈ 6×10⁻⁶；抗混叠模拟滤波必须在模数采样之前完成。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "手机录音与 CD 音频（44.1 kHz）",
+          "mechanism": "人耳上限约 20 kHz，芯片前端必须布置模拟低通抗混叠滤波器，防止超声干扰不可逆折叠成可听低频杂音。"
+        },
+        {
+          "domain": "相机摩尔纹与工业振动监测",
+          "mechanism": "织物彩色波纹源于空间采样混叠，光学低通滤镜与工业 5–10× 过采样遵循同一条奈奎斯特边界。"
+        }
+      ],
+      "linkedNodeIds": [
+        "PR02"
+      ]
+    },
+    {
+      "sparkId": "SPK-PR03",
+      "unitId": "PR03",
+      "pillarId": "PL3",
+      "featuredHome": false,
+      "badge": "精度幻觉",
+      "title": "同一台仪表连测 1,000 次误差棒细如发丝，结果为何仍可能错得离谱？",
+      "paradox": "重复测一千次把随机波动压到几乎为零，最终数值却依然系统性偏离真值——科研与新闻图表里的“误差棒”到底隐藏了哪些决定胜负的细节？",
+      "stakes": [
+        "一眼识破新闻与论文里截断纵轴或隐去误差棒定义的视觉误导",
+        "经费有限时快速判断该升级哪一台仪器对总误差改善最大",
+        "读懂体检、质检与物理实验报告里真实的可信区间"
+      ],
+      "everydayAnchor": "家用电子秤零点偏移、新闻柱状图视觉误导、实验经费分配",
+      "thinkingMethod": "先分清重复可压低的随机涨落与压不低的校准地板，再用灵敏度平方权重定位最大误差源。",
+      "spoilerSafeBlindSpot": "入门实验课常只算样本标准误，通用 AI 容易混用 SD/SEM/CI 并漏掉仪器校准证书带来的 B 类不确定度地板。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 常把 SEM 混作 SD，忽略 B 类系统误差地板，且在 N=3 小样本时机械乘以 k=2（真实 95% t 因子达 4.30）。",
+        "scientistHeuristic": "先找精度地板，再看方差大头——追问“测一百万次哪项误差纹丝不动”，并按公式幂次的平方权重锁定主误差源。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "电子秤与临床血压计校准",
+          "mechanism": "连测三次读数一致仅代表高精密度，若零点偏移（B 类误差）未校准，读数仍系统偏离真值。"
+        },
+        {
+          "domain": "科研与财经图表审计",
+          "mechanism": "柱状图纵轴不从 0 起步会夸大落差；不标注 SD / SEM / 95% CI 与样本量 n 的误差棒无法核验可靠性。"
+        }
+      ],
+      "linkedNodeIds": [
+        "PR03"
+      ]
+    },
+    {
+      "sparkId": "SPK-PR04",
+      "unitId": "PR04",
+      "pillarId": "PL3",
+      "featuredHome": false,
+      "badge": "统计反直觉",
+      "title": "准确率 99% 的罕见病筛查测出阳性，真正患病概率为何可能不到两成？",
+      "paradox": "灵敏度极高、误报率仅 5% 的检测给出阳性报告，为什么你依然大概率没得病？为什么一批批“统计显著”的研究几年后纷纷反转？",
+      "stakes": [
+        "看清筛查阳性背后的先验基率效应，避免被恐慌标题带偏",
+        "在 A/B 测试与科研筛选中避开多重检验带来的假阳性陷阱",
+        "明白“每组都赢、汇总反输”的辛普森悖论该如何用因果结构裁决"
+      ],
+      "everydayAnchor": "医学罕见病初筛复核、互联网 A/B 测试、营养学新闻反转",
+      "thinkingMethod": "见显著性先追问先验基率、同时检验了多少项与实际效应大小；见分组反转先画因果图。",
+      "spoilerSafeBlindSpot": "教材常把显著性阈值当成终点印章，通用 AI 常把 p 值误译为“结论为假的概率”，或机械宣称辛普森悖论一律看分组。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 常把 p=0.03 错译为“97% 概率为真”、把 p>0.05 错译为“证明无差异”，且忽视低先验基率下 FPRP 飙升与因果图（混淆 vs 对撞因子）对辛普森悖论的决定作用。",
+        "scientistHeuristic": "见 p 值必追三问（基率、检验数、效应量），见反转必画因果图（DAG）。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "医学罕见病初筛与确诊流程",
+          "mechanism": "低患病率使健康基数庞大，初筛阳性必须经独立二次复核以过滤大量假阳性。"
+        },
+        {
+          "domain": "产品 A/B 测试与高通量筛选",
+          "mechanism": "同时盯 20 个指标或数万特征而不做多重校正与预注册，随机涨落极易制造假爆款。"
+        }
+      ],
+      "linkedNodeIds": [
+        "PR04"
+      ]
+    },
+    {
+      "sparkId": "SPK-M01",
+      "unitId": "M01",
+      "pillarId": "PL1",
+      "featuredHome": true,
+      "badge": "几何压缩",
+      "title": "把照片压缩掉九成信息却几乎看不出糊，矩阵到底“扔”掉了什么？",
+      "paradox": "把一张清晰照片的像素当成矩阵拆解后，只留前 10% 的主成分画面依然逼真；另一方面，两个行列式相差一百万倍的方程组，为什么行列式更小的那个反而解得稳如泰山？",
+      "stakes": [
+        "摆脱死背行列式与矩阵乘法，用几何拉伸与旋转一眼看懂线性代数",
+        "理解图像压缩、主成分降维与推荐系统背后的奇异值主轴",
+        "避开科学计算中最容易让噪声放大成雪花的病态求逆陷阱"
+      ],
+      "everydayAnchor": "照片压缩、推荐算法降维、医学 CT 重建、多振子解耦",
+      "thinkingMethod": "把矩阵看成空间变形动作：用奇异值抓主方向与稳定度，别拿行列式大小衡量病态程度。",
+      "spoilerSafeBlindSpot": "传统线代课花大量篇幅算方阵行列式，却很少讲非对称矩阵特征值与奇异值的本质分野，以及正规方程为何会恶化数值精度。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 写最小二乘代码常直接求 (AᵀA)⁻¹Aᵀb（把条件数平方恶化为 κ₂²），或用 |det(A)| 大小判断矩阵是否病态。",
+        "scientistHeuristic": "看奇异值比（κ₂），绝不看行列式；解最小二乘走 QR/SVD，别碰 AᵀA。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "图像压缩与协同过滤推荐",
+          "mechanism": "截断 SVD 只保留能量最高的前若干奇异值主轴，在极低存储下保真主体结构并去噪。"
+        },
+        {
+          "domain": "医学 CT 与地球物理反演",
+          "mechanism": "传感器反推内部结构常高度病态，直接求逆会剧烈放大噪声，必须靠截断 SVD 或正则化稳定重建。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M01-01",
+        "M01-02",
+        "M01-03",
+        "M01-04"
+      ]
+    },
+    {
+      "sparkId": "SPK-M02",
+      "unitId": "M02",
+      "pillarId": "PL1",
+      "featuredHome": false,
+      "badge": "高维地形",
+      "title": "朝东走上坡、朝北走也上坡，为什么朝东北迈一步却会直接滚下山谷？",
+      "paradox": "站在一个曲面平地，沿两个坐标轴看都像稳稳的碗底（两个纯二阶导数都是正的），为什么斜着走一步却突然往下坠？高维空间里为什么到处都是“马鞍”而不是“坑底”？",
+      "stakes": [
+        "一眼看懂多元函数局部弯曲如何由交叉扭曲决定极值稳定性",
+        "理解约束优化里的拉格朗日乘子为什么等于“多加一份预算的边际回报”",
+        "明白为什么不能只靠梯度为零就断定找到了最优解"
+      ],
+      "everydayAnchor": "神经网络高维损失地形、资源预算调度、等高线爬山",
+      "thinkingMethod": "高维极值必看完整曲率矩阵（海森特征值）而非单轴切片；约束优化别忘检查边界与尖点。",
+      "spoilerSafeBlindSpot": "教材把拉格朗日乘子法教成套方程步骤，却常忽略约束梯度退化奇异点，通用 AI 遇到约束尖点时也常漏解。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 遇到约束尖点（∇g=0，如 y²-x³=0）常误判“方程无解故无极值”，或把海森矩阵为零一律当成平坦极小值（忽略猴鞍面）。",
+        "scientistHeuristic": "高维驻点查海森全特征值，约束极值必把 ∇g=0 奇异点并入候选集，用包络定理把 λ 读成灵敏度。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "深度学习高维优化地形",
+          "mechanism": "数百万维空间中所有曲率同时为正的概率极低，驻点多为鞍点，需要动量与随机扰动逃逸。"
+        },
+        {
+          "domain": "电网经济调度与资源分配",
+          "mechanism": "约束优化的拉格朗日乘子正是节点边际电价（影子价格），直接量化扩容收益。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M02-01",
+        "M02-02",
+        "M02-03",
+        "M02-04"
+      ]
+    },
+    {
+      "sparkId": "SPK-M03",
+      "unitId": "M03",
+      "pillarId": "PL1",
+      "featuredHome": false,
+      "badge": "拓扑反例",
+      "title": "水流里处处没有漩涡，为什么顺着它绕一圈却能白捡一份净做功？",
+      "paradox": "如果在二维水面上放一只微型风车，摆在任何位置它都不自转（处处无旋），按直觉绕圈一周净功应该归零——为什么只要水面正中戳出一个针眼大小的孔，绕一圈就永远非零？",
+      "stakes": [
+        "打通“门口数流量 = 屋内总源头”的三大矢量积分定理直觉",
+        "看懂空间拓扑（有没有孔洞）如何悄悄改写物理守恒律",
+        "避开计算电磁通量与弯曲曲面积分时最常见的面积误代陷阱"
+      ],
+      "everydayAnchor": "载流导线磁场环路、气象流场涡旋、计算流体力学网格守恒",
+      "thinkingMethod": "动用散度或旋度积分定理前，先拿手指检查区域内部有没有藏着奇点或穿孔。",
+      "spoilerSafeBlindSpot": "教材常把“无旋等价保守场”简化成口诀，通用 AI 算曲面积分时也常忘掉法向投影而错代曲面表面积。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 常无条件套用“∇×F=0 ⇒ 保守场”（忽略带孔非单连通反例），并在斯托克斯定理中把常旋度直接乘以半球表面积 2πR² 而漏掉圆盘投影 πR²。",
+        "scientistHeuristic": "用积分定理前，先戳一戳区域内部有没有奇点或空洞；算曲面积分先想能否拍平为边界投影。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "电磁铁与麦克斯韦方程组",
+          "mechanism": "载流导线相当于在截面挖出 2D 奇点，使磁场虽在导线外无旋却具备非零环路积分（安培环路定理）。"
+        },
+        {
+          "domain": "飞机气动与天气 CFD 仿真",
+          "mechanism": "有限体积法直接用高斯散度定理把偏微分方程写成网格面净通量守恒，天然防止质量与动量凭空增减。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M03-01",
+        "M03-02",
+        "M03-03"
+      ]
+    },
+    {
+      "sparkId": "SPK-M04",
+      "unitId": "M04",
+      "pillarId": "PL2",
+      "featuredHome": false,
+      "badge": "相量魔术",
+      "title": "复数把交流电路算得神准，为什么直接相乘算电功率却把 5W 电阻算成 0W？",
+      "paradox": "用复指数替代正弦波后，棘手的交流微分方程瞬间退化成初中四则运算——但为何一到计算功率这类乘积量，直接把电压复数乘电流复数却会算丢全部真实发热？",
+      "stakes": [
+        "看清虚数 i 不是玄学，而是平面上逆时针旋转 90° 的几何动作",
+        "学会划清“线性叠加可放心用相量”与“二次能量必须先回实部/取共轭”的红线",
+        "理解复平面极点位置如何决定滤波器稳定还是啸叫失控"
+      ],
+      "everydayAnchor": "交流电网功率因数、射频天线史密斯圆图、音频滤波器调谐",
+      "thinkingMethod": "线性运算借道复平面旋转降维，碰到能量/功率等非线性乘积立即取实部或配复共轭。",
+      "spoilerSafeBlindSpot": "教材沉醉于相量简化微分的顺畅感，较少强调二次量失效与“单点复可微不等于解析”的边界，通用 AI 也常算漏功率里的 1/2 因子或复共轭。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 算交流平均功率常漏乘 1/2 或漏取共轭 Ĩ*，并在复变函数中把单点复可微（如 |z|² 在原点）误当成解析，或对高阶极点误套一阶留数公式。",
+        "scientistHeuristic": "线性算子放手用相量，二次能量必配共轭与 1/2；判解析必查开圆盘，算留数先数极点阶数。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "工业电网功率因数补偿",
+          "mechanism": "感性电机让电流相位滞后产生无功功率 Q = ½Im(ṼĨ*)，并联电容利用负虚部抵消电抗、压低线损。"
+        },
+        {
+          "domain": "5G 射频天线阻抗匹配",
+          "mechanism": "工程师日常使用的史密斯圆图本质是复平面莫比乌斯保角变换，把无穷大阻抗半平面映入单位圆内调谐。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M04-01",
+        "M04-02",
+        "M04-03",
+        "M04-04"
+      ]
+    },
+    {
+      "sparkId": "SPK-M05",
+      "unitId": "M05",
+      "pillarId": "PL3",
+      "featuredHome": false,
+      "badge": "均值失效",
+      "title": "连测 10,000 次求平均，结果一定会越来越稳、误差棒越来越细吗？",
+      "paradox": "课本常说样本越多均值越稳——面对某些真实存在的物理谱线与极端事件分布，把一万次独立测量求平均，分布宽度会按 1/√n 收缩，还是会出现意想不到的结果？",
+      "stakes": [
+        "看清“中心极限定理”并不是无条件成立的万能护身符",
+        "识破把连续时间序列当独立样本、把误差棒人为压细数倍的隐蔽陷阱",
+        "分清“线性相关系数为 0”与“两个量毫无关系”的天壤之别"
+      ],
+      "everydayAnchor": "气候与分子模拟采样、金融极端风险、原子自然谱线展宽",
+      "thinkingMethod": "求平均前先查样本独不独立、尾部厚不厚；看相关性先画散点图而非只盯一个相关系数。",
+      "spoilerSafeBlindSpot": "教材常把高斯钟形曲线与 σ/√n 当成默认前提，通用 AI 处理时间序列时也高频忽略自相关导致的有效样本缩水。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 对时间序列几乎总是直接算 std/sqrt(n)（忽略一阶自相关使有效样本缩为 n_eff ≈ n(1-ρ)/(1+ρ)），且常将 ρ=0 错读成“统计独立”。",
+        "scientistHeuristic": "求平均前先查独立性与尾部厚薄，看相关性先画散点图；重尾放弃均值方差，改用中位数与 IQR。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "气候观测与分子动力学采样",
+          "mechanism": "高频率采样帧高度正相关，真实独立信息量远小于总帧数，必须按自相关时间折算有效样本量。"
+        },
+        {
+          "domain": "金融极端风险与网络突发流量",
+          "mechanism": "收益率与流量常呈幂律重尾，盲套高斯钟形模型会严重低估极端冲击与拥塞概率。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M05-01",
+        "M05-02",
+        "M05-03",
+        "M05-04"
+      ]
+    },
+    {
+      "sparkId": "SPK-M06",
+      "unitId": "M06",
+      "pillarId": "PL2",
+      "featuredHome": true,
+      "badge": "波形悖论",
+      "title": "把无数条光滑正弦波叠成直角方波，拐角旁的“小耳朵”会慢慢消失吗？",
+      "paradox": "用越来越多光滑的正弦波去拼一个棱角分明的方波，直觉觉得叠加项数越多误差应该处处归零——亲手叠加到几百甚至几万项后，台阶拐角究竟会发生什么？",
+      "stakes": [
+        "从中学三角函数手算出发，零跳跃看懂傅里叶级数如何“拼波形”",
+        "理解医学 MRI 影像边缘条纹伪影与高速通信带宽限制的共同根源",
+        "学会分辨“整体能量逼近”与“局部峰值误差”这两种截然不同的收敛"
+      ],
+      "everydayAnchor": "医学 MRI 边缘伪影、示波器方波振铃、音乐均衡器、5G 脉冲带宽",
+      "thinkingMethod": "先从两项手算建立直觉，再区分均方能量收敛与逐点峰值收敛，牢记时间压窄必然换来频谱变宽。",
+      "spoilerSafeBlindSpot": "教材和通用 AI 常含糊提及方波边缘过冲比例，却不交代相对“总跳变”还是“单侧平台”的分母口径，且常把振幅宽误作能量标准差。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 常笼统说“过冲约 9%”而不区分分母是总跳变高度 Δy（约 8.95%）还是单侧平台高度 A（约 17.90%）；并常混淆高斯振幅宽度 σ 与强度标准差 Δt=σ/√2。",
+        "scientistHeuristic": "断崖必生振铃，说比例必指分母（总跳变 vs 单侧平台），算时频不确定度必先平方成能量密度。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "医学 MRI 图像重建",
+          "mechanism": "MRI 在频域（k 空间）仅能采集有限高频，在脑组织与颅骨跃变边缘自然出现振铃伪影，需靠加窗与正则化抑制。"
+        },
+        {
+          "domain": "超快飞秒激光与 5G 通信",
+          "mechanism": "要把光脉冲或码元压得更短（Δt 极小），必然由时频不等式付出更宽光谱或信道带宽的物理代价。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M06-01",
+        "M06-02",
+        "M06-03",
+        "M06-04"
+      ]
+    },
+    {
+      "sparkId": "SPK-M07",
+      "unitId": "M07",
+      "pillarId": "PL2",
+      "featuredHome": false,
+      "badge": "共振误区",
+      "title": "系统明明还会来回摆动（欠阻尼），扫频驱动就一定会出现共振峰吗？",
+      "paradox": "放手后还会振荡衰减的减震器明明属于“欠阻尼”，但当你把阻尼比从很小逐步调高到接近 1 时，稳态幅频曲线的共振尖峰会在哪里、以什么方式变化？",
+      "stakes": [
+        "揭秘汽车悬架与精密光学隔振台如何把危险共振峰彻底“熨平”",
+        "看懂相平面轨迹如何一眼判断系统是稳定回归、发散还是极限环",
+        "避开多时间尺度刚性方程里经典显式算法突然算爆成 NaN 的大坑"
+      ],
+      "everydayAnchor": "汽车减震器设计、建筑抗震隔振、电路 SPICE 刚性仿真",
+      "thinkingMethod": "先看特征值实虚部画定性相图，再查阻尼比临界值与时间尺度跨度，别迷信显式高阶步长。",
+      "spoilerSafeBlindSpot": "科普和通用 AI 常混淆“欠阻尼振荡边界”与“振幅共振峰边界”，并在刚性方程发散时错误建议只靠提高显式算法阶数来救场。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 常误称“只要欠阻尼 ζ<1 就有位移共振峰”（真正红线是 ζ<1/√2≈0.7071），且遇刚性方程发散常建议换显式 RK4（其稳定域受 |hλ|≲2.785 锁死一样会爆）。",
+        "scientistHeuristic": "共振看 0.707 不看 1，纯虚特征值别轻信，快慢尺度差千倍直接换隐式求解器。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "汽车悬架与精密光学隔振台",
+          "mechanism": "把阻尼比调至 0.7 附近既消除颠簸共振尖峰，又比过阻尼更快回稳，获得最平坦频响。"
+        },
+        {
+          "domain": "化学燃烧与电路 SPICE 仿真",
+          "mechanism": "微秒级快过程与分钟级慢演化共存导致极端刚性，工业仿真软件默认使用隐式积分器（BDF/Radau）。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M07-01",
+        "M07-02",
+        "M07-03"
+      ]
+    },
+    {
+      "sparkId": "SPK-M08",
+      "unitId": "M08",
+      "pillarId": "PL4",
+      "featuredHome": true,
+      "badge": "太空翻滚",
+      "title": "把网球拍往空中一抛，为什么绕中间那根轴转一定会自己翻跟头？",
+      "paradox": "1958 年美国首颗卫星按教科书设计成细长铅笔状绕最小惯量轴稳定自旋，飞上太空仅几小时竟莫名翻成横着打滚——连日常随手抛起的网球拍也逃不掉的魔咒背后是什么？",
+      "stakes": [
+        "甩掉繁琐的受力箭头分解，用对称性直接“读出”自然界守恒律",
+        "看清“理想绝对刚体”与“哪怕带一丁点内部耗散的真实航天器”的天壤之别",
+        "理解天体与分子长时程模拟为何必须使用保结构积分器"
+      ],
+      "everydayAnchor": "网球拍空中翻转、卫星姿态设计、太阳系轨道长时程仿真",
+      "thinkingMethod": "先从对称性读守恒量，再核查坐标含不含时与内部耗不耗能，长时模拟必选保结构算法。",
+      "spoilerSafeBlindSpot": "教材常默认哈密顿量等于总机械能且忽略微小内部耗散，通用 AI 也常建议用普通高精度 RK4 长期积分保守轨道。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 常默认 H=T+V 且忽视真实卫星天线弯曲/燃料晃动耗能会把旋转从最小惯量轴逼向最大惯量轴，并常建议用非辛 RK4 长期跑开普勒轨道导致能量漂移。",
+        "scientistHeuristic": "先查对称性抄守恒量，再问坐标含不含时、内部耗不耗能；长时保守轨道必用辛积分器。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "自旋稳定航天器姿态设计",
+          "mechanism": "现代自旋卫星刻意做成扁饼状绕最大惯量轴旋转，顺应内部耗散定律将姿态锁死在能量最低的稳态。"
+        },
+        {
+          "domain": "天体力学与蛋白质分子动力学",
+          "mechanism": "普遍采用速度 Verlet 等辛算法，宁可单步阶数略低，也要保证数亿步后相空间体积与能量不单向漂移。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M08-01",
+        "M08-02",
+        "M08-03",
+        "M08-04"
+      ]
+    },
+    {
+      "sparkId": "SPK-M09",
+      "unitId": "M09",
+      "pillarId": "PL4",
+      "featuredHome": false,
+      "badge": "时间箭头",
+      "title": "完全隔热又不对外做功，气体温度丝毫没变，熵为何实打实暴增？",
+      "paradox": "一个绝热刚性盒子里抽掉隔板，理想气体涌满全盒，既没吸热（Q=0）也没做功（W=0），温度一分没变——凭什么说它的熵不可逆地增加了？空调消耗 1 度电又凭什么能搬运 3 度电热量？",
+      "stakes": [
+        "彻底分清“绝热”与“等熵”的根本区别，看清时间箭头的统计本质",
+        "看懂热泵空调效率为何能超过 100% 却完全不违背能量守恒",
+        "知道经典热容公式在深低温与纳米量子器件中为何突然失效"
+      ],
+      "everydayAnchor": "热泵空调制热、冰箱制冷与环境放热、深低温超导制冷",
+      "thinkingMethod": "算熵变先画孤立系统总边界再查过程可不可逆；用经典均分定理前先拿 k_B T 对比量子能隙。",
+      "spoilerSafeBlindSpot": "教材与通用 AI 极容易把“绝热（Q=0）”与“等熵（ΔS=0）”混为一谈，或把经典能量均分直接硬套进低温量子体系。",
+      "textbookBlindSpot": {
+        "trap": "大量回答将绝热等同于等熵（遗漏“可逆”前提），或把每自由度 ½k_B T 均分硬套到低温固体或有限能级系统（高温热容实际趋零）。",
+        "scientistHeuristic": "算熵变先画孤立边界再验可不可逆（牢记 dS=δQ_rev/T 的 rev）；用均分先比 k_B T 与能级间距。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "建筑热泵与工业余热回收",
+          "mechanism": "热泵制热受卡诺极限 COP_max=T_H/(T_H-T_C) 支配，室内外温差越小时搬运热量越高效，远超纯电热丝。"
+        },
+        {
+          "domain": "低温超导与半导体热设计",
+          "mechanism": "液氦/液氮温区晶格自由度发生量子冻结，材料比热远低于经典值，直接决定深低温制冷功率预算。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M09-01",
+        "M09-02",
+        "M09-03"
+      ]
+    },
+    {
+      "sparkId": "SPK-M10",
+      "unitId": "M10",
+      "pillarId": "PL4",
+      "featuredHome": true,
+      "badge": "量子穿墙",
+      "title": "电子能量明明高于前方势垒，为什么撞上去仍会被弹回近四分之一？",
+      "paradox": "按经典弹珠直觉，球只要滚得够高就 100% 越过山坡；但在微观世界，能量高于山顶的电子照样会被部分弹回，能量不够的电子反而能“穿墙而过”——这背后遵循什么统一法则？",
+      "stakes": [
+        "看懂手机闪存（NAND Flash）如何靠量子隧穿存数据，芯片微缩又为何怕它漏电",
+        "理解扫描隧道显微镜凭什么能“摸”出单个原子的凹凸",
+        "拆穿关于海森堡不确定性原理流传最广的“光子撞偏”科普误解"
+      ],
+      "everydayAnchor": "手机固态闪存、纳米芯片漏电墙、扫描隧道显微镜单原子成像",
+      "thinkingMethod": "丢掉经典弹珠想象，按波的阻抗匹配与对易关系看微观态，重点检验透射概率对势垒厚度与能量的依赖形式。",
+      "spoilerSafeBlindSpot": "通俗科普与通用 AI 常把不确定性原理误讲成“测量仪器撞偏粒子”，也常误称能量高于势垒即 100% 透射。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 高频把不确定性归因于“光子照明干扰”，声称 E>V₀ 全透射，或误称任何基态都取等号 σ_x σ_p = ħ/2（无限深势阱基态为 0.5679ħ，仅高斯波包取等号）。",
+        "scientistHeuristic": "丢掉弹珠按波阻抗匹配看边界；不确定性是波函数共轭的内禀下界，势垒厚度盯紧指数项 exp(-2κa)。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "扫描隧道显微镜（STM）",
+          "mechanism": "隧穿电流随间距呈指数衰减，探针拉开 0.1 nm 电流骤降近一个量级，天然赋予亚原子纵向分辨力。"
+        },
+        {
+          "domain": "NAND 闪存与先进芯片漏电墙",
+          "mechanism": "闪存借可控隧穿把电子锁入浮栅存数据，而纳米晶体管绝缘层过薄时的失控隧穿则成为微缩瓶颈。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M10-01",
+        "M10-02",
+        "M10-03",
+        "M10-04"
+      ]
+    },
+    {
+      "sparkId": "SPK-M11",
+      "unitId": "M11",
+      "pillarId": "PL3",
+      "featuredHome": false,
+      "badge": "计量仲裁",
+      "title": "拟合优度 R² = 0.9999 的完美直线，外推三倍量程为何错出 9 倍误差？",
+      "paradox": "一条校准直线在实测区间内几乎严丝合缝，一往外推就惨烈翻车；全球顶级实验室各自精心测出的引力常数，误差棒彼此竟完全碰不到一起——科学家如何诚实裁决？",
+      "stakes": [
+        "破除“R² 接近 1 就是真理”的科研幻觉，学会从残差形状抓出模型失配",
+        "探索两路输入误差存在正相关时，和、差或比值测量的合成不确定度会如何变化",
+        "掌握跨实验室数据打架时的国际计量仲裁工具（暗不确定度与 En 值）"
+      ],
+      "everydayAnchor": "传感器差分电桥、仪器校准外推、国际引力常数比对、双站点符合观测",
+      "thinkingMethod": "不迷信高 R² 先查残差结构，传播误差先判偏导同异号，多组冲突严禁盲目删点而应诚实引入暗不确定度。",
+      "spoilerSafeBlindSpot": "普通数理课几乎不讲残差自相关与暗不确定度；通用 AI 极易把高 R² 当成模型正确铁证，并误以为“假设输入量独立总是最保守”。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 常宣称“按独立 ρ=0 计算误差最保守”（求和/积时实际严重低估！），冲突时建议“剔除异常实验室”，写单摆代码还常错把模数 k 当参数 m=k² 传入 scipy.special.ellipk。",
+        "scientistHeuristic": "不信 R² 审残差，先判偏导同异号，多组冲突查 R_B 与暗不确定度 τ，绝不无依据删点。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "精密差分电桥与传感器温漂抑制",
+          "mechanism": "让两路温漂强正相关（ρ→+1），在差值或比值异号灵敏度下实现共模误差自动抵消。"
+        },
+        {
+          "domain": "国际计量比对与双站干涉仪（CODATA / LIGO）",
+          "mechanism": "采用 ISO 13528 En 值与 Paule-Mandel 暗不确定度 τ 评估可比性，用异地独立符合剥离局域隐性系统干扰。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M11-01",
+        "M11-02",
+        "M11-03",
+        "M11-04"
+      ]
+    },
+    {
+      "sparkId": "SPK-M12",
+      "unitId": "M12",
+      "pillarId": "PL4",
+      "featuredHome": false,
+      "badge": "大统一视角",
+      "title": "吉他弦振动、金属导热与纳米电子能级，为何解出同一套正弦驻波？",
+      "paradox": "机械弹簧链、热传导金属棒、交流电路滤波器与微观量子势阱看似风马牛不相及，为什么它们的底层空间本征模全都是同一套正交函数？学会一科怎样瞬间打通五科骨架？",
+      "stakes": [
+        "用厄米谱、线性响应与变分原理三大骨架把 12 个模块压缩成一张脑图",
+        "掌握算不出精确解时如何用变分原理夹逼真实基态的科研利器",
+        "划清大统一同构何时失效（非厄米、强非线性、边界条件违背）的红线"
+      ],
+      "everydayAnchor": "桥梁抗震有限元模态、光纤波导、量子化学从头算、无线信道辨识",
+      "thinkingMethod": "遇到新学科方程先认三件事：空间算符是否自伴、时间导数几阶、体系是否线性且满足本质边界。",
+      "spoilerSafeBlindSpot": "分科教材把相同数学骨架割裂在五门课里，而通用 AI 虽爱做跨学科类比，却常漏掉同构失效的边界条件与变分精度阶次差。",
+      "textbookBlindSpot": {
+        "trap": "通用 LLM 常误以为“变分基态能量误差 1% 说明试探波函数误差也仅 1%”（因驻值误差为二阶 O(ε²)，底下可能藏着 ~10% 波函数误差！），且常忽略本质边界条件违背会虚假跌破真基态。",
+        "scientistHeuristic": "先认空间算符自不自伴，再看时间导数阶次，用变分法必查本质边界与能量-态矢精度阶次差。"
+      },
+      "realWorldLens": [
+        {
+          "domain": "工程有限元模态与量子化学计算",
+          "mechanism": "桥梁抗震、光波导模式与分子电子结构共用同一套大型稀疏厄米广义特征值求解引擎。"
+        },
+        {
+          "domain": "光学色散吸收与通信信道辨识",
+          "mechanism": "因果律把传递函数极点锁在稳定半平面，使折射率与吸收谱互锁，也让短脉冲响应决定任意输入输出。"
+        }
+      ],
+      "linkedNodeIds": [
+        "M12-01",
+        "M12-02",
+        "M12-03"
+      ]
+    }
+  ],
+  "routeTemplates": [
+    {
+      "mode": "15m_spark",
+      "labelZh": "15 分钟好奇心火花",
+      "maxMinutes": 15,
+      "startingDepthLayer": "spark",
+      "usePrereqClosure": false
+    },
+    {
+      "mode": "2h_sprint",
+      "labelZh": "1–2 小时专题冲刺（最小负荷直通）",
+      "maxMinutes": 120,
+      "startingDepthLayer": "spark",
+      "usePrereqClosure": true,
+      "closureGranularity": "atom",
+      "jitBridges": true
+    },
+    {
+      "mode": "full_mastery",
+      "labelZh": "主干系统深耕（11 单元主脊 + 按需分支）",
+      "maxMinutes": 300,
+      "startingDepthLayer": "rigor",
+      "followBackboneOrder": true,
+      "jitBridges": true
+    }
+  ],
+  "transitiveShortcuts": {
+    "count": 51,
+    "totalUniqueDirectedPairs": 145,
+    "edges": [
+      {
+        "source_id": "B01-01",
+        "target_id": "M02-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B01-01",
+        "target_id": "M03-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B01-01",
+        "target_id": "M07-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B01-01",
+        "target_id": "M08-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B01-01",
+        "target_id": "M10-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B01-01",
+        "target_id": "M11-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B01-01",
+        "target_id": "M12-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B02-01",
+        "target_id": "M02-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B02-01",
+        "target_id": "M03-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B02-01",
+        "target_id": "M04-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B02-01",
+        "target_id": "M08-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B02-01",
+        "target_id": "M10-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B02-01",
+        "target_id": "M11-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B02-01",
+        "target_id": "M12-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B03-01",
+        "target_id": "M06-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B03-01",
+        "target_id": "M10-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B03-01",
+        "target_id": "M12-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B04-01",
+        "target_id": "M05-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B04-01",
+        "target_id": "M11-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B05-01",
+        "target_id": "M12-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B06-01",
+        "target_id": "M08-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "B06-01",
+        "target_id": "M12-01",
+        "relation_type": "bridge_for"
+      },
+      {
+        "source_id": "M01-02",
+        "target_id": "M08-04",
+        "relation_type": "prerequisite"
+      },
+      {
+        "source_id": "M01-02",
+        "target_id": "M12-01",
+        "relation_type": "prerequisite"
+      },
+      {
+        "source_id": "M01-03",
+        "target_id": "M11-03",
+        "relation_type": "tool_for"
+      },
+      {
+        "source_id": "M02-04",
+        "target_id": "M12-03",
+        "relation_type": "analogy"
+      },
+      {
+        "source_id": "M03-02",
+        "target_id": "M04-04",
+        "relation_type": "prerequisite"
+      },
+      {
+        "source_id": "M04-02",
+        "target_id": "M12-02",
+        "relation_type": "analogy"
+      },
+      {
+        "source_id": "M04-04",
+        "target_id": "M12-02",
+        "relation_type": "tool_for"
+      },
+      {
+        "source_id": "M05-01",
+        "target_id": "M05-04",
+        "relation_type": "prerequisite"
+      },
+      {
+        "source_id": "M05-01",
+        "target_id": "M11-04",
+        "relation_type": "tool_for"
+      },
+      {
+        "source_id": "M05-02",
+        "target_id": "M09-03",
+        "relation_type": "prerequisite"
+      },
+      {
+        "source_id": "M06-01",
+        "target_id": "M06-03",
+        "relation_type": "prerequisite"
+      },
+      {
+        "source_id": "M06-03",
+        "target_id": "M10-04",
+        "relation_type": "tool_for"
+      },
+      {
+        "source_id": "M06-03",
+        "target_id": "M12-02",
+        "relation_type": "prerequisite"
+      },
+      {
+        "source_id": "M07-01",
+        "target_id": "M08-04",
+        "relation_type": "analogy"
+      },
+      {
+        "source_id": "M10-03",
+        "target_id": "M12-03",
+        "relation_type": "analogy"
+      },
+      {
+        "source_id": "PR01",
+        "target_id": "M07-02",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR01",
+        "target_id": "M08-01",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR01",
+        "target_id": "M11-01",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR01",
+        "target_id": "M12-01",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR02",
+        "target_id": "M03-01",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR02",
+        "target_id": "M06-01",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR02",
+        "target_id": "M06-03",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR02",
+        "target_id": "M07-03",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR02",
+        "target_id": "M12-01",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR03",
+        "target_id": "M11-02",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR03",
+        "target_id": "M11-03",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR04",
+        "target_id": "M05-03",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR04",
+        "target_id": "M11-01",
+        "relation_type": "primer_for"
+      },
+      {
+        "source_id": "PR04",
+        "target_id": "M11-04",
+        "relation_type": "primer_for"
+      }
+    ]
+  }
+}

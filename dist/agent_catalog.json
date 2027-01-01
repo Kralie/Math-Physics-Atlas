@@ -320,6 +320,7 @@
   },
   "counts": {
     "bridges": 6,
+    "curiosity_sparks": 16,
     "edges": 149,
     "hint_profiles": 44,
     "learning_paths": 6,
@@ -327,10 +328,86 @@
     "media": 51,
     "modules": 12,
     "nodes": 54,
+    "pillars": 4,
     "primers": 4,
     "quizzes": 44,
     "textbook_chapters": 20,
     "verified_references": 20
+  },
+  "curriculum_architecture": {
+    "backbone_units": 11,
+    "branch_units": 5,
+    "bridge_units": 6,
+    "pillar_count": 4,
+    "pillars": [
+      {
+        "backbone_units": [
+          "PR01",
+          "M01",
+          "M02"
+        ],
+        "branch_units": [
+          "M03"
+        ],
+        "order": 1,
+        "pillar_id": "PL1",
+        "primary_bridges": [
+          "B01",
+          "B02"
+        ],
+        "title_zh": "空间、变化与尺度骨架"
+      },
+      {
+        "backbone_units": [
+          "M04",
+          "M06",
+          "M07"
+        ],
+        "branch_units": [
+          "PR02"
+        ],
+        "order": 2,
+        "pillar_id": "PL2",
+        "primary_bridges": [
+          "B03",
+          "B05",
+          "B06"
+        ],
+        "title_zh": "振动、频谱与演化规律"
+      },
+      {
+        "backbone_units": [
+          "PR03",
+          "M05"
+        ],
+        "branch_units": [
+          "PR04",
+          "M11"
+        ],
+        "order": 3,
+        "pillar_id": "PL3",
+        "primary_bridges": [
+          "B04"
+        ],
+        "title_zh": "随机性、证据与科学测量"
+      },
+      {
+        "backbone_units": [
+          "M08",
+          "M10",
+          "M12"
+        ],
+        "branch_units": [
+          "M09"
+        ],
+        "order": 4,
+        "pillar_id": "PL4",
+        "primary_bridges": [],
+        "title_zh": "自然定律与大统一同构"
+      }
+    ],
+    "schema_version": "3.0.0",
+    "transitive_shortcut_edges": 51
   },
   "edges": [
     {
@@ -1239,8 +1316,11 @@
       "schemas/tool_io.schema.json",
       "schemas/bridge_courses.schema.json",
       "schemas/lesson_guides.schema.json",
-      "schemas/media_manifest.schema.json"
-    ]
+      "schemas/media_manifest.schema.json",
+      "schemas/template_manifest.schema.json",
+      "schemas/curriculum_architecture.schema.json"
+    ],
+    "template_manifest": "template_manifest.json"
   },
   "learning_paths": [
     {
@@ -6040,7 +6120,19 @@
     }
   ],
   "schema_version": "2.0.0",
+  "template_manifest": {
+    "canonical_domains": [
+      "primer",
+      "math",
+      "physics",
+      "measurement",
+      "bridge"
+    ],
+    "domain_slug": "math-physics-atlas",
+    "server_name": "math-physics-atlas",
+    "template_schema_version": "1.0.0"
+  },
   "title": "数学物理知识图谱与交互教材",
   "title_en": "Math & Physics Knowledge Atlas",
-  "version": "2.0.0-rc.4"
+  "version": "3.0.0-rc.1"
 }

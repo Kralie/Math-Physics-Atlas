@@ -40,12 +40,16 @@ READ_ONLY_ANNOTATIONS = {
 }
 
 
-def build_tool_definitions() -> List[Dict[str, Any]]:
+def build_tool_definitions(engine: Optional[AtlasEngine] = None) -> List[Dict[str, Any]]:
+    domain_enum = list(engine.valid_domains) if (engine and engine.valid_domains) else ["math", "physics", "measurement", "primer", "bridge"]
+    tier_enum = list(engine.tier_order.keys()) if (engine and engine.tier_order) else ["L0", "L1", "L2", "L3"]
+    pillar_enum = [p["pillarId"] for p in engine.pillars] if (engine and engine.pillars) else ["PL1", "PL2", "PL3", "PL4"]
+    path_enum = sorted(engine.paths_by_id.keys()) if (engine and engine.paths_by_id) else ["P0", "P1", "P2", "P3", "P4", "P5"]
     return [
         {
             "name": "get_catalog",
             "description": (
-                "Return the complete spoiler-free Math-Physics Atlas v2 curriculum catalog: "
+                "Return the complete spoiler-free Math-Physics Atlas v3 curriculum catalog: "
                 "6 high-school bridge micro-courses (B01..B06), 4 L0 primers, 12 core modules, "
                 "16 zero-skip lesson guides with POE interactive labs, 54 concept nodes, 149 DAG edges, "
                 "6 learning paths (P0..P5), 20 textbook chapters, 51 verified visual assets, and 44 quiz counts "
@@ -132,12 +136,12 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
                     },
                     "domain": {
                         "type": "string",
-                        "enum": ["math", "physics", "measurement", "primer", "bridge"],
+                        "enum": domain_enum,
                         "description": "Optional domain filter.",
                     },
                     "tier": {
                         "type": "string",
-                        "enum": ["L0", "L1", "L2", "L3"],
+                        "enum": tier_enum,
                         "description": "Optional difficulty tier filter.",
                     },
                     "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
@@ -248,7 +252,7 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "path_id": {"type": "string", "enum": ["P0", "P1", "P2", "P3", "P4", "P5"]},
+                    "path_id": {"type": "string", "enum": path_enum},
                 },
                 "additionalProperties": False,
             },
@@ -280,7 +284,7 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
                 "type": "object",
                 "properties": {
                     "module_id": {"type": "string", "minLength": 1},
-                    "tier": {"type": "string", "enum": ["L0", "L1", "L2", "L3"]},
+                    "tier": {"type": "string", "enum": tier_enum},
                     "node_id": {"type": "string", "minLength": 1},
                 },
                 "additionalProperties": False,
@@ -358,6 +362,97 @@ def build_tool_definitions() -> List[Dict[str, Any]]:
             },
             "annotations": READ_ONLY_ANNOTATIONS,
         },
+        {
+            "name": "get_curriculum_backbone",
+            "description": (
+                "Return the 4-pillar knowledge backbone (PL1..PL4), elective advanced branches, "
+                "just-in-time bridge rules, transitive shortcut edge count, and 3-level semantic zoom hierarchy."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "pillar_id": {"type": "string", "enum": pillar_enum},
+                    "include_branches": {"type": "boolean", "default": True},
+                    "include_bridges": {"type": "boolean", "default": True},
+                    "include_atoms": {"type": "boolean", "default": False},
+                },
+                "additionalProperties": False,
+            },
+            "annotations": READ_ONLY_ANNOTATIONS,
+        },
+        {
+            "name": "personalize_route",
+            "description": (
+                "Build a cognitive-load-aware personalized route using atomic MSMS prerequisite closure "
+                "and just-in-time bridge injection (15m_spark, 2h_sprint, or full_mastery) tailored to "
+                "learner background and time budget without front-loading a wall of bridges."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "goal_unit_or_node": {"type": "string", "minLength": 1},
+                    "background": {
+                        "type": "string",
+                        "enum": ["high_school", "undergrad_stem", "grad_researcher", "curious_public"],
+                        "default": "high_school",
+                    },
+                    "time_budget_minutes": {"type": "integer", "minimum": 15, "maximum": 600, "default": 90},
+                    "mastered": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                    "mode": {
+                        "type": "string",
+                        "enum": ["15m_spark", "2h_sprint", "full_mastery"],
+                        "default": "2h_sprint",
+                    },
+                    "pillar_id": {"type": "string", "enum": pillar_enum},
+                    "include_branches": {"type": "boolean", "default": False},
+                },
+                "additionalProperties": False,
+            },
+            "annotations": READ_ONLY_ANNOTATIONS,
+        },
+        {
+            "name": "get_curiosity_sparks",
+            "description": (
+                "Return strictly spoiler-free curiosity spark cards (paradox, stakes, everyday anchor, "
+                "scientific thinking method, spoiler-safe blind-spot preview, and real-world engineering lenses)."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "unit_id": {"type": "string", "minLength": 1},
+                    "pillar_id": {"type": "string", "enum": pillar_enum},
+                    "featured_only": {"type": "boolean", "default": False},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 16},
+                },
+                "additionalProperties": False,
+            },
+            "annotations": READ_ONLY_ANNOTATIONS,
+        },
+        {
+            "name": "adaptive_scaffold",
+            "description": (
+                "Provide UCO 5-level adaptive scaffolding (l0 metacognitive -> l4 parallel worked analog) "
+                "paired with affective de-escalation and zero-shame JIT bridge escape hatches. Strictly "
+                "anti-spoiler: never reveals target quiz answers even at l4."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "unit_id": {"type": "string", "minLength": 1},
+                    "quiz_id": {"type": "string", "minLength": 1},
+                    "level": {"type": "string", "enum": ["l0", "l1", "l2", "l3", "l4"], "default": "l1"},
+                    "learner_state": {
+                        "type": "string",
+                        "enum": ["curious", "neutral", "stuck", "frustrated", "confident"],
+                        "default": "neutral",
+                    },
+                    "learner_choice": {"type": "string", "enum": ["A", "B", "C", "D"]},
+                    "attempt_count": {"type": "integer", "minimum": 1, "default": 1},
+                },
+                "additionalProperties": False,
+            },
+            "annotations": READ_ONLY_ANNOTATIONS,
+        },
     ]
 
 
@@ -385,6 +480,22 @@ def build_prompt_definitions() -> List[Dict[str, Any]]:
             "arguments": [
                 {"name": "target_id", "description": "Target concept node or module ID.", "required": True},
                 {"name": "max_minutes", "description": "Session duration budget in minutes (e.g. 90).", "required": False},
+            ],
+        },
+        {
+            "name": "curiosity_spark_onboarding",
+            "description": "Onboard a high-school or curious public learner via 3-minute curiosity sparks and a personalized low-load route.",
+            "arguments": [
+                {"name": "background", "description": "Learner background (high_school, undergrad_stem, grad_researcher, curious_public).", "required": False},
+                {"name": "time_budget_minutes", "description": "Available minutes (15..600).", "required": False},
+            ],
+        },
+        {
+            "name": "adaptive_deescalation_coach",
+            "description": "De-escalate frustration or math anxiety using UCO adaptive scaffolding and zero-shame JIT bridge drawers.",
+            "arguments": [
+                {"name": "unit_id", "description": "Unit ID where the learner feels stuck (e.g. M06).", "required": True},
+                {"name": "learner_state", "description": "Learner state (stuck, frustrated, neutral, curious, confident).", "required": False},
             ],
         },
     ]
@@ -481,18 +592,43 @@ class AtlasMCPServer:
 
     def __init__(self, engine: AtlasEngine) -> None:
         self.engine = engine
-        self.tools = build_tool_definitions()
+        self.tools = build_tool_definitions(self.engine)
         self.prompts = build_prompt_definitions()
         self.resource_templates = build_resource_templates()
         self.tool_by_name = {t["name"]: t for t in self.tools}
         self.tool_names = set(self.tool_by_name.keys())
 
     def _list_resources(self) -> List[Dict[str, Any]]:
+        n_bridges = len(self.engine.bridge_by_id)
+        n_guides = len(self.engine.lesson_guides_by_id)
+        n_nodes = len(self.engine.nodes)
+        n_edges = len(self.engine.edges)
+        n_paths = len(self.engine.paths_by_id)
+        n_media = len(self.engine.media_items)
+        n_quizzes = len(self.engine.quiz_by_id)
+        n_pillars = len(self.engine.pillars)
+        n_sparks = len(self.engine.curiosity_sparks)
         resources: List[Dict[str, Any]] = [
             {
                 "uri": "atlas://catalog",
                 "name": "Math-Physics Atlas Catalog (Spoiler-Free)",
-                "description": "Complete v2 curriculum metadata, 6 bridges, 16 lesson guides, 54 nodes, 137 edges, 6 learning paths, 51 verified visual assets, and 44 spoiler-free quiz IDs.",
+                "description": (
+                    f"Complete v{self.engine.version} curriculum metadata: {n_pillars} pillars, {n_bridges} bridges, "
+                    f"{n_guides} lesson guides, {n_nodes} nodes, {n_edges} edges, {n_paths} learning paths, "
+                    f"{n_media} verified visual assets, and {n_quizzes} spoiler-free quiz IDs."
+                ),
+                "mimeType": "application/json",
+            },
+            {
+                "uri": "atlas://backbone",
+                "name": f"Curriculum Backbone ({n_pillars} Pillars & Semantic Zoom)",
+                "description": "4-pillar knowledge backbone, elective branches, JIT bridge triggers, and collapsible transitive shortcut metadata.",
+                "mimeType": "application/json",
+            },
+            {
+                "uri": "atlas://sparks",
+                "name": f"Curiosity Sparks ({n_sparks} Spoiler-Free Hooks)",
+                "description": "High-knowability curiosity paradoxes, everyday anchors, scientific thinking methods, and real-world lenses (strictly spoiler-free).",
                 "mimeType": "application/json",
             },
             {
@@ -504,19 +640,19 @@ class AtlasMCPServer:
             {
                 "uri": "atlas://paths",
                 "name": "Graded Learning Paths (P0..P5)",
-                "description": "All 6 prerequisite-consistent learning paths with milestones.",
+                "description": f"All {n_paths} prerequisite-consistent legacy learning paths with milestones.",
                 "mimeType": "application/json",
             },
             {
                 "uri": "atlas://bridges",
                 "name": "High-School Bridge Micro-Courses (B01..B06)",
-                "description": "Spoiler-free summary of all 6 high-school bridge micro-courses.",
+                "description": f"Spoiler-free summary of all {n_bridges} high-school JIT bridge micro-courses.",
                 "mimeType": "application/json",
             },
             {
                 "uri": "atlas://media",
-                "name": "Verified Visual Asset Manifest (51 Figures)",
-                "description": "All 51 verified SVG and Wikimedia Commons visual assets with captions, observation points, and attribution.",
+                "name": f"Verified Visual Asset Manifest ({n_media} Figures)",
+                "description": f"All {n_media} verified SVG and Wikimedia Commons visual assets with captions, observation points, and attribution.",
                 "mimeType": "application/json",
             },
         ]
@@ -534,6 +670,12 @@ class AtlasMCPServer:
     def _read_resource(self, uri: str) -> Dict[str, Any]:
         if uri == "atlas://catalog":
             payload = self.engine.build_agent_catalog_payload()
+            return {"uri": uri, "mimeType": "application/json", "text": json.dumps(payload, ensure_ascii=False, indent=2)}
+        if uri == "atlas://backbone":
+            payload = self.engine.get_curriculum_backbone()
+            return {"uri": uri, "mimeType": "application/json", "text": json.dumps(payload, ensure_ascii=False, indent=2)}
+        if uri == "atlas://sparks":
+            payload = self.engine.get_curiosity_sparks()
             return {"uri": uri, "mimeType": "application/json", "text": json.dumps(payload, ensure_ascii=False, indent=2)}
         if uri == "atlas://llms.txt":
             return {"uri": uri, "mimeType": "text/plain", "text": self.engine.build_llms_txt()}
@@ -581,12 +723,11 @@ class AtlasMCPServer:
                 f"You are a Socratic math & physics tutor grounded in Math-Physics Atlas (v{self.engine.version}).\n"
                 f"Target topic: {topic} (learner level: {level}).\n"
                 "Follow these strict rules:\n"
-                "1. Call search_atlas / get_prerequisites first to identify prerequisite concepts and check learner readiness. "
-                "If a high-school prerequisite gap appears, route the learner to the matching bridge micro-course via atlas_list_bridges / atlas_get_bridge (B01..B06).\n"
-                "2. Explain intuition (get_concept_lesson section='summary' for hsEntryStory & symbolGlossary, or section='intuition') before zero-skip derivations; match learner tier.\n"
+                "1. Call get_curiosity_sparks / get_curriculum_backbone / search_atlas first so you frame the topic inside one of the 4 pillars rather than dumping fine-grained lists. Route high-school gaps just-in-time via atlas_get_bridge (B01..B06).\n"
+                "2. Explain intuition (get_concept_lesson section='summary', strict_predict_first=true for hsEntryStory & symbolGlossary) before zero-skip derivations; match learner tier.\n"
                 "3. Coach the POE interactive lab (Predict -> Operate -> Observe -> Explain) without revealing predict/check answers early, and reference verified figures via atlas_list_media using their observation_points_zh.\n"
                 "4. Administer a diagnostic quiz via get_quiz_item (anti-spoiler mode) and ask the learner for their choice & reasoning.\n"
-                "5. NEVER reveal answers before the learner tries; on mistakes, call evaluate_learner_attempt and escalate get_socratic_hint (Tier 1 -> 2 -> 3).\n"
+                "5. NEVER reveal answers before the learner tries; on mistakes or frustration, call evaluate_learner_attempt and adaptive_scaffold (l0..l4) or get_socratic_hint (Tier 1 -> 2 -> 3).\n"
                 "6. Do NOT complete graded assignments for the learner."
             )
             return {
@@ -608,7 +749,7 @@ class AtlasMCPServer:
                 f"The learner selected option {choice} on quiz {qid}.\n"
                 f"1. Call evaluate_learner_attempt(quiz_id='{qid}', choice='{choice}', attempt_count=1).\n"
                 "2. If incorrect, DO NOT reveal the answer. Paraphrase the misconception empathetically, ask the returned "
-                "socratic_probe question, and offer to review the returned remediation_nodes (or matching bridge B01..B06) or give Tier 1 hint via get_socratic_hint.\n"
+                "socratic_probe question, and offer adaptive_scaffold (or JIT bridge B01..B06) or Tier 1 hint via get_socratic_hint.\n"
                 "3. If correct, congratulate the learner, summarize the explanation, and ask the post_mastery_probe."
             )
             return {
@@ -630,12 +771,53 @@ class AtlasMCPServer:
             if budget < 15 or budget > 600:
                 raise AtlasError("INVALID_ARGUMENT", "'max_minutes' must be between 15 and 600.")
             text = (
-                f"Help the learner plan a prerequisite-safe self-study session toward {target} (budget: {budget} min).\n"
-                f"1. Ask which foundational concepts they already feel comfortable with, then call build_study_plan(target_id='{target}', max_minutes={budget}).\n"
-                "2. Present current_session steps concisely with time estimates (including any high-school bridge micro-courses B01..B06) and ask the learner to start at Step 1 and complete its Socratic checkpoint."
+                f"Help the learner plan a low-cognitive-load, prerequisite-safe self-study session toward {target} (budget: {budget} min).\n"
+                f"1. Ask their background and which concepts feel familiar, then call personalize_route(goal_unit_or_node='{target}', time_budget_minutes={budget}) (or build_study_plan for strict atom-level view).\n"
+                "2. Present current_session steps concisely with time estimates and keep JIT bridges optional on demand; ask the learner to start at Step 1 and make their first prediction."
             )
             return {
                 "description": f"Study plan coaching prompt for {target}",
+                "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+            }
+        if name == "curiosity_spark_onboarding":
+            bg = str(arguments.get("background", "high_school")).strip().lower()
+            if bg not in ("high_school", "undergrad_stem", "grad_researcher", "curious_public"):
+                raise AtlasError("INVALID_ARGUMENT", f"Invalid background: {bg!r}.")
+            budget_raw = arguments.get("time_budget_minutes", 30)
+            try:
+                budget = int(budget_raw)
+            except (TypeError, ValueError) as exc:
+                raise AtlasError("INVALID_ARGUMENT", "'time_budget_minutes' must be an integer 15..600.") from exc
+            if budget < 15 or budget > 600:
+                raise AtlasError("INVALID_ARGUMENT", "'time_budget_minutes' must be between 15 and 600.")
+            text = (
+                f"Onboard a {bg} learner with {budget} minutes available using Curiosity-First low-load pedagogy.\n"
+                "1. Call get_curiosity_sparks(featured_only=true) and present 3 counter-intuitive everyday paradoxes (without any dense equations or spoilers).\n"
+                f"2. Ask which paradox sparks their curiosity most, then call personalize_route(goal_unit_or_node=<chosen>, background='{bg}', time_budget_minutes={budget}, mode='15m_spark' or '2h_sprint').\n"
+                "3. Keep high-school bridges as zero-shame just-in-time options rather than mandatory homework upfront."
+            )
+            return {
+                "description": f"Curiosity-spark onboarding prompt ({bg}, {budget}m)",
+                "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+            }
+        if name == "adaptive_deescalation_coach":
+            uid_raw = arguments.get("unit_id")
+            if not isinstance(uid_raw, str) or not uid_raw.strip():
+                raise AtlasError("INVALID_ARGUMENT", "Prompt 'adaptive_deescalation_coach' requires non-empty string 'unit_id'.")
+            uid = uid_raw.strip().upper()
+            if uid not in self.engine.unit_by_id:
+                raise AtlasError("UNIT_NOT_FOUND", f"Unknown unit_id: {uid_raw!r}.")
+            state = str(arguments.get("learner_state", "frustrated")).strip().lower()
+            if state not in ("curious", "neutral", "stuck", "frustrated", "confident"):
+                raise AtlasError("INVALID_ARGUMENT", f"Invalid learner_state: {state!r}.")
+            text = (
+                f"The learner feels '{state}' while studying unit {uid}.\n"
+                f"1. Call adaptive_scaffold(unit_id='{uid}', level='l2', learner_state='{state}') immediately.\n"
+                "2. Validate that feeling stuck is normal during conceptual restructuring—never lecture or dump a wall of derivations.\n"
+                "3. Offer ONE concrete choice: either inspect the unit's 10-minute zero-shame JIT bridge (from jit_bridge_escape_hatch) or try a single low-stakes intuitive check."
+            )
+            return {
+                "description": f"Adaptive anti-aversion coaching prompt for {uid} ({state})",
                 "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
             }
         raise AtlasError("PROMPT_NOT_FOUND", f"Unknown MCP prompt: {name!r}.")
@@ -643,6 +825,39 @@ class AtlasMCPServer:
     def _call_tool(self, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         if name == "get_catalog":
             return self.engine.get_catalog()
+        if name == "get_curriculum_backbone":
+            return self.engine.get_curriculum_backbone(
+                pillar_id=args.get("pillar_id"),
+                include_branches=args.get("include_branches", True),
+                include_bridges=args.get("include_bridges", True),
+                include_atoms=args.get("include_atoms", False),
+            )
+        if name == "personalize_route":
+            return self.engine.personalize_route(
+                goal_unit_or_node=args.get("goal_unit_or_node"),
+                background=args.get("background", "high_school"),
+                time_budget_minutes=args.get("time_budget_minutes", 90),
+                mastered=args.get("mastered"),
+                mode=args.get("mode", "2h_sprint"),
+                pillar_id=args.get("pillar_id"),
+                include_branches=args.get("include_branches", False),
+            )
+        if name == "get_curiosity_sparks":
+            return self.engine.get_curiosity_sparks(
+                unit_id=args.get("unit_id"),
+                pillar_id=args.get("pillar_id"),
+                featured_only=args.get("featured_only", False),
+                limit=args.get("limit", 16),
+            )
+        if name == "adaptive_scaffold":
+            return self.engine.adaptive_scaffold(
+                unit_id=args.get("unit_id"),
+                quiz_id=args.get("quiz_id"),
+                level=args.get("level", "l1"),
+                learner_state=args.get("learner_state", "neutral"),
+                learner_choice=args.get("learner_choice"),
+                attempt_count=args.get("attempt_count", 1),
+            )
         if name == "atlas_list_bridges":
             return self.engine.list_bridges()
         if name == "atlas_get_bridge":
@@ -759,6 +974,7 @@ class AtlasMCPServer:
             if method == "initialize":
                 client_ver = str(params.get("protocolVersion", DEFAULT_PROTOCOL_VERSION))
                 negotiated = client_ver if client_ver in SUPPORTED_PROTOCOL_VERSIONS else DEFAULT_PROTOCOL_VERSION
+                srv_name = self.engine.manifest.get("agentRuntime", {}).get("serverName", "math-physics-atlas")
                 result = {
                     "protocolVersion": negotiated,
                     "capabilities": {
@@ -767,13 +983,14 @@ class AtlasMCPServer:
                         "prompts": {"listChanged": False},
                     },
                     "serverInfo": {
-                        "name": "math-physics-atlas",
+                        "name": srv_name,
                         "version": self.engine.version,
                     },
                     "instructions": (
-                        "Math-Physics Atlas Socratic tutoring server. Always respect the anti-spoiler policy: "
-                        "check prerequisites, teach intuition before derivations, withhold quiz answers until the "
-                        "learner attempts, and escalate hints progressively from Tier 1 to Tier 3."
+                        "Math-Physics Atlas Socratic tutoring server. Always start from curiosity sparks & "
+                        "the 4-pillar backbone, use personalize_route + adaptive_scaffold to avoid cognitive overload, "
+                        "keep JIT bridges zero-shame, teach intuition before derivations, withhold quiz & POE answers "
+                        "until the learner attempts, and escalate hints progressively."
                     ),
                 }
                 return {"jsonrpc": "2.0", "id": req_id, "result": result}

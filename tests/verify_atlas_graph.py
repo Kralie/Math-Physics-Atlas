@@ -681,6 +681,102 @@ def verify_references(rec: AuditRecorder, atlas: dict[str, Any]) -> None:
               len(stale_tier_entries) == 0, f"stale={stale_tier_entries}")
 
 
+def verify_curriculum_architecture(
+    rec: AuditRecorder,
+    node_to_mod: dict[str, str],
+    edges: list[dict[str, str]],
+) -> None:
+    sec = "5.CurriculumArchitecture"
+    ca_path = DATA_DIR / "curriculum_architecture.json"
+    rec.check(sec, "data/curriculum_architecture.json exists", ca_path.is_file(), str(ca_path.name))
+    if not ca_path.is_file():
+        return
+
+    ca = json.loads(ca_path.read_text(encoding="utf-8"))
+    pillars = ca.get("pillars", [])
+    unit_reg = ca.get("unitRegistry", {})
+    sparks = ca.get("curiositySparks", [])
+    sc_obj = ca.get("transitiveShortcuts", {})
+    shortcuts = sc_obj.get("edges", []) if isinstance(sc_obj, dict) else []
+
+    rec.check(
+        sec,
+        "4 macro pillars (PL1..PL4) partition all 22 units (11 backbone + 5 branch + 6 bridge)",
+        len(pillars) == 4
+        and [p.get("pillarId") for p in pillars] == ["PL1", "PL2", "PL3", "PL4"]
+        and len(unit_reg) == 22
+        and sum(1 for u in unit_reg.values() if u.get("trackRole") == "backbone") == 11
+        and sum(1 for u in unit_reg.values() if u.get("trackRole") == "branch") == 5
+        and sum(1 for u in unit_reg.values() if u.get("trackRole") == "bridge") == 6,
+        f"pillars={len(pillars)}, units={len(unit_reg)}",
+    )
+
+    # Every pillar's backbone + branch units must partition all 16 core units (PR01-PR04, M01-M12)
+    covered_core: list[str] = []
+    for p in pillars:
+        covered_core.extend(p.get("backboneUnits", []))
+        covered_core.extend(p.get("branchUnits", []))
+    rec.check(
+        sec,
+        "Pillars partition all 16 core units (PR01..PR04, M01..M12) with zero duplicates or gaps",
+        len(covered_core) == 16 and set(covered_core) == EXPECTED_TARGETS,
+        f"covered={len(covered_core)}, unique={len(set(covered_core))}",
+    )
+
+    # Every spark references a valid core unit and has zero M06 pre-prediction numeric leaks
+    spark_units = [s.get("unitId") for s in sparks]
+    m06_spark = next((s for s in sparks if s.get("unitId") == "M06"), {})
+    m06_pre_blob = " ".join(
+        str(m06_spark.get(k, ""))
+        for k in ("question", "everydayHook", "spoilerSafeBlindSpot", "tryFirstPrompt")
+    )
+    m06_leaks = [tok for tok in ("8.95%", "0.1790", "17.90%", "0.08949", "永不消失") if tok in m06_pre_blob]
+    rec.check(
+        sec,
+        "16 curiosity sparks cover all 16 core units with zero M06 pre-prediction numeric spoilers",
+        len(sparks) == 16 and set(spark_units) == EXPECTED_TARGETS and not m06_leaks,
+        f"sparks={len(sparks)}, m06_leaks={m06_leaks}",
+    )
+
+    # Independent verification of exact 51 transitive shortcut edges across all directed edges
+    adj: dict[str, set[str]] = defaultdict(set)
+    for e in edges:
+        adj[e["source_id"]].add(e["target_id"])
+    computed_shortcuts: set[tuple[str, str]] = set()
+    for u, nbrs in adj.items():
+        for v in nbrs:
+            q: deque[str] = deque(w for w in nbrs if w != v)
+            seen = set(q)
+            while q:
+                cur = q.popleft()
+                if cur == v:
+                    computed_shortcuts.add((u, v))
+                    break
+                for nxt in adj.get(cur, ()):
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        q.append(nxt)
+    declared_shortcuts = {(s["source_id"], s["target_id"]) for s in shortcuts}
+    rec.check(
+        sec,
+        "Declared transitiveShortcuts match independently computed transitive shortcut pairs (51)",
+        sc_obj.get("count") == 51 and len(declared_shortcuts) == 51 and declared_shortcuts == computed_shortcuts,
+        f"computed={len(computed_shortcuts)}, declared={len(declared_shortcuts)}",
+    )
+
+    # M04 split check: coreAtoms & deepeningAtoms partition M04's 4 nodes
+    m04_reg = unit_reg.get("M04", {})
+    m04_nodes = {nid for nid, mid in node_to_mod.items() if mid == "M04"}
+    core_a = set(m04_reg.get("coreAtoms", []))
+    deep_a = set(m04_reg.get("deepeningAtoms", []))
+    rec.check(
+        sec,
+        "M04 coreAtoms (L1) and deepeningAtoms (L2/L3) cleanly partition all 4 M04 graph nodes",
+        bool(core_a) and bool(deep_a) and core_a.isdisjoint(deep_a) and (core_a | deep_a) == m04_nodes,
+        f"core={sorted(core_a)}, deep={sorted(deep_a)}",
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Math-Physics Atlas knowledge graph, paths & references audit suite.")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional path to write JSON report.")
@@ -695,12 +791,13 @@ def main() -> int:
     edges = verify_edges_and_connections(rec, node_to_mod, node_to_tier, atlas, bridges_data)
     verify_learning_paths(rec, node_to_mod, edges)
     verify_references(rec, atlas)
+    verify_curriculum_architecture(rec, node_to_mod, edges)
 
     elapsed = time.perf_counter() - t0
     summ = rec.summary()
 
     print("=" * 78)
-    print("MATH-PHYSICS ATLAS GRAPH & METADATA AUDIT v2.0.0-rc.4 (tests/verify_atlas_graph.py)")
+    print("MATH-PHYSICS ATLAS GRAPH & METADATA AUDIT v3.0.0-rc.1 (tests/verify_atlas_graph.py)")
     print("=" * 78)
     for r in rec.results:
         if r.status != "PASS":

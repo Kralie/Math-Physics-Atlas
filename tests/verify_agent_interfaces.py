@@ -102,7 +102,6 @@ def run_cli(*args: str, expected_rc: int = 0) -> Tuple[int, str, str]:
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
-        encoding="utf-8",
         timeout=30,
         check=False,
     )
@@ -349,10 +348,10 @@ def verify_cli_e2e() -> None:
     cat = json.loads(out) if rc == 0 else {}
     ok_s, msg_s = validate_against_def(cat, "catalog_response")
     check(
-        "CLI `catalog` returns valid schema-compliant JSON (v2.0.0-rc.4) with 54 nodes, 149 edges, 6 bridges, 20 chapters & 44 quizzes",
+        "CLI `catalog` returns valid schema-compliant JSON (v3.0.0-rc.1) with 54 nodes, 149 edges, 6 bridges, 20 chapters & 44 quizzes",
         rc == 0
         and ok_s
-        and cat.get("version") == "2.0.0-rc.4"
+        and cat.get("version") == "3.0.0-rc.1"
         and cat.get("counts", {}).get("nodes") == 54
         and cat.get("counts", {}).get("edges") == 149
         and cat.get("counts", {}).get("bridges") == 6
@@ -712,6 +711,130 @@ def verify_cli_e2e() -> None:
     ok_e, _ = validate_against_def(err_obj, "error_response")
     check("CLI invalid quiz ID exits 2 with schema-compliant structured JSON error", rc_err == 2 and ok_e and err_obj.get("error", {}).get("code") == "QUIZ_NOT_FOUND")
 
+    # v3.0.0-rc.1 CLI checks: backbone, route, sparks, scaffold, bridge domain normalization
+    rc_bb, out_bb, err_bb = run_cli("backbone")
+    bb = json.loads(out_bb) if rc_bb == 0 else {}
+    ok_bb, msg_bb = validate_against_def(bb, "backbone_response")
+    check(
+        "v3 CLI `backbone` returns 4 pillars, 11 backbone, 5 branches, 6 bridges & 51 transitive shortcuts",
+        rc_bb == 0
+        and ok_bb
+        and bb.get("summary", {}).get("total_pillars") == 4
+        and bb.get("summary", {}).get("backbone_units") == 11
+        and bb.get("summary", {}).get("branch_units") == 5
+        and bb.get("summary", {}).get("bridge_units") == 6
+        and bb.get("summary", {}).get("transitive_shortcut_edges") == 51,
+        err_bb[:100] or msg_bb,
+    )
+
+    rc_rt, out_rt, err_rt = run_cli("route", "--goal", "M10-04", "--background", "high_school", "--budget", "90")
+    rt = json.loads(out_rt) if rc_rt == 0 else {}
+    ok_rt, msg_rt = validate_against_def(rt, "personalized_route_response")
+    check(
+        "v3 CLI `route --goal M10-04 --background high_school --budget 90` returns budgeted MSMS session + JIT bridges",
+        rc_rt == 0
+        and ok_rt
+        and len(rt.get("current_session", [])) >= 1
+        and len(rt.get("jit_bridges_on_demand", [])) >= 1
+        and rt.get("answers_revealed") is False,
+        err_rt[:100] or msg_rt,
+    )
+
+    rc_sp, out_sp, err_sp = run_cli("sparks", "--unit", "M06")
+    sp = json.loads(out_sp) if rc_sp == 0 else {}
+    ok_sp, msg_sp = validate_against_def(sp, "curiosity_sparks_response")
+    sp_leaks = [tok for tok in ("8.95%", "0.1790", "17.90%", "0.08949", "textbookBlindSpot") if tok in out_sp]
+    check(
+        "v3 CLI `sparks --unit M06` returns spoiler-free spark with ZERO 8.95%/0.1790/17.90%/textbookBlindSpot leaks",
+        rc_sp == 0 and ok_sp and sp.get("count") == 1 and not sp_leaks,
+        err_sp[:100] or msg_sp or f"leaks={sp_leaks}",
+    )
+
+    scaf_all_ok = True
+    scaf_err = ""
+    for lvl in ("l0", "l1", "l2", "l3", "l4"):
+        rc_sc, out_sc, err_sc = run_cli("scaffold", "--quiz", "Q30", "--level", lvl, "--attempt", "2", "--choice", "B", "--state", "frustrated")
+        sc = json.loads(out_sc) if rc_sc == 0 else {}
+        ok_sc, msg_sc = validate_against_def(sc, "adaptive_scaffold_response")
+        if rc_sc != 0 or not ok_sc or sc.get("answer_revealed") is not False:
+            scaf_all_ok = False
+            scaf_err = f"{lvl}: rc={rc_sc}, msg={msg_sc}, err={err_sc[:80]}"
+            break
+        if lvl == "l4" and not (sc.get("scaffold") or {}).get("worked_analog"):
+            scaf_all_ok = False
+            scaf_err = f"l4 missing scaffold.worked_analog (keys={list((sc.get('scaffold') or {}).keys())})"
+            break
+    check(
+        "v3 CLI `scaffold --quiz Q30 --level l0..l4 --state frustrated` enforces answer_revealed=False and supplies l4 worked analog",
+        scaf_all_ok,
+        scaf_err or "l0..l4 verified",
+    )
+
+    rc_sbr, out_sbr, _ = run_cli("search", "微积分", "--domain", "bridge")
+    sbr = json.loads(out_sbr) if rc_sbr == 0 else {}
+    sbr_ids = [r.get("id") for r in sbr.get("results", [])]
+    check(
+        "v3 CLI `search --domain bridge` resolves normalized high-school bridge units (B01..B06)",
+        rc_sbr == 0 and any(str(i).startswith("B0") for i in sbr_ids),
+        f"ids={sbr_ids[:6]}",
+    )
+
+    # Post-audit P0-3 regression: UNIT_QUIZ_MISMATCH guard & exhaustive 44-quiz l4 anti-spoiler sweep
+    rc_mm, out_mm, _ = run_cli("scaffold", "--unit", "M06", "--quiz", "Q21", "--level", "l1", expected_rc=2)
+    mm_obj = json.loads(out_mm) if out_mm.strip().startswith("{") else {}
+    check(
+        "v3 Post-audit P0-3: CLI `scaffold --unit M06 --quiz Q21` rejects mismatched unit/quiz with UNIT_QUIZ_MISMATCH",
+        rc_mm == 2 and mm_obj.get("error", {}).get("code") == "UNIT_QUIZ_MISMATCH",
+        f"rc={rc_mm}, code={mm_obj.get('error', {}).get('code')}",
+    )
+
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    from atlas_core import AtlasEngine as _AE
+    _eng = _AE(repo_root=REPO_ROOT)
+    _all_quizzes = _eng.content.get("quizzes", [])
+    l4_leaks: List[str] = []
+    for q_item in _all_quizzes:
+        qid = q_item["id"]
+        correct_opt = str(q_item["options"][q_item["answerIndex"]]).strip()
+        sc4 = _eng.adaptive_scaffold(quiz_id=qid, level="l4", attempt_count=2, learner_state="frustrated")
+        wa = (sc4.get("scaffold") or {}).get("worked_analog")
+        wa_blob = json.dumps(wa, ensure_ascii=False)
+        if sc4.get("answer_revealed") is not False or not isinstance(wa, dict) or not wa:
+            l4_leaks.append(f"{qid}:missing_or_revealed")
+            continue
+        if len(correct_opt) >= 6 and correct_opt in wa_blob:
+            l4_leaks.append(f"{qid}:correct_opt_leak")
+        # Check that distinctive numeric constants (e.g. 8.95%, 0.1790, 0.707) from the correct option are not leaked
+        for num_tok in re.findall(r"\d+\.\d+%?", correct_opt):
+            if num_tok in wa_blob:
+                l4_leaks.append(f"{qid}:num_leak({num_tok})")
+                break
+    check(
+        "v3 Post-audit P0-3: exhaustive l4 worked_analog sweep across ALL 44 quizzes (Q01–Q44) has ZERO answer/numeric leaks",
+        len(_all_quizzes) == 44 and not l4_leaks,
+        f"checked={len(_all_quizzes)}, leaks={l4_leaks[:5]}",
+    )
+
+    # Post-audit P1-2 regression: pre-lab real_world_lens mechanisms gated in get_curiosity_sparks & strict lesson
+    sp_all = _eng.get_curiosity_sparks()
+    rw_unredacted = [
+        s.get("unit_id")
+        for s in sp_all.get("sparks", [])
+        if any("完成本节 POE 预测实验后解锁" not in str(rw.get("mechanism", "")) for rw in (s.get("real_world_lens") or []))
+    ]
+    m06_strict_rw = ((_eng.get_lesson("M06", section="all", strict_predict_first=True).get("curiosity_spark") or {}).get("real_world_lens")) or []
+    m06_unlock_rw = ((_eng.get_lesson("M06", section="all", strict_predict_first=False, include_poe_answers=True).get("curiosity_spark") or {}).get("real_world_lens")) or []
+    check(
+        "v3 Post-audit P1-2: real_world_lens mechanisms are gated pre-lab across all 16 sparks & strict lessons, and unlocked post-lab",
+        len(sp_all.get("sparks", [])) == 16
+        and not rw_unredacted
+        and len(m06_strict_rw) >= 1
+        and all("完成本节 POE 预测实验后解锁" in str(rw.get("mechanism", "")) for rw in m06_strict_rw)
+        and any("MRI" in str(rw.get("mechanism", "")) or "k 空间" in str(rw.get("mechanism", "")) for rw in m06_unlock_rw),
+        f"unredacted={rw_unredacted[:4]}, strict_cnt={len(m06_strict_rw)}, unlock_cnt={len(m06_unlock_rw)}",
+    )
+
+
 
 # =============================================================================
 # Section 4: Live MCP JSON-RPC 2.0 Stdio Server End-to-End Tests
@@ -728,7 +851,6 @@ def verify_mcp_stdio_e2e() -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-        encoding="utf-8",
     )
     assert proc.stdin is not None and proc.stdout is not None
 
@@ -748,15 +870,15 @@ def verify_mcp_stdio_e2e() -> None:
                 "params": {
                     "protocolVersion": "2025-03-26",
                     "capabilities": {},
-                    "clientInfo": {"name": "verify-suite", "version": "2.0.0"},
+                    "clientInfo": {"name": "verify-suite", "version": "3.0.0"},
                 },
             }
         )
         check(
-            "MCP `initialize` negotiates protocol 2025-03-26, reports version 2.0.0-rc.4, and advertises tools/resources/prompts",
+            "MCP `initialize` negotiates protocol 2025-03-26, reports version 3.0.0-rc.1, and advertises tools/resources/prompts",
             init.get("result", {}).get("protocolVersion") == "2025-03-26"
             and init["result"]["serverInfo"]["name"] == "math-physics-atlas"
-            and init["result"]["serverInfo"].get("version") == "2.0.0-rc.4"
+            and init["result"]["serverInfo"].get("version") == "3.0.0-rc.1"
             and "tools" in init["result"]["capabilities"]
             and "resources" in init["result"]["capabilities"]
             and "prompts" in init["result"]["capabilities"],
@@ -778,11 +900,13 @@ def verify_mcp_stdio_e2e() -> None:
             "build_study_plan", "list_quizzes", "get_quiz_item", "get_socratic_hint",
             "evaluate_learner_attempt", "get_references",
             "atlas_list_bridges", "atlas_get_bridge", "atlas_list_media",
+            "get_curriculum_backbone", "personalize_route", "get_curiosity_sparks", "adaptive_scaffold",
         }
         dom_enum = tool_by_name.get("search_atlas", {}).get("inputSchema", {}).get("properties", {}).get("domain", {}).get("enum", [])
         check(
-            "MCP `tools/list` exposes all 16+ read-only tutoring tools including atlas_list_bridges/atlas_get_bridge/atlas_list_media",
-            required_tools.issubset(set(tool_by_name.keys()))
+            "MCP `tools/list` exposes all 20 read-only tutoring tools including v3 backbone/route/sparks/scaffold",
+            len(tools) == 20
+            and required_tools.issubset(set(tool_by_name.keys()))
             and all(t.get("annotations", {}).get("readOnlyHint") is True for t in tools)
             and "bridge" in dom_enum and "synthesis" not in dom_enum,
             f"count={len(tools)}, missing={sorted(required_tools - set(tool_by_name.keys()))}",
@@ -1034,7 +1158,81 @@ def verify_mcp_stdio_e2e() -> None:
         # Resources & Resource Templates
         rlist = rpc({"jsonrpc": "2.0", "id": 20, "method": "resources/list", "params": {}})
         uris = {r["uri"] for r in rlist["result"]["resources"]}
-        check("MCP `resources/list` exposes catalog, llms.txt, paths, and lessons", {"atlas://catalog", "atlas://llms.txt", "atlas://paths", "atlas://lessons/M01", "atlas://lessons/PR01"}.issubset(uris), f"count={len(uris)}")
+        check(
+            "MCP `resources/list` exposes 29 static resources including atlas://backbone and atlas://sparks",
+            len(uris) == 29
+            and {"atlas://catalog", "atlas://llms.txt", "atlas://paths", "atlas://backbone", "atlas://sparks", "atlas://lessons/M01", "atlas://lessons/PR01"}.issubset(uris),
+            f"count={len(uris)}",
+        )
+
+        # v3 MCP tools E2E
+        r_bb = call_tool(50, "get_curriculum_backbone", {})
+        sc_bb = r_bb.get("structuredContent", {})
+        check(
+            "v3 MCP `get_curriculum_backbone` returns 4 pillars, 11 backbone, 5 branches, 6 bridges & 51 shortcuts",
+            not r_bb.get("isError")
+            and sc_bb.get("summary", {}).get("total_pillars") == 4
+            and sc_bb.get("summary", {}).get("transitive_shortcut_edges") == 51,
+            f"summary={sc_bb.get('summary')}",
+        )
+
+        r_rt = call_tool(51, "personalize_route", {"goal_unit_or_node": "M10-04", "background": "high_school", "time_budget_minutes": 90})
+        sc_rt = r_rt.get("structuredContent", {})
+        check(
+            "v3 MCP `personalize_route` returns budgeted MSMS session + JIT bridges for high-school learner targeting M10-04",
+            not r_rt.get("isError")
+            and len(sc_rt.get("current_session", [])) >= 1
+            and len(sc_rt.get("jit_bridges_on_demand", [])) >= 1,
+            f"session={len(sc_rt.get('current_session', []))}, jit={len(sc_rt.get('jit_bridges_on_demand', []))}",
+        )
+
+        r_sp = call_tool(52, "get_curiosity_sparks", {"unit_id": "M06"})
+        sc_sp = r_sp.get("structuredContent", {})
+        sp_blob = json.dumps(sc_sp, ensure_ascii=False)
+        check(
+            "v3 MCP `get_curiosity_sparks` M06 withholds 8.95%/0.1790/17.90%/textbookBlindSpot",
+            not r_sp.get("isError")
+            and sc_sp.get("count") == 1
+            and all(tok not in sp_blob for tok in ("8.95%", "0.1790", "17.90%", "0.08949", "textbookBlindSpot")),
+        )
+
+        r_sc = call_tool(53, "adaptive_scaffold", {"quiz_id": "Q30", "level": "l4", "attempt_count": 2, "learner_choice": "B", "learner_state": "frustrated"})
+        sc_sc = r_sc.get("structuredContent", {})
+        check(
+            "v3 MCP `adaptive_scaffold` l4 with learner_state=frustrated returns worked analog + affective policy without revealing Q30 answer",
+            not r_sc.get("isError")
+            and sc_sc.get("answer_revealed") is False
+            and bool((sc_sc.get("scaffold") or {}).get("worked_analog"))
+            and bool(sc_sc.get("affective_policy")),
+        )
+
+        r_sc_mm = call_tool(58, "adaptive_scaffold", {"unit_id": "M06", "quiz_id": "Q21", "level": "l1"})
+        check(
+            "v3 Post-audit P0-3: MCP `adaptive_scaffold` rejects mismatched unit_id/quiz_id with UNIT_QUIZ_MISMATCH",
+            r_sc_mm.get("isError") is True
+            and r_sc_mm.get("structuredContent", {}).get("error", {}).get("code") == "UNIT_QUIZ_MISMATCH",
+        )
+
+        r_m06_s = call_tool(54, "get_concept_lesson", {"unit_id": "M06", "section": "all", "strict_predict_first": True})
+        sc_m06_s = r_m06_s.get("structuredContent", {})
+        r_m06_u = call_tool(55, "get_concept_lesson", {"unit_id": "M06", "section": "all", "strict_predict_first": False, "include_poe_answers": True})
+        sc_m06_u = r_m06_u.get("structuredContent", {})
+        check(
+            "v3 MCP `get_concept_lesson` M06 withholds textbook_blind_spot in strict mode and restores it when unlocked",
+            not r_m06_s.get("isError")
+            and "textbook_blind_spot" not in sc_m06_s
+            and bool(sc_m06_u.get("textbook_blind_spot")),
+        )
+
+        r_res_bb = rpc({"jsonrpc": "2.0", "id": 56, "method": "resources/read", "params": {"uri": "atlas://backbone"}})
+        r_res_sp = rpc({"jsonrpc": "2.0", "id": 57, "method": "resources/read", "params": {"uri": "atlas://sparks"}})
+        check(
+            "v3 MCP `resources/read` serves atlas://backbone and spoiler-free atlas://sparks",
+            "PL1" in r_res_bb["result"]["contents"][0]["text"]
+            and '"sparks"' in r_res_sp["result"]["contents"][0]["text"]
+            and "textbookBlindSpot" not in r_res_sp["result"]["contents"][0]["text"]
+            and "8.95%" not in r_res_sp["result"]["contents"][0]["text"],
+        )
 
         rtlist = rpc({"jsonrpc": "2.0", "id": 23, "method": "resources/templates/list", "params": {}})
         rt_uris = {t["uriTemplate"] for t in rtlist.get("result", {}).get("resourceTemplates", [])}
@@ -1074,7 +1272,12 @@ def verify_mcp_stdio_e2e() -> None:
         # Prompts
         plist = rpc({"jsonrpc": "2.0", "id": 30, "method": "prompts/list", "params": {}})
         pnames = {p["name"] for p in plist["result"]["prompts"]}
-        check("MCP `prompts/list` exposes all 3 Socratic prompt templates", {"socratic_tutor_session", "diagnose_and_remediate", "study_plan_coach"}.issubset(pnames))
+        check(
+            "MCP `prompts/list` exposes all 5 Socratic & v3 onboarding prompt templates",
+            len(pnames) == 5
+            and {"socratic_tutor_session", "diagnose_and_remediate", "study_plan_coach", "curiosity_spark_onboarding", "adaptive_deescalation_coach"}.issubset(pnames),
+            f"prompts={sorted(pnames)}",
+        )
 
         pget = rpc({"jsonrpc": "2.0", "id": 31, "method": "prompts/get", "params": {"name": "diagnose_and_remediate", "arguments": {"quiz_id": "Q30", "learner_choice": "B"}}})
         check("MCP `prompts/get` renders diagnose_and_remediate prompt", "DO NOT reveal the answer" in pget["result"]["messages"][0]["content"]["text"])
@@ -1147,17 +1350,18 @@ def verify_skill_guide_and_demo() -> None:
 
     if ref_md.is_file():
         rtext = ref_md.read_text(encoding="utf-8")
-        expected_16_mcp_tools = [
+        expected_20_mcp_tools = [
             "get_catalog", "search_atlas", "get_concept_node", "get_prerequisites",
             "get_concept_lesson", "get_textbook_chapter", "list_learning_paths",
             "build_study_plan", "list_quizzes", "get_quiz_item", "get_socratic_hint",
             "evaluate_learner_attempt", "get_references",
             "atlas_list_bridges", "atlas_get_bridge", "atlas_list_media",
+            "get_curriculum_backbone", "personalize_route", "get_curiosity_sparks", "adaptive_scaffold",
         ]
-        missing_tools = [t for t in expected_16_mcp_tools if t not in rtext]
-        missing_tokens = [tok for tok in ("27", "54", "149", "P5", "51", "atlas://bridges", "atlas://media") if tok not in rtext]
+        missing_tools = [t for t in expected_20_mcp_tools if t not in rtext]
+        missing_tokens = [tok for tok in ("29", "54", "149", "P5", "51", "atlas://bridges", "atlas://media", "atlas://backbone", "atlas://sparks") if tok not in rtext]
         check(
-            "skills/math-physics-tutor/references/tool_reference.md documents all 16 MCP tools, 27 static resources, and v2 counts (54, 149, P5, 51)",
+            "skills/math-physics-tutor/references/tool_reference.md documents all 20 MCP tools, 29 static resources, and v3 counts",
             not missing_tools and not missing_tokens,
             f"missing_tools={missing_tools}, missing_tokens={missing_tokens}",
         )
@@ -1167,7 +1371,6 @@ def verify_skill_guide_and_demo() -> None:
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
-        encoding="utf-8",
         timeout=60,
         check=False,
     )
@@ -1179,11 +1382,8 @@ def verify_skill_guide_and_demo() -> None:
 
 
 def main() -> int:
-    # Emit readable UTF-8 test/demo output when stdout is a Windows pipe.
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
     print("=" * 72)
-    print("Math-Physics Atlas — Agent-Native Tutoring Interfaces Suite (v2.0.0-rc.4)")
+    print("Math-Physics Atlas — Agent-Native Tutoring Interfaces Suite (v3.0.0-rc.1)")
     print("=" * 72)
 
     verify_hints_and_schemas()

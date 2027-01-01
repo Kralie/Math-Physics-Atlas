@@ -2,7 +2,7 @@ NOTICE — Provenance, Path-Level Licensing & Third-Party Boundaries
 ===================================================================
 
 Project:    Math & Physics Knowledge Atlas (Kralie/Math-Physics-Atlas)
-Version:    2.0.0-rc.4
+Version:    3.0.0-rc.1
 Maintainer: Kralie (https://github.com/Kralie/Math-Physics-Atlas)
 Copyright:  Copyright (c) 2026 Kralie
 
@@ -11,21 +11,25 @@ Notice on Noncommercial Status (Not OSI Open Source)
 This repository is a public source-available noncommercial educational project.
 Original software is licensed under PolyForm Noncommercial License 1.0.0
 (`PolyForm-Noncommercial-1.0.0`), and original educational content, bridge
-courses, lesson guides, original SVG diagrams, exercises, hints, schemas,
-skills, documentation, and structured datasets are licensed under Creative
-Commons Attribution-NonCommercial-ShareAlike 4.0 International
-(`CC-BY-NC-SA-4.0`). Because commercial use is restricted, this project is NOT
-OSI-approved Open Source and NOT a Free Cultural Work.
+courses, lesson guides, curriculum architecture metadata, template manifest,
+original SVG diagrams, exercises, hints, schemas, skills, documentation, and
+structured datasets are licensed under Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International (`CC-BY-NC-SA-4.0`).
+Because commercial use is restricted, this project is NOT OSI-approved Open
+Source and NOT a Free Cultural Work.
 
 1. Clean-Room Original Authorship & Path-Level Licensing
 --------------------------------------------------------
 All original prose, conceptual explanations, zero-skip derivations, worked
 examples, problem sets, full solutions, original primers (`PR01`–`PR04`),
 original high-school zero-jump bridge courses (`B01`–`B06`), structured lesson
-guides with POE interactive labs (`data/lesson_guides.json`), original SVG
-schematic diagrams (`assets/diagrams/*.svg`, 13 files), interactive quizzes
-(`44` core/primer items + `12` bridge self-check items), Socratic progressive
-hints and distractor misconception maps (`data/tutor_hints.json`), JSON Schemas
+guides with POE interactive labs (`data/lesson_guides.json`), 4-pillar
+curriculum architecture, JIT bridge rules & curiosity sparks
+(`data/curriculum_architecture.json`), reusable STEM template manifest
+(`template_manifest.json`), original SVG schematic diagrams
+(`assets/diagrams/*.svg`, 13 files), interactive quizzes (`44` core/primer
+items + `12` bridge self-check items), Socratic progressive hints and
+distractor misconception maps (`data/tutor_hints.json`), JSON Schemas
 (`schemas/*.schema.json`), portable Agent Skill instructions
 (`skills/math-physics-tutor/**`), structured JSON/CSV datasets (`data/*.json`,
 `data/*.csv`), documentation (`docs/`, `README.md`, `README.en.md`,
@@ -42,14 +46,16 @@ vanilla HTML/CSS/JavaScript/Python source code (`src/`, `scripts/`,
   (`LICENSES/PolyForm-Noncommercial-1.0.0.txt`,
   https://polyformproject.org/licenses/noncommercial/1.0.0.txt).
 
-- Original Educational Content, Bridges, Lesson Guides, Original SVG Diagrams,
-  Exercises, Hints, Schemas, Agent Skills, Documentation & Datasets
-  (`textbook/`, `assets/diagrams/*.svg`, `data/atlas_content.json`,
+- Original Educational Content, Bridges, Lesson Guides, Curriculum Architecture,
+  Template Manifest, Original SVG Diagrams, Exercises, Hints, Schemas, Agent
+  Skills, Documentation & Datasets (`textbook/`, `assets/diagrams/*.svg`,
+  `template_manifest.json`, `data/atlas_content.json`,
   `data/bridge_courses.json`, `data/lesson_guides.json`,
-  `data/media_manifest.json` metadata, `data/tutor_hints.json`, `data/*.csv`,
-  `schemas/`, `skills/`, `docs/`, `examples/README.md`, `README.md`,
-  `README.en.md`, `SOURCES_AND_LICENSES.md`, `CITATION.cff`, `NOTICE`,
-  `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`):
+  `data/curriculum_architecture.json`, `data/media_manifest.json` metadata,
+  `data/tutor_hints.json`, `data/*.csv`, `schemas/`, `skills/`, `docs/`,
+  `examples/README.md`, `README.md`, `README.en.md`, `SOURCES_AND_LICENSES.md`,
+  `CITATION.cff`, `NOTICE`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`,
+  `SECURITY.md`):
   Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
   International (`LICENSES/CC-BY-NC-SA-4.0.txt`,
   https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt).

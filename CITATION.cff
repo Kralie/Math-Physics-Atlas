@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "Math & Physics Knowledge Atlas (Kralie/Math-Physics-Atlas)"
 message: "If you use this public noncommercial educational textbook, knowledge graph, or interactive atlas in your noncommercial teaching, self-study, or research, please cite it using the metadata below."
 type: software
-version: "2.0.0-rc.4"
+version: "3.0.0-rc.1"
 date-released: "2026-12-29"
 authors:
   - name: "Kralie"

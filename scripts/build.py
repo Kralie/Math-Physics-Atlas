@@ -105,9 +105,12 @@ def collect_textbook_entries(
     repo_root: Path,
     quiz_count: int | None = None,
     ref_count: int | None = None,
+    manifest: Dict[str, Any] | None = None,
 ) -> List[Tuple[Dict[str, str], str]]:
-    """Collect textbook/00, primers/PR01..PR04, bridges/B01..B06, and textbook/01..09 deterministically."""
-    tb_dir = repo_root / "textbook"
+    """Collect textbook chapters deterministically using template_manifest.json textbookLayout when present."""
+    tb_layout = (manifest or {}).get("textbookLayout", {}) if isinstance(manifest, dict) else {}
+    tb_root_rel = str(tb_layout.get("rootDir") or "textbook").strip() or "textbook"
+    tb_dir = repo_root / tb_root_rel
     entries: List[Tuple[Dict[str, str], str]] = []
 
     if not tb_dir.is_dir():
@@ -310,12 +313,24 @@ def compile_textbook_markdown(
     entries: List[Tuple[Dict[str, str], str]],
     app_version: str,
     repo_root: Path | None = None,
+    manifest: Dict[str, Any] | None = None,
 ) -> str:
-    """Compile textbook/00, primers/PR01..PR04, bridges/B01..B06, and textbook/01..09 into a single Markdown file."""
+    """Compile textbook chapters into a single deterministic Markdown file."""
+    m = manifest if isinstance(manifest, dict) else {}
+    slug = str(m.get("domainSlug") or "math-physics-atlas")
+    if slug == "math-physics-atlas":
+        doc_title = f"数学物理知识图谱与交互教材 · 全书合辑 ({app_version})"
+        tb_notice = "> 本文件由 `scripts/build.py` 从仓库 `textbook/`、`textbook/primers/` 与 `textbook/bridges/` 源文件确定性自动编译生成，支持离线阅读、检索与打印（原创教材内容采用 CC BY-NC-SA 4.0 非商业许可）。"
+    else:
+        brand = str(m.get("title") or slug)
+        lic = str((m.get("licenses") or {}).get("content") or "CC-BY-NC-SA-4.0")
+        tb_root = str((m.get("textbookLayout") or {}).get("rootDir") or "textbook")
+        doc_title = f"{brand} · Compiled Textbook ({app_version})"
+        tb_notice = f"> Deterministically compiled by `scripts/build.py` from `{tb_root}/` (content license: {lic})."
     lines: List[str] = [
-        f"# 数学物理知识图谱与交互教材 · 全书合辑 ({app_version})",
+        f"# {doc_title}",
         "",
-        "> 本文件由 `scripts/build.py` 从仓库 `textbook/`、`textbook/primers/` 与 `textbook/bridges/` 源文件确定性自动编译生成，支持离线阅读、检索与打印（原创教材内容采用 CC BY-NC-SA 4.0 非商业许可）。",
+        tb_notice,
         "",
         "## 目录（Table of Contents）",
         "",
@@ -360,8 +375,26 @@ def compile_textbook_markdown(
 def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
     """Build all dist/ output payloads in memory and return {path: utf8_bytes}."""
     app_version = read_version(repo_root)
-    data_dir = repo_root / "data"
     src_dir = repo_root / "src"
+    manifest_path = repo_root / "template_manifest.json"
+    template_manifest_doc: Dict[str, Any] = {}
+    if manifest_path.is_file():
+        with manifest_path.open("r", encoding="utf-8") as f:
+            template_manifest_doc = json.load(f)
+    data_files_cfg = template_manifest_doc.get("dataFiles", {}) if isinstance(template_manifest_doc, dict) else {}
+    def _df(key: str, default_rel: str) -> Path:
+        return repo_root / str(data_files_cfg.get(key) or default_rel)
+
+    content_path = _df("content", "data/atlas_content.json")
+    bridges_path = _df("bridges", "data/bridge_courses.json")
+    lesson_guides_path = _df("lessonGuides", "data/lesson_guides.json")
+    media_path = _df("mediaManifest", "data/media_manifest.json")
+    hints_path = _df("hints", "data/tutor_hints.json")
+    arch_path = _df("curriculumArchitecture", "data/curriculum_architecture.json")
+    nodes_path = _df("nodes", "data/knowledge_graph_nodes.csv")
+    edges_path = _df("edges", "data/knowledge_graph_edges.csv")
+    paths_path = _df("paths", "data/learning_paths.csv")
+    refs_path = _df("references", "data/verified_references.csv")
 
     required_files = [
         repo_root / "VERSION",
@@ -369,15 +402,15 @@ def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
         src_dir / "styles/atlas.css",
         src_dir / "js/kernels.js",
         src_dir / "js/app.js",
-        data_dir / "atlas_content.json",
-        data_dir / "bridge_courses.json",
-        data_dir / "lesson_guides.json",
-        data_dir / "media_manifest.json",
-        data_dir / "tutor_hints.json",
-        data_dir / "knowledge_graph_nodes.csv",
-        data_dir / "knowledge_graph_edges.csv",
-        data_dir / "learning_paths.csv",
-        data_dir / "verified_references.csv",
+        content_path,
+        bridges_path,
+        lesson_guides_path,
+        media_path,
+        hints_path,
+        nodes_path,
+        edges_path,
+        paths_path,
+        refs_path,
     ]
     missing = [str(p.relative_to(repo_root)) for p in required_files if not p.is_file()]
     if missing:
@@ -398,14 +431,26 @@ def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
     if re.search(r"</script\b", app_js, re.IGNORECASE):
         raise ValueError("Forbidden '</script>' closing tag found inside src/js/app.js")
 
-    with (data_dir / "atlas_content.json").open("r", encoding="utf-8") as f:
+    with content_path.open("r", encoding="utf-8") as f:
         content: Dict[str, Any] = json.load(f)
-    with (data_dir / "bridge_courses.json").open("r", encoding="utf-8") as f:
+    with bridges_path.open("r", encoding="utf-8") as f:
         bridge_doc: Dict[str, Any] = json.load(f)
-    with (data_dir / "lesson_guides.json").open("r", encoding="utf-8") as f:
+    with lesson_guides_path.open("r", encoding="utf-8") as f:
         lesson_guides_doc: Dict[str, Any] = json.load(f)
-    with (data_dir / "media_manifest.json").open("r", encoding="utf-8") as f:
+    with media_path.open("r", encoding="utf-8") as f:
         media_doc: Dict[str, Any] = json.load(f)
+    with hints_path.open("r", encoding="utf-8") as f:
+        tutor_hints_doc: Dict[str, Any] = json.load(f)
+
+    if arch_path.is_file():
+        with arch_path.open("r", encoding="utf-8") as f:
+            curriculum_arch_doc: Dict[str, Any] = json.load(f)
+    else:
+        curriculum_arch_doc = {"schemaVersion": "3.0.0", "pillars": [], "unitRegistry": {}, "jitBridgeRules": [], "curiositySparks": [], "routeTemplates": [], "transitiveShortcuts": {"count": 0, "totalUniqueDirectedPairs": 0, "edges": []}}
+
+    tutor_hints_by_quiz: Dict[str, Any] = {
+        it["quiz_id"]: it for it in tutor_hints_doc.get("items", []) if isinstance(it, dict) and "quiz_id" in it
+    }
 
     # Deterministically base64-encode every local asset into mediaDataUris (for offline index.html only)
     raw_media_uris: Dict[str, str] = {}
@@ -423,12 +468,13 @@ def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
         raw_media_uris[asset_id] = data_uri
     media_data_uris: Dict[str, str] = {k: raw_media_uris[k] for k in sorted(raw_media_uris.keys())}
 
-    references = load_csv_rows(data_dir / "verified_references.csv")
+    references = load_csv_rows(refs_path)
     quizzes_list = content.get("quizzes", []) if isinstance(content, dict) else []
     textbook_entries = collect_textbook_entries(
         repo_root,
         quiz_count=len(quizzes_list) if isinstance(quizzes_list, list) else None,
         ref_count=len(references),
+        manifest=template_manifest_doc,
     )
     textbook_meta_list = [meta for meta, _ in textbook_entries]
     textbook_chapters = {
@@ -445,14 +491,17 @@ def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
         "bridges": bridge_doc["bridges"],
         "buildVersion": app_version,
         "content": content,
-        "edges": load_csv_rows(data_dir / "knowledge_graph_edges.csv"),
+        "curriculumArchitecture": curriculum_arch_doc,
+        "edges": load_csv_rows(edges_path),
         "lessonGuides": lesson_guides_doc["units"],
         "media": media_doc["items"],
-        "nodes": load_csv_rows(data_dir / "knowledge_graph_nodes.csv"),
-        "paths": load_csv_rows(data_dir / "learning_paths.csv"),
+        "nodes": load_csv_rows(nodes_path),
+        "paths": load_csv_rows(paths_path),
         "references": references,
+        "templateManifest": template_manifest_doc,
         "textbookChapters": textbook_chapters,
         "textbookFiles": textbook_meta_list,
+        "tutorHints": tutor_hints_by_quiz,
     }
     html_payload: Dict[str, Any] = {
         **bundle_payload,
@@ -496,6 +545,7 @@ def build_artifacts(repo_root: Path) -> Dict[Path, bytes]:
         textbook_entries,
         app_version=app_version,
         repo_root=repo_root,
+        manifest=template_manifest_doc,
     )
 
     # Deterministic Agent-native artifacts (spoiler-free catalog + llms.txt)

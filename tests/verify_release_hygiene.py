@@ -10,8 +10,8 @@ Zero third-party dependencies (Python 3.9+ standard library only) and cross-plat
             __pycache__ / *.pyc artifacts, or data-layer script tags; SPDX code headers)
   Check 2 — Legal, Packaging, Version & Governance Integrity (complete official verbatim
             PolyForm-Noncommercial-1.0.0.txt and CC-BY-NC-SA-4.0.txt legal texts, absence of
-            superseded MIT.txt/CC-BY-4.0.txt, LICENSE, NOTICE, CITATION.cff, VERSION == 2.0.0-rc.4,
-            CHANGELOG.md, .gitattributes, PEP 639 pyproject.toml 2.0.0rc4 without OSI classifiers,
+            superseded MIT.txt/CC-BY-4.0.txt, LICENSE, NOTICE, CITATION.cff, VERSION == 3.0.0-rc.1,
+            CHANGELOG.md, .gitattributes, PEP 639 pyproject.toml 3.0.0rc1 without OSI classifiers,
             Kralie/Math-Physics-Atlas maintainer metadata, Contributor Covenant v2.1 CC-BY-4.0
             preservation in CODE_OF_CONDUCT.md, ARCHITECTURE.md, READMEs, dist/index.html version parity,
             SOURCES_AND_LICENSES.md <-> data/verified_references.csv parity, and STRICT 51-asset
@@ -48,7 +48,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_VERSION = "2.0.0-rc.4"
+EXPECTED_VERSION = "3.0.0-rc.1"
 EXPECTED_REPO_SLUG = "Kralie/Math-Physics-Atlas"
 EXPECTED_REPO_URL = f"https://github.com/{EXPECTED_REPO_SLUG}"
 EXPECTED_MAINTAINER = "Kralie"
@@ -218,7 +218,7 @@ def run_check1(repo_files: List[Path]) -> None:
         r"|AIza[0-9A-Za-z_-]{35}"
         r"|sk-[A-Za-z0-9]{24,}"
     )
-    re_email = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+    re_email = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,}")
     re_placeholder_slug = re.compile(
         r"math-physics-atlas/math-physics-atlas|<owner>/<repo>|your-org/math-physics-atlas",
         flags=re.I,
@@ -348,9 +348,15 @@ def run_check2() -> str:
         "schemas/tool_io.schema.json",
         "skills/math-physics-tutor/SKILL.md",
         "skills/math-physics-tutor/references/tool_reference.md",
+        "template_manifest.json",
+        "data/curriculum_architecture.json",
+        "schemas/template_manifest.schema.json",
+        "schemas/curriculum_architecture.schema.json",
         "docs/ARCHITECTURE.md",
+        "docs/TEMPLATE_ARCHITECTURE.md",
         "docs/VERIFICATION.md",
         "docs/AUDIT_REPORT.md",
+        "docs/DEEP_REVIEW_V3_REPORT.md",
         "docs/AGENT_GUIDE.md",
         "scripts/build.py",
         "scripts/serve.py",
@@ -360,6 +366,7 @@ def run_check2() -> str:
         "scripts/atlas_mcp.py",
         "examples/05_agent_socratic_tutoring_demo.py",
         "tests/verify_agent_interfaces.py",
+        "tests/verify_template_contract.py",
         "dist/index.html",
         "dist/atlas_data_bundle.json",
         "dist/textbook_compiled.md",
@@ -367,7 +374,7 @@ def run_check2() -> str:
         "dist/llms.txt",
     ]
     missing_req = [f for f in required_files if not (REPO_ROOT / f).exists()]
-    check("All required governance, legal, v2 bridge/media, agent, script, and dist files exist", not missing_req, f"missing={missing_req}" if missing_req else f"{len(required_files)} files present")
+    check("All required governance, legal, v2/v3 bridge/media/template, agent, script, and dist files exist", not missing_req, f"missing={missing_req}" if missing_req else f"{len(required_files)} files present")
 
     # Superseded OSI/permissive license texts must be absent from LICENSES/
     superseded_present = [
