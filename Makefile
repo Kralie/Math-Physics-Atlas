@@ -1,7 +1,7 @@
 PYTHON ?= python3
 PORT ?= 8000
 OUT_DIR ?= releases
-VERSION := $(shell $(PYTHON) -c "from pathlib import Path; p = Path('VERSION'); print(p.read_text(encoding='utf-8').strip() if p.exists() else '2.0.0-rc.4')")
+VERSION := $(shell $(PYTHON) -c "from pathlib import Path; p = Path('VERSION'); print(p.read_text(encoding='utf-8').strip() if p.exists() else '3.0.0-rc.1')")
 
 .PHONY: help build check-build serve agent-cli agent-mcp test test-agent examples release clean clean-dist clean-release
 
@@ -12,7 +12,7 @@ help:
 	@echo "  make serve          Launch local offline preview server (PORT=$(PORT))"
 	@echo "  make agent-cli      Show agent-native CLI catalog summary (scripts/atlas_cli.py catalog)"
 	@echo "  make agent-mcp      Start zero-dependency MCP stdio server (scripts/atlas_mcp.py)"
-	@echo "  make test           Run all 5 automated verification suites in tests/"
+	@echo "  make test           Run all 6 automated verification suites in tests/"
 	@echo "  make test-agent     Run zero-dependency agent-interface E2E suite (tests/verify_agent_interfaces.py)"
 	@echo "  make examples       Run all 5 standalone classroom & agent-tutoring Python examples"
 	@echo "  make release        Export .tar.gz, .zip, and SHA256SUMS.txt into $(OUT_DIR)/ (override OUT_DIR=../releases)"
@@ -43,6 +43,7 @@ test:
 	PYTHONDONTWRITEBYTECODE=1 $(PYTHON) -u tests/verify_atlas_graph.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYTHON) -u tests/verify_html_app.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYTHON) -u tests/verify_agent_interfaces.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYTHON) -u tests/verify_template_contract.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYTHON) -u tests/verify_release_hygiene.py
 
 examples:

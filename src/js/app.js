@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* ============================================================================
- * Math-Physics Atlas (v2.0.0-rc.4)
- * Module 2: Modern Editorial Offline SPA Controller
+ * Math-Physics Atlas (v3.0.0-rc.1)
+ * Module 2: Curiosity-First & 4-Pillar Editorial Offline SPA Controller
  * - Zero network, localStorage key: mpa_oss_state_v1 (with graceful fallback)
- * - Dual Reading Depth Mode: public (高中入门) vs graduate (完整推导)
- * - 6 High-School Bridge Micro-Courses (B01-B06) + 4 Primers (PR01-PR04)
- *   + 12 Core Illustrated Lessons (M01-M12) + 51 Offline Figures & Lightbox
+ * - 4-Pillar Knowledge Backbone (PL1-PL4) + 3-Minute Curiosity Sparks + MSMS Route Builder
+ * - 3-Layer Progressive Depth (spark / rigor / horizon) orthogonal to Strict Predict-First
+ * - Zero-Shame Inline JIT Bridge Drawer (B01-B06) + Aha! Discovery Log
+ * - 3-Level Semantic Zoom Knowledge Graph (4 Pillars -> 22 Units -> 54 Atoms) + 51 Shortcut Filter
+ * - Live 3-Tier Socratic Quiz Hint Drawer & Misconception Diagnostics (tutor_hints.json)
  * - 16 POE Guided Interactive Labs (anti-spoiler gated before Predict) wrapping kernels.js
- * - Keyboard & Screen-Reader Accessible 54-Node SVG Knowledge Graph
- * - Offline Markdown Chapter Reader Modal with Embedded Image Resolution
- * - URL Hash Routing, Bookmarks, Learned Progress, Multi-Token Search & Backup
+ * - Offline Markdown Chapter Reader Modal, Figure Lightbox, URL Hash Routing & Full JSON Backup
  * ============================================================================ */
 
 const STORAGE_KEY = 'mpa_oss_state_v1';
@@ -21,7 +21,7 @@ function getAppVersion() {
   if (typeof ATLAS_DATA !== 'undefined' && ATLAS_DATA && ATLAS_DATA.buildVersion) {
     return String(ATLAS_DATA.buildVersion);
   }
-  return 'v2.0.0-rc.4';
+  return 'v3.0.0-rc.1';
 }
 
 function loadState() {
@@ -33,8 +33,17 @@ function loadState() {
     poeAnswers: {},
     poeSkipped: {},
     bookmarks: [],
+    discoveryLog: {},
+    routePrefs: {
+      background: 'high_school',
+      mode: '2h_sprint',
+      budget: 90,
+      goal: 'M06',
+      includeBranches: false
+    },
     theme: 'auto',
     readingMode: 'public',
+    depthLayer: 'spark',
     strictPredictMode: true
   };
   try {
@@ -102,8 +111,40 @@ function loadState() {
         if (parsed.readingMode === 'public' || parsed.readingMode === 'graduate') {
           defaults.readingMode = parsed.readingMode;
         }
+        if (parsed.depthLayer === 'spark' || parsed.depthLayer === 'rigor' || parsed.depthLayer === 'horizon') {
+          defaults.depthLayer = parsed.depthLayer;
+        } else {
+          defaults.depthLayer = defaults.readingMode === 'graduate' ? 'horizon' : 'spark';
+        }
         if (typeof parsed.strictPredictMode === 'boolean') {
           defaults.strictPredictMode = parsed.strictPredictMode;
+        }
+        if (parsed.discoveryLog && typeof parsed.discoveryLog === 'object' && !Array.isArray(parsed.discoveryLog)) {
+          Object.keys(parsed.discoveryLog).forEach(k => {
+            if (!FORBIDDEN_KEYS.has(k) && typeof parsed.discoveryLog[k] === 'string') {
+              const cleaned = parsed.discoveryLog[k].trim().slice(0, 600);
+              if (cleaned) defaults.discoveryLog[k] = cleaned;
+            }
+          });
+        }
+        if (parsed.routePrefs && typeof parsed.routePrefs === 'object' && !Array.isArray(parsed.routePrefs)) {
+          const rp = parsed.routePrefs;
+          if (['high_school', 'undergrad_stem', 'grad_researcher', 'curious_public'].includes(rp.background)) {
+            defaults.routePrefs.background = rp.background;
+          }
+          if (['15m_spark', '2h_sprint', 'full_mastery'].includes(rp.mode)) {
+            defaults.routePrefs.mode = rp.mode;
+          }
+          const bud = Number(rp.budget);
+          if (Number.isFinite(bud) && bud >= 15 && bud <= 600) {
+            defaults.routePrefs.budget = Math.round(bud);
+          }
+          if (typeof rp.goal === 'string' && rp.goal.trim()) {
+            defaults.routePrefs.goal = rp.goal.trim();
+          }
+          if (typeof rp.includeBranches === 'boolean') {
+            defaults.routePrefs.includeBranches = rp.includeBranches;
+          }
         }
       }
     }
@@ -800,6 +841,97 @@ function getTextbookFiles() {
   return FALLBACK_TEXTBOOK_FILES;
 }
 
+/* ---------------- V3 ARCHITECTURE, SPARKS & SOCRATIC HINT ACCESSORS ---------------- */
+function getCurriculumArchitecture() {
+  return (typeof ATLAS_DATA !== 'undefined' && ATLAS_DATA && ATLAS_DATA.curriculumArchitecture) || null;
+}
+
+function getPillars() {
+  const ca = getCurriculumArchitecture();
+  return (ca && Array.isArray(ca.pillars)) ? ca.pillars : [];
+}
+
+function getUnitRegistry() {
+  const ca = getCurriculumArchitecture();
+  return (ca && ca.unitRegistry && typeof ca.unitRegistry === 'object') ? ca.unitRegistry : {};
+}
+
+function getCuriositySparks() {
+  const ca = getCurriculumArchitecture();
+  return (ca && Array.isArray(ca.curiositySparks)) ? ca.curiositySparks : [];
+}
+
+function getSparkForUnit(unitId) {
+  return getCuriositySparks().find(s => s.unitId === unitId) || null;
+}
+
+function getJitBridgeRules() {
+  const ca = getCurriculumArchitecture();
+  return (ca && Array.isArray(ca.jitBridgeRules)) ? ca.jitBridgeRules : [];
+}
+
+function getDirectJitBridgeIds(unitId) {
+  const reg = getUnitRegistry()[unitId];
+  const ids = [];
+  if (reg && Array.isArray(reg.directBridges)) {
+    reg.directBridges.forEach(bid => { if (!ids.includes(bid)) ids.push(bid); });
+  }
+  getJitBridgeRules().forEach(r => {
+    if (Array.isArray(r.directTriggerUnits) && r.directTriggerUnits.includes(unitId) && !ids.includes(r.bridgeId)) {
+      ids.push(r.bridgeId);
+    }
+  });
+  return ids;
+}
+
+function getTransitiveShortcutKeySet() {
+  const ca = getCurriculumArchitecture();
+  const list = (ca && ca.transitiveShortcuts && Array.isArray(ca.transitiveShortcuts.edges))
+    ? ca.transitiveShortcuts.edges
+    : [];
+  const s = new Set();
+  list.forEach(e => {
+    if (e && e.source_id && e.target_id) {
+      s.add(`${e.source_id}|${e.target_id}|${e.relation_type || ''}`);
+      s.add(`${e.source_id}|${e.target_id}`);
+    }
+  });
+  return s;
+}
+
+function getTutorHintForQuiz(quizId) {
+  if (typeof ATLAS_DATA !== 'undefined' && ATLAS_DATA && ATLAS_DATA.tutorHints && ATLAS_DATA.tutorHints[quizId]) {
+    return ATLAS_DATA.tutorHints[quizId];
+  }
+  return null;
+}
+
+function scrollToHomeSection(secId) {
+  const el = document.getElementById(secId);
+  if (!el) return;
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+}
+window.scrollToHomeSection = scrollToHomeSection;
+
+function saveDiscoveryNote(unitId, rawText) {
+  if (!unitId || FORBIDDEN_KEYS.has(unitId)) return;
+  if (!APP_STATE.discoveryLog || typeof APP_STATE.discoveryLog !== 'object') {
+    APP_STATE.discoveryLog = {};
+  }
+  const cleaned = String(rawText || '').trim().slice(0, 600);
+  if (cleaned) {
+    APP_STATE.discoveryLog[unitId] = cleaned;
+    showToast(`已保存 ${unitId} 的 Aha! 发现笔记 ✓`);
+  } else {
+    delete APP_STATE.discoveryLog[unitId];
+    showToast(`已清空 ${unitId} 的发现笔记`);
+  }
+  saveState();
+  if (currentView === 'hub') renderHub();
+}
+window.saveDiscoveryNote = saveDiscoveryNote;
+
 /* ---------------- BOOKMARKS & LEARNED STATE ---------------- */
 function isBookmarked(id) {
   return Array.isArray(APP_STATE.bookmarks) && APP_STATE.bookmarks.includes(id);
@@ -862,6 +994,7 @@ function openBookmarkedTarget(id) {
   const node = (ATLAS_DATA.nodes || []).find(n => n.node_id === id);
   if (node) {
     GRAPH_STATE.selectedNodeId = node.node_id;
+    GRAPH_STATE.zoomLevel = 'atom';
     switchView('graph');
     return;
   }
@@ -1503,6 +1636,10 @@ let activeLabRedraw = null;
 let isApplyingHash = false;
 let lessonTocObserver = null;
 let sidebarFilterQuery = '';
+let sidebarGroupMode = 'pillar';
+let sparkFilterPillar = 'FEATURED';
+const FIGURE_DECK_STATE = {};
+const QUIZ_HINT_STATE = {};
 
 const GRAPH_STATE = {
   query: '',
@@ -1510,6 +1647,9 @@ const GRAPH_STATE = {
   tier: 'ALL',
   edges: { prerequisite: true, tool_for: true, analogy: true, primer_for: true, bridge_for: true },
   selectedNodeId: null,
+  selectedPillarId: null,
+  zoomLevel: 'pillar',
+  hideTransitiveShortcuts: true,
   zoom: 1.0
 };
 
@@ -1580,6 +1720,7 @@ function applyHashRoute() {
       const nid = parts[1] || null;
       const validNode = nid && (ATLAS_DATA.nodes || []).some(n => n.node_id === nid);
       GRAPH_STATE.selectedNodeId = validNode ? nid : null;
+      if (validNode) GRAPH_STATE.zoomLevel = 'atom';
       switchView('graph', false);
     } else if (view === 'modules') {
       const reqMod = parts[1] || activeModuleId;
@@ -1625,6 +1766,7 @@ function applyTheme(theme) {
 
 function setReadingMode(mode, announce = false, restoreFocusSelector = null) {
   APP_STATE.readingMode = mode === 'graduate' ? 'graduate' : 'public';
+  APP_STATE.depthLayer = APP_STATE.readingMode === 'graduate' ? 'horizon' : 'spark';
   saveState();
   const pubBtn = document.getElementById('btn-depth-public');
   const gradBtn = document.getElementById('btn-depth-graduate');
@@ -1638,11 +1780,51 @@ function setReadingMode(mode, announce = false, restoreFocusSelector = null) {
   }
   if (announce) {
     showToast(APP_STATE.readingMode === 'public'
-      ? '已切换为「高中入门」：突出生活直觉与互动实验，高阶推导按需展开。'
-      : '已切换为「完整推导」：三阶深化、全部零跳步推导与定量反例默认展开。');
+      ? '已切换为「高中入门 / 🌱 好奇直觉」：先玩直觉与互动实验，公式与高阶推导按需展开。'
+      : '已切换为「完整推导 / 🧭 进阶与前沿」：全部零跳步推导、反例与真实世界盲区默认展开。');
   }
 }
 window.setReadingMode = setReadingMode;
+
+function getDepthLayer() {
+  const dl = APP_STATE.depthLayer;
+  if (dl === 'spark' || dl === 'rigor' || dl === 'horizon') return dl;
+  return APP_STATE.readingMode === 'graduate' ? 'horizon' : 'spark';
+}
+
+function setDepthLayer(layer, announce = true) {
+  const valid = (layer === 'spark' || layer === 'rigor' || layer === 'horizon') ? layer : 'spark';
+  APP_STATE.depthLayer = valid;
+  APP_STATE.readingMode = valid === 'horizon' ? 'graduate' : 'public';
+  saveState();
+  const pubBtn = document.getElementById('btn-depth-public');
+  const gradBtn = document.getElementById('btn-depth-graduate');
+  if (pubBtn) pubBtn.setAttribute('aria-pressed', APP_STATE.readingMode === 'public' ? 'true' : 'false');
+  if (gradBtn) gradBtn.setAttribute('aria-pressed', APP_STATE.readingMode === 'graduate' ? 'true' : 'false');
+  if (currentView === 'modules') renderModuleWorkspace();
+  if (announce) {
+    const labels = {
+      spark: '🌱 好奇直觉层：聚焦核心现象、紧凑图示卡与 POE 实验，符号表收纳为按需抽屉',
+      rigor: '📐 零跳步推演层：展开逐符号词典、全量图示画廊与阶梯推导（保持严格先预测独立可控）',
+      horizon: '🧭 进阶与前沿层：全部零跳步推导、反例、传统教材盲区与真实世界透镜展开'
+    };
+    showToast(labels[valid]);
+  }
+}
+window.setDepthLayer = setDepthLayer;
+
+function openUnitAtDepth(unitId, depthLayer = 'spark') {
+  APP_STATE.depthLayer = (depthLayer === 'spark' || depthLayer === 'rigor' || depthLayer === 'horizon') ? depthLayer : 'spark';
+  APP_STATE.readingMode = APP_STATE.depthLayer === 'horizon' ? 'graduate' : 'public';
+  saveState();
+  const pubBtn = document.getElementById('btn-depth-public');
+  const gradBtn = document.getElementById('btn-depth-graduate');
+  if (pubBtn) pubBtn.setAttribute('aria-pressed', APP_STATE.readingMode === 'public' ? 'true' : 'false');
+  if (gradBtn) gradBtn.setAttribute('aria-pressed', APP_STATE.readingMode === 'graduate' ? 'true' : 'false');
+  if (String(unitId || '').startsWith('B')) openBridge(unitId);
+  else openModule(unitId);
+}
+window.openUnitAtDepth = openUnitAtDepth;
 
 /* ---------------- NAVIGATION ---------------- */
 function scrollToTopSmooth() {
@@ -1854,6 +2036,403 @@ function renderHubBookmarks() {
   }).join('');
 }
 
+function renderHubAhaNotes() {
+  const sec = document.getElementById('hub-aha-section');
+  const host = document.getElementById('hub-aha-tiles');
+  const countEl = document.getElementById('hub-aha-count');
+  if (!sec || !host) return;
+  const log = APP_STATE.discoveryLog || {};
+  const entries = Object.entries(log).filter(([_k, v]) => typeof v === 'string' && v.trim());
+  if (!entries.length) {
+    sec.hidden = true;
+    host.innerHTML = '';
+    return;
+  }
+  const allUnits = getAllReadableItems();
+  sec.hidden = false;
+  if (countEl) countEl.textContent = `${entries.length} 条发现`;
+  host.innerHTML = entries.map(([uid, note]) => {
+    const unit = allUnits.find(u => u.id === uid);
+    const title = unit ? unit.title : uid;
+    const clickCmd = uid.startsWith('B') ? `openBridge('${esc(uid)}')` : `openModule('${esc(uid)}')`;
+    return `<div class="aha-note-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="badge badge-ok">💡 ${esc(uid)} · ${esc(title.split('：')[0])}</span>
+        <button type="button" class="btn-outlined btn-sm btn-compact" onclick="${clickCmd}">回到本课 →</button>
+      </div>
+      <div style="font-size:13.5px;color:var(--color-text-primary);line-height:1.6;">${formatMathHtml(note)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderHubSparks() {
+  const filterHost = document.getElementById('hub-sparks-filter');
+  const gridHost = document.getElementById('hub-sparks-grid');
+  if (!gridHost) return;
+  const sparks = getCuriositySparks();
+  const pillars = getPillars();
+  if (!sparks.length) return;
+
+  if (filterHost) {
+    const tabs = [
+      ['FEATURED', '精选 4 题'],
+      ['ALL', `全部 ${sparks.length} 题`],
+      ...pillars.map(p => [p.pillarId, `${p.pillarId} · ${p.titleZh.slice(0, 4)}`])
+    ];
+    filterHost.innerHTML = tabs.map(([key, lbl]) =>
+      `<button type="button" class="chip chip-compact ${sparkFilterPillar === key ? 'selected' : ''}" aria-pressed="${sparkFilterPillar === key ? 'true' : 'false'}" data-spark-filter="${esc(key)}">${esc(lbl)}</button>`
+    ).join('');
+    filterHost.querySelectorAll('[data-spark-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sparkFilterPillar = btn.dataset.sparkFilter;
+        renderHubSparks();
+      });
+    });
+  }
+
+  let visible = sparks;
+  if (sparkFilterPillar === 'FEATURED') {
+    visible = sparks.filter(s => s.featuredHome).slice(0, 4);
+  } else if (sparkFilterPillar !== 'ALL') {
+    visible = sparks.filter(s => s.pillarId === sparkFilterPillar);
+  }
+  const reg = getUnitRegistry();
+
+  gridHost.innerHTML = visible.map(sp => {
+    const uMeta = reg[sp.unitId] || {};
+    const mins = uMeta.sparkMinutes || 10;
+    return `<article class="spark-card">
+      <div class="spark-card-meta">
+        <span class="badge badge-bridge">${esc(sp.badge || '好奇火花')}</span>
+        <span class="badge badge-primer">${esc(sp.pillarId || '')}</span>
+        <span class="badge">${esc(sp.unitId)}</span>
+        <span>约 ${esc(mins)} 分钟直觉体验</span>
+      </div>
+      <h3 class="spark-card-title">${formatMathHtml(sp.title || '')}</h3>
+      <p class="spark-card-paradox">${formatMathHtml(sp.paradox || '')}</p>
+      <div style="font-size:12.5px;color:var(--color-text-muted);line-height:1.55;">
+        <strong>日常锚点：</strong>${esc(sp.everydayAnchor || '')}
+      </div>
+      <div style="font-size:12.5px;color:var(--color-text-secondary);line-height:1.55;">
+        <strong>思维钥匙：</strong>${formatMathHtml(sp.thinkingMethod || '')}
+      </div>
+      <div class="spark-card-foot">
+        <span style="font-size:11.5px;color:var(--color-text-muted);">零剧透 · 先猜再测</span>
+        <button type="button" class="btn-filled btn-sm" onclick="openUnitAtDepth('${esc(sp.unitId)}', 'spark')">带着问题开玩 →</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function computeClientPersonalizedRoute(prefs) {
+  const pillars = getPillars();
+  const reg = getUnitRegistry();
+  const allUnits = getAllReadableItems();
+  const unitById = {};
+  allUnits.forEach(u => { unitById[u.id] = u; });
+  const nodes = ATLAS_DATA.nodes || [];
+  const edges = ATLAS_DATA.edges || [];
+  const mode = prefs.mode || '2h_sprint';
+  const budget = Math.max(15, Math.min(600, Number(prefs.budget) || 90));
+  const goal = prefs.goal || 'M06';
+  const bg = prefs.background || 'high_school';
+  const includeBranches = !!prefs.includeBranches;
+  const startingDepth = mode === 'full_mastery' ? 'rigor' : 'spark';
+
+  const getUnitMin = (uid) => {
+    const rm = reg[uid] || {};
+    return mode === '15m_spark' ? (rm.sparkMinutes || 10) : (rm.readMinutes || 18);
+  };
+
+  let orderedUnitIds = [];
+  if (mode === '15m_spark') {
+    if (goal.startsWith('PL')) {
+      const p = pillars.find(x => x.pillarId === goal);
+      orderedUnitIds = p && p.backboneUnits.length ? [p.backboneUnits[0]] : ['PR01'];
+    } else if (unitById[goal]) {
+      orderedUnitIds = [goal];
+    } else {
+      orderedUnitIds = ['M06'];
+    }
+  } else if (mode === 'full_mastery') {
+    const selectedPillars = goal.startsWith('PL')
+      ? pillars.filter(p => p.pillarId === goal)
+      : pillars;
+    selectedPillars.forEach(p => {
+      (p.backboneUnits || []).forEach(uid => { if (!orderedUnitIds.includes(uid)) orderedUnitIds.push(uid); });
+      if (includeBranches) {
+        (p.branchUnits || []).forEach(uid => { if (!orderedUnitIds.includes(uid)) orderedUnitIds.push(uid); });
+      }
+    });
+  } else {
+    // 2h_sprint: atomic MSMS prerequisite closure for target unit or pillar
+    if (goal.startsWith('PL')) {
+      const p = pillars.find(x => x.pillarId === goal);
+      if (p) {
+        orderedUnitIds = [...(p.backboneUnits || [])];
+        if (includeBranches) orderedUnitIds.push(...(p.branchUnits || []));
+      }
+    } else {
+      const targetReg = reg[goal] || {};
+      const seedAtoms = (Array.isArray(targetReg.coreAtoms) && targetReg.coreAtoms.length)
+        ? targetReg.coreAtoms
+        : nodes.filter(n => n.module_id === goal).map(n => n.node_id);
+      const allowedRels = new Set(['prerequisite', 'primer_for']);
+      const visited = new Set(seedAtoms);
+      const queue = [...seedAtoms];
+      while (queue.length) {
+        const cur = queue.shift();
+        edges.forEach(e => {
+          if (e.target_id === cur && allowedRels.has(e.relation_type) && !visited.has(e.source_id)) {
+            if (bg === 'grad_researcher' && String(e.source_id).startsWith('PR')) return;
+            visited.add(e.source_id);
+            queue.push(e.source_id);
+          }
+        });
+      }
+      const unitSet = new Set();
+      visited.forEach(nid => {
+        const nd = nodes.find(x => x.node_id === nid);
+        if (nd && nd.module_id && !nd.module_id.startsWith('B')) unitSet.add(nd.module_id);
+      });
+      unitSet.add(goal);
+      // Order by canonical backbone + primer order
+      const canonicalOrder = [
+        'PR01', 'PR02', 'PR03', 'PR04',
+        'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12'
+      ];
+      orderedUnitIds = canonicalOrder.filter(u => unitSet.has(u));
+      if (!orderedUnitIds.includes(goal) && unitById[goal]) orderedUnitIds.push(goal);
+    }
+  }
+
+  // Skip already-completed units unless it's the sole target
+  const completedSet = new Set(Object.keys(APP_STATE.completedUnits || {}).filter(k => APP_STATE.completedUnits[k]));
+  const filteredUnits = orderedUnitIds.filter(u => !completedSet.has(u) || orderedUnitIds.length === 1);
+  const finalIds = filteredUnits.length ? filteredUnits : orderedUnitIds;
+
+  const currentSession = [];
+  const deferredSteps = [];
+  let accMin = 0;
+  finalIds.forEach(uid => {
+    const mins = getUnitMin(uid);
+    const uObj = unitById[uid] || { id: uid, title: uid };
+    const rMeta = reg[uid] || {};
+    const step = {
+      unitId: uid,
+      title: uObj.title || uid,
+      role: rMeta.trackRole || 'backbone',
+      pillarId: rMeta.pillarId || '',
+      minutes: mins
+    };
+    if (!currentSession.length || accMin + mins <= budget) {
+      currentSession.push(step);
+      accMin += mins;
+    } else {
+      deferredSteps.push(step);
+    }
+  });
+
+  // Only collect direct JIT bridges for units actually in currentSession (and only for high_school/curious_public/undergrad)
+  const jitBridges = [];
+  if (bg !== 'grad_researcher') {
+    const seenBr = new Set();
+    currentSession.forEach(st => {
+      getDirectJitBridgeIds(st.unitId).forEach(bid => {
+        if (!seenBr.has(bid) && !completedSet.has(bid)) {
+          seenBr.add(bid);
+          const rule = getJitBridgeRules().find(r => r.bridgeId === bid);
+          jitBridges.push({
+            bridgeId: bid,
+            labelZh: rule ? rule.labelZh : bid,
+            symptom: rule ? rule.triggerSymptom : '',
+            minutes: rule ? rule.estimatedMinutes : 12
+          });
+        }
+      });
+    });
+  }
+
+  return {
+    mode,
+    background: bg,
+    budget,
+    goal,
+    startingDepth,
+    sessionMinutes: accMin,
+    currentSession,
+    deferredSteps,
+    jitBridges
+  };
+}
+
+function renderHubRouteBuilder() {
+  const host = document.getElementById('hub-route-builder');
+  if (!host) return;
+  const prefs = APP_STATE.routePrefs || { background: 'high_school', mode: '2h_sprint', budget: 90, goal: 'M06', includeBranches: false };
+  const pillars = getPillars();
+  const studioItems = getAllStudioItems();
+  const plan = computeClientPersonalizedRoute(prefs);
+  const firstStep = plan.currentSession[0];
+  const roleLabel = (r) => r === 'backbone' ? '主干' : (r === 'branch' ? '进阶分支' : '桥接');
+
+  host.innerHTML = `
+    <div class="route-controls-grid">
+      <div class="route-field">
+        <label for="route-bg-select">你的数理起点</label>
+        <select id="route-bg-select" class="route-select">
+          <option value="high_school" ${prefs.background === 'high_school' ? 'selected' : ''}>高中数理起步（按需配桥接）</option>
+          <option value="curious_public" ${prefs.background === 'curious_public' ? 'selected' : ''}>好奇公众（直觉故事优先）</option>
+          <option value="undergrad_stem" ${prefs.background === 'undergrad_stem' ? 'selected' : ''}>大学理工基础（快速补强）</option>
+          <option value="grad_researcher" ${prefs.background === 'grad_researcher' ? 'selected' : ''}>研究生复盘（直击深层推导）</option>
+        </select>
+      </div>
+      <div class="route-field">
+        <label for="route-mode-select">本次学习节奏</label>
+        <select id="route-mode-select" class="route-select">
+          <option value="15m_spark" ${prefs.mode === '15m_spark' ? 'selected' : ''}>15 分钟好奇火花（单点零负担）</option>
+          <option value="2h_sprint" ${prefs.mode === '2h_sprint' ? 'selected' : ''}>1–2 小时专题冲刺（最小先修集）</option>
+          <option value="full_mastery" ${prefs.mode === 'full_mastery' ? 'selected' : ''}>主干系统深耕（按支柱贯通）</option>
+        </select>
+      </div>
+      <div class="route-field">
+        <label for="route-budget-select">本次可用时间</label>
+        <select id="route-budget-select" class="route-select">
+          <option value="15" ${Number(prefs.budget) === 15 ? 'selected' : ''}>15 分钟</option>
+          <option value="45" ${Number(prefs.budget) === 45 ? 'selected' : ''}>45 分钟</option>
+          <option value="90" ${Number(prefs.budget) === 90 ? 'selected' : ''}>90 分钟</option>
+          <option value="180" ${Number(prefs.budget) === 180 ? 'selected' : ''}>180 分钟</option>
+        </select>
+      </div>
+      <div class="route-field">
+        <label for="route-goal-select">你想攻克的目标</label>
+        <select id="route-goal-select" class="route-select">
+          <optgroup label="按 4 大知识支柱">
+            ${pillars.map(p => `<option value="${esc(p.pillarId)}" ${prefs.goal === p.pillarId ? 'selected' : ''}>${esc(p.pillarId)} · ${esc(p.titleZh)}</option>`).join('')}
+          </optgroup>
+          <optgroup label="按具体核心课程">
+            ${studioItems.map(u => `<option value="${esc(u.id)}" ${prefs.goal === u.id ? 'selected' : ''}>${esc(u.id)} · ${esc(u.title.split('：')[0])}</option>`).join('')}
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div class="route-output-box" aria-live="polite">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-ok">本次建议 ${plan.currentSession.length} 节 · 约 ${plan.sessionMinutes} 分钟</span>
+          <span class="badge badge-primer">推荐起始层：${plan.startingDepth === 'spark' ? '🌱 好奇直觉' : '📐 零跳步推演'}</span>
+          ${plan.deferredSteps.length ? `<span class="badge">另有 ${plan.deferredSteps.length} 节自动延后，不堆负担</span>` : ''}
+        </div>
+        ${firstStep ? `<button type="button" class="btn-filled btn-sm" onclick="openUnitAtDepth('${esc(firstStep.unitId)}', '${esc(plan.startingDepth)}')">🚀 从 ${esc(firstStep.unitId)} 开始第一步 →</button>` : ''}
+      </div>
+
+      <div class="route-step-list">
+        ${plan.currentSession.map((st, i) => `<div class="route-step-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span class="badge badge-math">第 ${i + 1} 步 · ${esc(st.unitId)} · ${roleLabel(st.role)}</span>
+            <span style="font-size:11.5px;color:var(--color-text-muted);font-family:var(--font-mono);">约 ${st.minutes} 分钟</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--color-text-primary);">${esc(st.title)}</div>
+          <div style="margin-top:auto;display:flex;justify-content:flex-end;">
+            <button type="button" class="btn-outlined btn-sm btn-compact" onclick="openUnitAtDepth('${esc(st.unitId)}', '${esc(plan.startingDepth)}')">进入本节 →</button>
+          </div>
+        </div>`).join('')}
+      </div>
+
+      ${plan.jitBridges.length ? `<div class="route-jit-row">
+        <strong>🛟 卡壳再点 · 按需高中桥接（非强制前置）：</strong>
+        ${plan.jitBridges.map(b => `<button type="button" class="chip chip-compact" title="${esc(b.symptom)}" onclick="openBridge('${esc(b.bridgeId)}')">⚡ ${esc(b.bridgeId)} ${esc(b.labelZh)} (${b.minutes}m)</button>`).join('')}
+      </div>` : `<div class="route-jit-row"><span>✓ 本次路线无需提前补桥接短课；学习中遇到陌生符号仍可随时点开课内零羞耻速查抽屉。</span></div>`}
+    </div>`;
+
+  const bindSel = (id, key, isNum = false) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', () => {
+      APP_STATE.routePrefs[key] = isNum ? Number(el.value) : el.value;
+      saveState();
+      renderHubRouteBuilder();
+    });
+  };
+  bindSel('route-bg-select', 'background');
+  bindSel('route-mode-select', 'mode');
+  bindSel('route-budget-select', 'budget', true);
+  bindSel('route-goal-select', 'goal');
+}
+
+function renderHubBackbone() {
+  const host = document.getElementById('hub-pillar-grid');
+  if (!host) return;
+  const pillars = getPillars();
+  if (!pillars.length) return;
+  const allUnits = getAllReadableItems();
+  const unitMap = {};
+  allUnits.forEach(u => { unitMap[u.id] = u; });
+  const reg = getUnitRegistry();
+
+  host.innerHTML = pillars.map(p => {
+    const bbIds = Array.isArray(p.backboneUnits) ? p.backboneUnits : [];
+    const brIds = Array.isArray(p.branchUnits) ? p.branchUnits : [];
+    const jitIds = Array.isArray(p.primaryBridges) ? p.primaryBridges : [];
+    const doneBb = bbIds.filter(id => isUnitCompleted(id)).length;
+
+    return `<article class="pillar-card pillar-card--${esc(p.pillarId)}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span class="badge badge-math">${esc(p.pillarId)} · 知识主干支柱 ${p.order}</span>
+        <span class="badge badge-ok">主干 ${bbIds.length} 节${doneBb ? ` · 已点亮 ${doneBb}` : ''}</span>
+      </div>
+      <div>
+        <h3 class="pillar-title">${esc(p.titleZh)}</h3>
+        <div style="font-size:12px;color:var(--color-text-muted);margin-top:2px;">${esc(p.titleEn || '')} · ${esc(p.tagline || '')}</div>
+      </div>
+      <p class="pillar-big-idea">${formatMathHtml(p.bigIdea || '')}</p>
+
+      <div class="pillar-backbone-list">
+        ${bbIds.map(uid => {
+          const u = unitMap[uid];
+          if (!u) return '';
+          const rm = reg[uid] || {};
+          const done = isUnitCompleted(uid);
+          return `<button type="button" class="pillar-unit-btn" onclick="openUnitAtDepth('${esc(uid)}', getDepthLayer())">
+            <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span class="badge ${uid.startsWith('PR') ? 'badge-primer' : 'badge-math'}">${done ? '✓ ' : ''}${esc(uid)}</span>
+              <span style="font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.title.split('：')[0])}</span>
+            </span>
+            <span style="font-size:11.5px;color:var(--color-primary);font-family:var(--font-mono);white-space:nowrap;">${rm.sparkMinutes || 10}m 直觉 →</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${brIds.length ? `<details class="pillar-drawer">
+        <summary>
+          <span>🌿 可选进阶分支（${brIds.length} 节 · 不阻塞主干）</span>
+          <span style="font-family:var(--font-mono);font-size:11px;">展开 ▾</span>
+        </summary>
+        <div class="pillar-drawer-body">
+          ${brIds.map(uid => {
+            const u = unitMap[uid];
+            return `<button type="button" class="chip chip-compact" onclick="openModule('${esc(uid)}')">${isUnitCompleted(uid) ? '✓ ' : ''}${esc(uid)} ${esc(u ? u.title.split('：')[0] : uid)} →</button>`;
+          }).join('')}
+        </div>
+      </details>` : ''}
+
+      ${jitIds.length ? `<details class="pillar-drawer">
+        <summary>
+          <span>🛟 按需高中桥接补丁（${jitIds.join(' / ')}）</span>
+          <span style="font-family:var(--font-mono);font-size:11px;">展开 ▾</span>
+        </summary>
+        <div class="pillar-drawer-body">
+          ${jitIds.map(bid => {
+            const b = unitMap[bid];
+            return `<button type="button" class="chip chip-compact" onclick="openBridge('${esc(bid)}')">⚡ ${esc(bid)} ${esc(b ? b.title.split('：')[0] : bid)}</button>`;
+          }).join('')}
+        </div>
+      </details>` : ''}
+    </article>`;
+  }).join('');
+}
+
 function renderHub() {
   const bridges = getBridges();
   const primers = getPrimers();
@@ -1862,21 +2441,23 @@ function renderHub() {
   const mediaList = getMediaList();
   const allUnits = [...bridges, ...primers, ...mods];
 
-  // Progress stats in Hero
+  // Positive non-debt discovery KPIs in Hero
   const doneUnitsCount = allUnits.filter(u => isUnitCompleted(u.id)).length;
   const quizOkCount = quizzes.filter(q => APP_STATE.quizAnswers[q.id] === q.answerIndex).length;
+  const poeUnlockedCount = Object.keys(APP_STATE.poeAnswers || {}).filter(k => k.endsWith(':predict')).length;
+  const ahaCount = Object.keys(APP_STATE.discoveryLog || {}).filter(k => String(APP_STATE.discoveryLog[k] || '').trim()).length;
   const totalPct = allUnits.length ? Math.round((doneUnitsCount / allUnits.length) * 100) : 0;
 
   const kpiHost = document.getElementById('hub-kpis');
   if (kpiHost) {
     kpiHost.innerHTML = `
       <div class="hero-progress-stats">
-        <span>已学单元：<strong>${doneUnitsCount} / ${allUnits.length}</strong> (${totalPct}%)</span>
-        <span>诊断自测掌握：<strong>${quizOkCount} / ${quizzes.length}</strong></span>
-        <span>离线高清图示：<strong>${mediaList.length}</strong> 幅</span>
-        <span>实时实验台：<strong>16</strong> 组</span>
+        <span>已点亮单元：<strong>${doneUnitsCount}</strong> 节${doneUnitsCount > 0 ? ` (${totalPct}%)` : ' · 随时从任意火花开始'}</span>
+        <span>已完成实验预测：<strong>${poeUnlockedCount}</strong> 次</span>
+        <span>Aha! 发现笔记：<strong>${ahaCount}</strong> 条</span>
+        <span>已攻克自测：<strong>${quizOkCount}</strong> 题 · 高清图示 <strong>${mediaList.length}</strong> 幅</span>
       </div>
-      <div class="progress-track" role="progressbar" aria-valuenow="${totalPct}" aria-valuemin="0" aria-valuemax="100" aria-label="全书单元学习进度">
+      <div class="progress-track" role="progressbar" aria-valuenow="${totalPct}" aria-valuemin="0" aria-valuemax="100" aria-label="已点亮课程进度">
         <div class="progress-fill" style="width:${totalPct}%;"></div>
       </div>`;
   }
@@ -1899,8 +2480,12 @@ function renderHub() {
   }
 
   renderHubBookmarks();
+  renderHubAhaNotes();
+  renderHubSparks();
+  renderHubRouteBuilder();
+  renderHubBackbone();
 
-  // Section 1: 6 High-School Bridge Micro-Courses (B01-B06)
+  // Full Flat Catalog (inside collapsible drawer): 6 High-School Bridge Micro-Courses (B01-B06)
   const bridgeHost = document.getElementById('hub-bridge-tiles');
   if (bridgeHost) {
     bridgeHost.innerHTML = bridges.map(b => {
@@ -2113,6 +2698,7 @@ function renderModuleSidebarGroupsHtml(query) {
   const primers = getPrimers();
   const mods = (ATLAS_DATA && ATLAS_DATA.content && ATLAS_DATA.content.modules) || [];
   const quizzes = (ATLAS_DATA && ATLAS_DATA.content && ATLAS_DATA.content.quizzes) || [];
+  const pillars = getPillars();
 
   const filterList = (list) => list.filter(item => {
     const hay = [item.id, item.title, item.enTitle || item.titleEn || '', item.intuition || ''].join(' ');
@@ -2148,6 +2734,29 @@ function renderModuleSidebarGroupsHtml(query) {
 
   if (!fBridges.length && !fPrimers.length && !fMods.length) {
     return `<div class="sidebar-filter-empty">未找到匹配「${esc(query)}」的课程单元</div>`;
+  }
+
+  if (sidebarGroupMode === 'pillar' && pillars.length && !query) {
+    const unitMap = {};
+    [...bridges, ...primers, ...mods].forEach(u => { unitMap[u.id] = u; });
+    return pillars.map(p => {
+      const pUnits = [
+        ...(p.backboneUnits || []).map(id => ({ id, role: '主干' })),
+        ...(p.branchUnits || []).map(id => ({ id, role: '分支' }))
+      ];
+      const hasActive = pUnits.some(x => x.id === activeModuleId);
+      return `<details class="sidebar-group" ${hasActive || p.order === 1 ? 'open' : ''}>
+        <summary>${esc(p.pillarId)} · ${esc(p.titleZh.slice(0, 8))} (${pUnits.length})</summary>
+        ${pUnits.map(x => {
+          const item = unitMap[x.id];
+          if (!item) return '';
+          return makeNavBtn(item, 'unit').replace('</strong>', `</strong><span style="font-size:10px;opacity:0.75;margin-left:3px;">[${x.role}]</span>`);
+        }).join('')}
+      </details>`;
+    }).join('') + (bridges.length ? `<details class="sidebar-group" ${String(activeModuleId || '').startsWith('B') ? 'open' : ''}>
+      <summary>🛟 按需高中桥接 (${bridges.length})</summary>
+      ${bridges.map(b => makeNavBtn(b, 'bridge')).join('')}
+    </details>` : '');
   }
 
   return `
@@ -2194,6 +2803,10 @@ function renderModuleSidebar() {
 
   const desktopHtml = `
     <div class="sidebar-desktop-nav">
+      <div class="sidebar-mode-row" role="group" aria-label="侧栏分组方式">
+        <button type="button" class="chip chip-compact ${sidebarGroupMode === 'pillar' ? 'selected' : ''}" data-sb-mode="pillar" aria-pressed="${sidebarGroupMode === 'pillar' ? 'true' : 'false'}">按 4 大支柱</button>
+        <button type="button" class="chip chip-compact ${sidebarGroupMode === 'type' ? 'selected' : ''}" data-sb-mode="type" aria-pressed="${sidebarGroupMode === 'type' ? 'true' : 'false'}">按 B/PR/M</button>
+      </div>
       <div class="sidebar-filter-wrap">
         <label for="sidebar-filter" class="sr-only">按编号或关键词筛选课程单元</label>
         <input type="search" id="sidebar-filter" class="sidebar-filter-input" value="${esc(sidebarFilterQuery)}" placeholder="筛选课程（如 B03、M10、量子…）" autocomplete="off">
@@ -2210,6 +2823,12 @@ function renderModuleSidebar() {
       else openModule(val);
     });
   }
+  sidebar.querySelectorAll('[data-sb-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sidebarGroupMode = btn.dataset.sbMode === 'type' ? 'type' : 'pillar';
+      renderModuleSidebar();
+    });
+  });
   const filterInput = document.getElementById('sidebar-filter');
   const groupsHost = document.getElementById('sidebar-groups-host');
   if (filterInput && groupsHost) {
@@ -2673,11 +3292,20 @@ function renderModuleWorkspace() {
   const ws = document.getElementById('module-workspace');
   activeLabRedraw = null;
 
-  const isPublic = APP_STATE.readingMode === 'public';
+  const depthLayer = getDepthLayer();
+  const isSpark = depthLayer === 'spark';
+  const isHorizon = depthLayer === 'horizon';
+  const isPublic = isSpark;
   const bookmarked = isBookmarked(m.id);
   const learned = isUnitCompleted(m.id);
   const modQuizzes = (ATLAS_DATA.content.quizzes || []).filter(q => q.moduleId === m.id);
   const tbFile = m.textbookFile || m.docPath || '';
+  const spark = getSparkForUnit(m.id);
+  const unitArch = getUnitRegistry()[m.id] || null;
+  const pillarObj = unitArch ? getPillars().find(p => p.pillarId === unitArch.pillarId) : null;
+  const directBridgeIds = getDirectJitBridgeIds(m.id);
+  const directBridges = directBridgeIds.map(bid => getBridges().find(b => b.id === bid)).filter(Boolean);
+  const ahaValue = (APP_STATE.discoveryLog && APP_STATE.discoveryLog[m.id]) || '';
 
   const prereqs = (guide && Array.isArray(guide.prerequisites)) ? guide.prerequisites : [];
   const glossary = (guide && Array.isArray(guide.symbolGlossary)) ? guide.symbolGlossary : [];
@@ -2713,9 +3341,9 @@ function renderModuleWorkspace() {
     <header class="lesson-header">
       <div class="lesson-meta-row">
         <span class="badge ${dm.badge}">${esc(m.id)} · ${dm.label}</span>
+        ${pillarObj ? `<span class="badge badge-primer">${esc(pillarObj.pillarId)} · ${unitArch.trackRole === 'branch' ? '进阶分支' : '核心主干'}</span>` : ''}
         <span class="badge badge-${esc(m.tier || 'L1')}">${esc(m.tier || 'L1')}</span>
         <span class="badge">${esc((guide && guide.readingTime) ? guide.readingTime : ('建议 ' + (m.readMinutes || 15) + ' 分钟'))}</span>
-        <span class="badge">${isPublic ? '当前：高中入门' : '当前：完整推导'}</span>
       </div>
       <h2 class="lesson-title">${esc(m.title)}</h2>
       <p class="lesson-en-title">${esc(m.enTitle || '')}</p>
@@ -2725,17 +3353,25 @@ function renderModuleWorkspace() {
         ${tbFile ? `<button type="button" class="btn-tonal btn-sm" data-open-chapter="${esc(tbFile)}">阅读完整 Markdown 原文</button>` : ''}
         ${modQuizzes.length ? `<button type="button" class="btn-outlined btn-sm" onclick="openModuleQuiz('${esc(m.id)}')">本节 ${modQuizzes.length} 题诊断自测 →</button>` : ''}
       </div>
+      <div class="depth-layer-bar" id="depth-layer-bar">
+        <div class="depth-layer-switch" role="group" aria-label="三层渐进深度切换">
+          <button type="button" class="depth-layer-btn" data-depth-layer="spark" aria-pressed="${isSpark ? 'true' : 'false'}">🌱 好奇直觉</button>
+          <button type="button" class="depth-layer-btn" data-depth-layer="rigor" aria-pressed="${depthLayer === 'rigor' ? 'true' : 'false'}">📐 零跳步推演</button>
+          <button type="button" class="depth-layer-btn" data-depth-layer="horizon" aria-pressed="${isHorizon ? 'true' : 'false'}">🧭 进阶与前沿</button>
+        </div>
+        <span class="depth-layer-hint">${isSpark ? '好奇直觉层：先看生活现象、紧凑图示卡与实验，符号表收纳为按需抽屉，轻装起步。' : (depthLayer === 'rigor' ? '零跳步推演层：展开逐符号词典与全量图示画廊，稳步跟进每一步推导。' : '进阶与前沿层：默认展开全部推导、边界反例、传统课本盲区与真实世界透镜。')}</span>
+      </div>
       ${poe ? `<div class="study-mode-bar" id="study-mode-bar">
         <div class="study-mode-switch" id="study-mode-toggle" role="group" aria-label="学习浏览模式切换">
           <button type="button" class="study-mode-btn" data-study-mode="strict" aria-pressed="${strictMode ? 'true' : 'false'}">🔒 严格先预测</button>
           <button type="button" class="study-mode-btn" data-study-mode="browse" aria-pressed="${!strictMode ? 'true' : 'false'}">📖 自由自学浏览</button>
         </div>
-        <span class="study-mode-hint" id="study-mode-hint">${!strictMode ? '自由自学浏览已开启：同页全部核心公式、零跳步推导、反例与例题均直接可读，可随时切回严格先预测。' : (poeUnlocked ? '严格先预测已完成解锁：本节交互实验台、核心公式、完整推导与例题现已全部展开（零删减）。' : '严格先预测已开启：在完成第 4 节 Step 1 预测前，实验读数与第 5–6 节公式/推导/反例/例题均隐藏防剧透。')}</span>
+        <span class="study-mode-hint" id="study-mode-hint">${!strictMode ? '自由自学浏览已开启：同页全部核心公式、零跳步推导、反例与例题均直接可读，可随时切回严格先预测。' : (poeUnlocked ? '探索预测已完成：本节交互实验台、核心公式、完整推导与课本盲区已全部为你展开。' : '探索保护已开启（防剧透）：先凭直觉完成第 4 节 Step 1 预测，再看实验读数与完整推导，最容易留下深刻直觉。')}</span>
       </div>` : ''}
     </header>
 
-    ${prereqs.length ? `<div class="prereq-banner" aria-label="先修与一键桥接">
-      <div class="prereq-banner-title">先修与一键桥接 · 遇到陌生符号可先花 10 分钟补齐，随时一键返回本课</div>
+    ${(prereqs.length || directBridges.length) ? `<div class="prereq-banner" aria-label="先修与按需零羞耻桥接">
+      <div class="prereq-banner-title">先修与零羞耻按需补丁 · 没记住前置符号完全正常，点开即查、不必离开本课</div>
       <div class="prereq-list">
         ${prereqs.map(pr => {
           const isBr = pr.type === 'bridge' || String(pr.id || '').startsWith('B');
@@ -2746,11 +3382,45 @@ function renderModuleWorkspace() {
           </div>`;
         }).join('')}
       </div>
+      ${directBridges.length ? directBridges.map(br => `<details class="jit-escape-drawer">
+        <summary>
+          <span>🛟 就在本页速查（5 分钟零羞耻补丁）：${esc(br.id)} ${esc(br.title)}</span>
+          <span style="font-family:var(--font-mono);font-size:11px;">展开速查 ▾</span>
+        </summary>
+        <div class="jit-escape-body">
+          <div style="font-size:13.5px;line-height:1.6;"><strong>从高中出发：</strong>${formatMathHtml(br.hsStartingPoint || br.intuition || '')}</div>
+          ${Array.isArray(br.symbolGlossary) && br.symbolGlossary.length ? `<div class="table-wrap"><table class="atlas-table">
+            <thead><tr><th>符号</th><th>含义</th><th>高中类比</th></tr></thead>
+            <tbody>${br.symbolGlossary.slice(0, 5).map(g => `<tr>
+              <td class="glossary-sym">${formatMathHtml(g.symbol)}</td>
+              <td>${formatMathHtml(g.plainMeaning)}</td>
+              <td style="color:var(--color-text-secondary);">${formatMathHtml(g.hsAnalogy || '')}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>` : ''}
+          ${Array.isArray(br.coreConcepts) && br.coreConcepts.length ? `<div style="font-size:13px;background:var(--color-surface-subtle);padding:10px 12px;border-radius:8px;">
+            <strong>最关键一条直觉：</strong>${formatMathHtml(br.coreConcepts[0].plainExplanation || '')}
+            ${br.coreConcepts[0].formula ? `<div class="formula-box" style="margin-top:6px;">${formatMathHtml(br.coreConcepts[0].formula)}</div>` : ''}
+          </div>` : ''}
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn-tonal btn-sm" onclick="openBridge('${esc(br.id)}', '${esc(m.id)}')">打开完整 ${esc(br.id)} 短课与自测 →</button>
+          </div>
+        </div>
+      </details>`).join('') : ''}
     </div>` : ''}
 
-    <!-- ① 从高中出发：生活直觉与三阶阶梯 -->
+    <!-- ① 从高中出发：好奇火花、生活直觉与三阶阶梯 -->
     <section class="lesson-sec" id="sec-intuition">
-      <h3 class="lesson-sec-title"><span class="lesson-sec-num">1</span>从高中出发：生活直觉与三阶阶梯</h3>
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">1</span>从高中出发：好奇火花与生活直觉</h3>
+      ${spark ? `<div class="lesson-spark-callout">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <span class="badge badge-bridge">⚡ 好奇火花 · ${esc(spark.badge || '3 分钟问题')}</span>
+          <span style="font-size:12px;color:var(--color-text-secondary);">日常锚点：${esc(spark.everydayAnchor || '')}</span>
+        </div>
+        <div style="font-size:15.5px;font-weight:700;color:var(--color-text-primary);margin-bottom:6px;">${formatMathHtml(spark.title || '')}</div>
+        <div style="font-size:14px;color:var(--color-text-secondary);line-height:1.65;margin-bottom:6px;">${formatMathHtml(spark.paradox || '')}</div>
+        <div style="font-size:13px;color:var(--color-primary);line-height:1.58;"><strong>科学思维钥匙：</strong>${formatMathHtml(spark.thinkingMethod || '')}</div>
+        ${spark.spoilerSafeBlindSpot ? `<div style="font-size:12.5px;color:var(--color-text-secondary);margin-top:6px;padding-top:6px;border-top:1px dashed var(--color-border);"><strong>为什么这节值得精读：</strong>${formatMathHtml(spark.spoilerSafeBlindSpot)}</div>` : ''}
+      </div>` : ''}
       ${storyParas.length ? `<div class="hs-story-box">
         <div class="hs-story-kicker">生活与高中起点引子</div>
         ${storyParas.map(p => `<p>${formatMathHtml(p)}</p>`).join('')}
@@ -2758,12 +3428,12 @@ function renderModuleWorkspace() {
       ${m.intuition ? `<div class="feedback-banner"><strong>核心一句话直觉：</strong>${formatMathHtml(m.intuition)}</div>` : ''}
       ${ladderSteps.length ? `<div class="ladder-stack">
         ${ladderSteps.map((st, idx) => {
-          if (idx >= 2) {
-            return `<details class="disclosure" ${!isPublic ? 'open' : ''}>
-              <summary><span><span class="badge badge-L3" style="margin-right:6px;">${esc(st.stage || '第三阶')}</span>${formatMathHtml(st.title || '')}</span></summary>
+          if (idx >= 2 || (isSpark && idx >= 1)) {
+            return `<details class="disclosure" ${isHorizon ? 'open' : ''}>
+              <summary><span><span class="badge ${idx >= 2 ? 'badge-L3' : 'badge-L2'}" style="margin-right:6px;">${esc(st.stage || ('第 ' + (idx + 1) + ' 阶'))}</span>${formatMathHtml(st.title || '')}</span></summary>
               <div class="disclosure-body">
                 <p style="margin:0 0 10px 0;">${formatMathHtml(st.body || '')}</p>
-                ${st.example ? `<div class="ladder-example"><strong>定量案例：</strong>${formatMathHtml(st.example)}</div>` : ''}
+                ${st.example ? `<div class="ladder-example"><strong>动手案例：</strong>${formatMathHtml(st.example)}</div>` : ''}
               </div>
             </details>`;
           }
@@ -2777,29 +3447,42 @@ function renderModuleWorkspace() {
       </div>` : ''}
     </section>
 
-    <!-- ② 逐符号速查词典 -->
+    <!-- ② 按需逐符号速查抽屉 -->
     ${glossary.length ? `<section class="lesson-sec" id="sec-glossary">
-      <h3 class="lesson-sec-title"><span class="lesson-sec-num">2</span>逐符号速查词典</h3>
-      <div class="table-wrap">
-        <table class="atlas-table">
-          <thead><tr><th>符号</th><th>名称</th><th>通俗含义</th><th>单位 / 类型</th><th>高中类比</th></tr></thead>
-          <tbody>
-            ${glossary.map(g => `<tr>
-              <td class="glossary-sym">${formatMathHtml(g.symbol)}</td>
-              <td style="font-weight:600;white-space:nowrap;">${esc(g.name)}</td>
-              <td>${formatMathHtml(g.plainMeaning)}</td>
-              <td style="font-size:12.5px;color:var(--color-text-muted);">${formatMathHtml(g.unitOrType || '—')}</td>
-              <td style="color:var(--color-text-secondary);">${formatMathHtml(g.hsAnalogy || '')}</td>
-            </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">2</span>逐符号速查词典（共 ${glossary.length} 个核心符号）</h3>
+      <details class="symbol-drawer" ${isSpark ? '' : 'open'}>
+        <summary>
+          <span>📖 ${isSpark ? '遇到陌生符号再点开速查（已收起以减少视觉负担）' : '逐符号速查词典（已展开）'}</span>
+          <span style="font-family:var(--font-mono);font-size:11.5px;">${glossary.length} 项 ▾</span>
+        </summary>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table class="atlas-table">
+            <thead><tr><th>符号</th><th>名称</th><th>通俗含义</th><th>单位 / 类型</th><th>高中类比</th></tr></thead>
+            <tbody>
+              ${glossary.map(g => `<tr>
+                <td class="glossary-sym">${formatMathHtml(g.symbol)}</td>
+                <td style="font-weight:600;white-space:nowrap;">${esc(g.name)}</td>
+                <td>${formatMathHtml(g.plainMeaning)}</td>
+                <td style="font-size:12.5px;color:var(--color-text-muted);">${formatMathHtml(g.unitOrType || '—')}</td>
+                <td style="color:var(--color-text-secondary);">${formatMathHtml(g.hsAnalogy || '')}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>` : ''}
 
-    <!-- ③ 图文精讲画廊 -->
+    <!-- ③ 图文精讲画廊（好奇直觉层默认采用单图卡片切换器，避免超长瀑布流） -->
     ${figureCards.length ? `<section class="lesson-sec" id="sec-figures">
-      <h3 class="lesson-sec-title"><span class="lesson-sec-num">3</span>图示精讲画廊（共 ${figureCards.length} 幅 · 点击可放大）</h3>
-      <div class="figure-gallery">${figureCards.join('')}</div>
+      <h3 class="lesson-sec-title"><span class="lesson-sec-num">3</span>图示精讲（共 ${figureCards.length} 幅 · 点击可放大）</h3>
+      ${(isSpark && figureCards.length > 1 && !FIGURE_DECK_STATE[m.id + ':all']) ? (() => {
+        const curIdx = Math.min(figureCards.length - 1, Number(FIGURE_DECK_STATE[m.id] || 0));
+        return `<div class="figure-deck-tabs" role="group" aria-label="切换本节图示">
+          ${figureCards.map((_fc, idx) => `<button type="button" class="chip chip-compact ${idx === curIdx ? 'selected' : ''}" data-fig-deck-idx="${idx}" aria-pressed="${idx === curIdx ? 'true' : 'false'}">图 ${idx + 1}</button>`).join('')}
+          <button type="button" class="btn-outlined btn-sm btn-compact btn-push-right" id="btn-fig-deck-expand-all">展开全部 ${figureCards.length} 幅</button>
+        </div>
+        <div class="figure-gallery">${figureCards[curIdx]}</div>`;
+      })() : `<div class="figure-gallery">${figureCards.join('')}</div>`}
     </section>` : ''}
 
     <!-- ④ POE 引导式互动实验台（先预测、再操作观察，后进入完整推导） -->
@@ -2907,6 +3590,22 @@ function renderModuleWorkspace() {
           </div>
         </details>`;
       }).join('')}` : ''}
+
+      ${(spark && spark.textbookBlindSpot) ? `<div class="blind-spot-card">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <span class="badge badge-warn">🔍 课本与通用 AI 的常见盲区（实测后解锁）</span>
+        </div>
+        <div style="font-size:14px;line-height:1.65;color:var(--color-text-primary);margin-bottom:8px;"><strong>容易被忽略的陷阱：</strong>${formatMathHtml(spark.textbookBlindSpot.trap || '')}</div>
+        <div style="font-size:13.5px;line-height:1.62;color:var(--color-text-secondary);"><strong>科学家的实战启发法：</strong>${formatMathHtml(spark.textbookBlindSpot.scientistHeuristic || '')}</div>
+      </div>` : ''}
+
+      ${(spark && Array.isArray(spark.realWorldLens) && spark.realWorldLens.length) ? `<h4 style="margin:18px 0 8px 0;font-size:16px;">真实世界工程与前沿透镜</h4>
+      <div class="real-world-grid">
+        ${spark.realWorldLens.map(rw => `<div class="real-world-card">
+          <div style="font-size:13px;font-weight:700;color:var(--dom-physics);margin-bottom:4px;">${esc(rw.domain || '')}</div>
+          <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;">${formatMathHtml(rw.mechanism || '')}</div>
+        </div>`).join('')}
+      </div>` : ''}
       </div>
     </section>
 
@@ -2929,6 +3628,17 @@ function renderModuleWorkspace() {
         </div>
         <button type="button" class="btn-filled" onclick="openModuleQuiz('${esc(m.id)}')">进入 ${esc(m.id)} 诊断自测 →</button>
       </div>` : ''}
+      </div>
+    </section>
+
+    <section class="aha-lesson-box" aria-label="记录本节 Aha! 发现笔记">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <label for="aha-note-input" style="font-size:14px;font-weight:700;color:var(--color-text-primary);">💡 Aha! 发现笔记（选填 · 仅保存在本地浏览器）</label>
+        <span style="font-size:12px;color:var(--color-text-muted);">用自己的话记一句「原来如此」，比背十遍公式更牢靠</span>
+      </div>
+      <textarea id="aha-note-input" class="aha-textarea" placeholder="例如：原来先抓住量纲比值或对称性，就能在动笔算前看清核心规律…">${esc(ahaValue)}</textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button type="button" class="btn-filled btn-sm" id="btn-save-aha-note">保存本节发现</button>
       </div>
     </section>
 
@@ -3038,10 +3748,34 @@ function renderModuleWorkspace() {
     }
   }
 
+  ws.querySelectorAll('[data-depth-layer]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setDepthLayer(btn.dataset.depthLayer, true);
+    });
+  });
+  ws.querySelectorAll('[data-fig-deck-idx]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      FIGURE_DECK_STATE[m.id] = Number(btn.dataset.figDeckIdx);
+      renderModuleWorkspace();
+    });
+  });
+  const expandAllFigBtn = ws.querySelector('#btn-fig-deck-expand-all');
+  if (expandAllFigBtn) {
+    expandAllFigBtn.addEventListener('click', () => {
+      FIGURE_DECK_STATE[m.id + ':all'] = true;
+      renderModuleWorkspace();
+    });
+  }
+  const saveAhaBtn = ws.querySelector('#btn-save-aha-note');
+  const ahaInput = ws.querySelector('#aha-note-input');
+  if (saveAhaBtn && ahaInput) {
+    saveAhaBtn.addEventListener('click', () => saveDiscoveryNote(m.id, ahaInput.value));
+  }
+
   bindLessonTocSpy(ws);
 }
 
-/* ---------------- VIEW 3: SEARCHABLE 54-NODE SVG KNOWLEDGE GRAPH ---------------- */
+/* ---------------- VIEW 3: 3-LEVEL SEMANTIC-ZOOM SEARCHABLE KNOWLEDGE GRAPH ---------------- */
 function computeGraphLayout(nodes, edges) {
   const idSet = new Set(nodes.map(n => n.node_id));
   const depth = {};
@@ -3114,11 +3848,16 @@ let GRAPH_LAYOUT = null;
 
 function resetGraphFilters() {
   GRAPH_STATE.selectedNodeId = null;
+  GRAPH_STATE.selectedPillarId = null;
+  GRAPH_STATE.zoomLevel = 'pillar';
+  GRAPH_STATE.hideTransitiveShortcuts = true;
   GRAPH_STATE.query = '';
   GRAPH_STATE.domain = 'ALL';
   GRAPH_STATE.tier = 'ALL';
   GRAPH_STATE.edges = { prerequisite: true, tool_for: true, analogy: true, primer_for: true, bridge_for: true };
   GRAPH_STATE.zoom = 1.0;
+  const scToggle = document.getElementById('toggle-hide-shortcuts');
+  if (scToggle) scToggle.checked = true;
   const searchEl = document.getElementById('graph-search');
   if (searchEl) searchEl.value = '';
   document.querySelectorAll('#graph-domain-chips [data-gdom]').forEach(b => {
@@ -3153,6 +3892,7 @@ function initGraphControls() {
   ).join('');
   domEl.querySelectorAll('[data-gdom]').forEach(btn => btn.addEventListener('click', () => {
     GRAPH_STATE.domain = btn.dataset.gdom;
+    if (GRAPH_STATE.domain !== 'ALL') GRAPH_STATE.zoomLevel = 'atom';
     domEl.querySelectorAll('[data-gdom]').forEach(b => {
       const sel = b === btn;
       b.classList.toggle('selected', sel);
@@ -3171,6 +3911,7 @@ function initGraphControls() {
     b.textContent = l;
     b.addEventListener('click', () => {
       GRAPH_STATE.tier = k;
+      if (GRAPH_STATE.tier !== 'ALL') GRAPH_STATE.zoomLevel = 'atom';
       tierEl.querySelectorAll('.chip').forEach(x => {
         const sel = x === b;
         x.classList.toggle('selected', sel);
@@ -3183,6 +3924,7 @@ function initGraphControls() {
 
   document.getElementById('graph-search').addEventListener('input', (e) => {
     GRAPH_STATE.query = e.target.value.trim();
+    if (GRAPH_STATE.query) GRAPH_STATE.zoomLevel = 'atom';
     renderGraph();
   });
 
@@ -3190,6 +3932,29 @@ function initGraphControls() {
     GRAPH_STATE.edges[cb.value] = cb.checked;
     renderGraph();
   }));
+
+  const scToggle = document.getElementById('toggle-hide-shortcuts');
+  if (scToggle) {
+    scToggle.addEventListener('change', () => {
+      GRAPH_STATE.hideTransitiveShortcuts = scToggle.checked;
+      renderGraph();
+    });
+  }
+
+  document.querySelectorAll('#graph-semantic-zoom [data-gzoom-level]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nextLvl = btn.dataset.gzoomLevel || 'pillar';
+      setGraphSemanticLevel(nextLvl, nextLvl === 'pillar' ? null : undefined);
+    });
+  });
+
+  const expandAllBtn = document.getElementById('btn-expand-all-atoms');
+  if (expandAllBtn) {
+    expandAllBtn.addEventListener('click', () => {
+      GRAPH_STATE.zoomLevel = 'atom';
+      renderGraph();
+    });
+  }
 
   document.getElementById('btn-zoom-in').addEventListener('click', () => {
     GRAPH_STATE.zoom = Math.min(1.6, +(GRAPH_STATE.zoom + 0.15).toFixed(2));
@@ -3202,6 +3967,140 @@ function initGraphControls() {
   document.getElementById('btn-graph-reset').addEventListener('click', resetGraphFilters);
 }
 
+function setGraphSemanticLevel(level, pillarId = null) {
+  GRAPH_STATE.zoomLevel = level || 'pillar';
+  if (pillarId !== undefined) GRAPH_STATE.selectedPillarId = pillarId;
+  if (GRAPH_STATE.zoomLevel === 'pillar' || GRAPH_STATE.zoomLevel === 'module') {
+    GRAPH_STATE.selectedNodeId = null;
+    GRAPH_STATE.query = '';
+    GRAPH_STATE.domain = 'ALL';
+    GRAPH_STATE.tier = 'ALL';
+    const gs = document.getElementById('graph-search');
+    if (gs) gs.value = '';
+    document.querySelectorAll('#graph-domain-chips .chip').forEach(c => {
+      const act = c.dataset.val === 'ALL';
+      c.classList.toggle('active', act);
+      c.setAttribute('aria-pressed', act ? 'true' : 'false');
+    });
+    document.querySelectorAll('#graph-tier-chips .chip').forEach(c => {
+      const act = c.dataset.val === 'ALL';
+      c.classList.toggle('active', act);
+      c.setAttribute('aria-pressed', act ? 'true' : 'false');
+    });
+  }
+  renderGraph();
+}
+window.setGraphSemanticLevel = setGraphSemanticLevel;
+
+function renderGraphPillarLevel(wrap, pal) {
+  const pillars = getPillars();
+  const W = 980, H = 310;
+  const cardW = 210, cardH = 190, gap = 24, startX = 32, y0 = 56;
+  const pColors = [pal.math, pal.physics, pal.meas, pal.primer];
+  const parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" role="region" aria-label="4 大知识支柱宏观图（点击任一支柱下钻到模块层）" width="${Math.round(W * GRAPH_STATE.zoom)}" height="${Math.round(H * GRAPH_STATE.zoom)}" viewBox="0 0 ${W} ${H}">`);
+  parts.push(`<title>数学物理知识图谱（4 大知识支柱宏观视图）</title>`);
+  parts.push(`<defs><marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="${pal.outline}"/></marker></defs>`);
+  pillars.forEach((p, idx) => {
+    const x = startX + idx * (cardW + gap);
+    const col = pColors[idx % pColors.length];
+    const isSel = GRAPH_STATE.selectedPillarId === p.pillarId;
+    if (idx < pillars.length - 1) {
+      parts.push(`<line x1="${x + cardW}" y1="${y0 + cardH / 2}" x2="${x + cardW + gap - 4}" y2="${y0 + cardH / 2}" stroke="${pal.outline}" stroke-width="2" marker-end="url(#arr-p)"/>`);
+    }
+    const bb = (p.backboneUnits || []).join(' → ');
+    const br = (p.branchUnits || []).join(' · ') || '无';
+    const jit = (p.primaryBridges || []).join(' / ');
+    parts.push(`<g class="g-node" data-pid="${esc(p.pillarId)}" tabindex="0" role="button" aria-label="${esc(p.pillarId)} ${esc(p.titleZh)}，点击下钻到模块层" transform="translate(${x},${y0})">
+      <title>${esc(p.pillarId)} · ${esc(p.titleZh)}</title>
+      <rect width="${cardW}" height="${cardH}" rx="14" fill="${pal.surface}" stroke="${isSel ? pal.primary : col}" stroke-width="${isSel ? 3 : 1.8}"/>
+      <rect width="${cardW}" height="8" rx="4" fill="${col}"/>
+      <text x="14" y="32" font-size="11" font-family="JetBrains Mono, Consolas, monospace" fill="${col}" font-weight="700">${esc(p.pillarId)} · 支柱 ${p.order}</text>
+      <text x="14" y="56" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" fill="${pal.text}" font-weight="700">${esc(p.titleZh)}</text>
+      <text x="14" y="78" font-size="11" font-family="-apple-system, BlinkMacSystemFont, sans-serif" fill="${pal.muted}">${esc((p.tagline || '').slice(0, 16))}</text>
+      <text x="14" y="108" font-size="11" font-family="JetBrains Mono, Consolas, monospace" fill="${pal.text}" font-weight="600">主干：${esc(bb)}</text>
+      <text x="14" y="130" font-size="10.5" font-family="JetBrains Mono, Consolas, monospace" fill="${pal.muted}">分支：${esc(br)}</text>
+      <text x="14" y="150" font-size="10.5" font-family="JetBrains Mono, Consolas, monospace" fill="${pal.bridge}">桥接：${esc(jit)}</text>
+      <text x="14" y="175" font-size="11" font-family="-apple-system, BlinkMacSystemFont, sans-serif" fill="${pal.primary}" font-weight="600">点击下钻查看单元 →</text>
+    </g>`);
+  });
+  parts.push('</svg>');
+  wrap.innerHTML = parts.join('');
+  wrap.querySelectorAll('[data-pid]').forEach(g => {
+    const go = () => {
+      GRAPH_STATE.selectedPillarId = g.dataset.pid;
+      GRAPH_STATE.zoomLevel = 'module';
+      renderGraph();
+    };
+    g.addEventListener('click', go);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+}
+
+function renderGraphModuleLevel(wrap, pal) {
+  const pillars = getPillars();
+  const focusPillars = GRAPH_STATE.selectedPillarId
+    ? pillars.filter(p => p.pillarId === GRAPH_STATE.selectedPillarId)
+    : pillars;
+  const allUnits = getAllReadableItems();
+  const unitMap = {};
+  allUnits.forEach(u => { unitMap[u.id] = u; });
+  const maxCols = Math.max(1, ...focusPillars.map(p => (p.backboneUnits || []).length + (p.branchUnits || []).length + (p.primaryBridges || []).length));
+  const rowH = 112, W = Math.max(980, 48 + maxCols * 150), H = Math.max(240, 48 + focusPillars.length * rowH);
+  const pColors = { PL1: pal.math, PL2: pal.physics, PL3: pal.meas, PL4: pal.primer };
+  const parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" role="region" aria-label="22 单元主干与分支知识图谱（点击任意单元进入精读或下钻到细粒度节点）" width="${Math.round(W * GRAPH_STATE.zoom)}" height="${Math.round(H * GRAPH_STATE.zoom)}" viewBox="0 0 ${W} ${H}">`);
+  parts.push(`<title>数学物理知识图谱（22 单元主干与分支视图）</title>`);
+  focusPillars.forEach((p, rIdx) => {
+    const yTop = 24 + rIdx * rowH;
+    const col = pColors[p.pillarId] || pal.primary;
+    parts.push(`<rect x="12" y="${yTop}" width="${W - 24}" height="${rowH - 12}" rx="12" fill="${rIdx % 2 === 0 ? pal.subtle : 'transparent'}" stroke="${pal.border}" stroke-width="1"/>`);
+    parts.push(`<text x="24" y="${yTop + 22}" font-size="12" font-weight="700" fill="${col}" font-family="-apple-system, BlinkMacSystemFont, sans-serif">${esc(p.pillarId)} · ${esc(p.titleZh)}</text>`);
+    const items = [
+      ...(p.backboneUnits || []).map(id => ({ id, role: 'backbone' })),
+      ...(p.branchUnits || []).map(id => ({ id, role: 'branch' })),
+      ...(p.primaryBridges || []).map(id => ({ id, role: 'bridge' }))
+    ];
+    items.forEach((it, cIdx) => {
+      const u = unitMap[it.id] || { id: it.id, title: it.id };
+      const x = 24 + cIdx * 150;
+      const y = yTop + 34;
+      const isBr = it.role === 'bridge';
+      const isBranch = it.role === 'branch';
+      const strokeCol = isBr ? pal.bridge : col;
+      const dash = isBranch ? 'stroke-dasharray="5,3"' : '';
+      const roleTxt = isBr ? '按需桥接' : (isBranch ? '进阶分支' : '核心主干');
+      const shortT = (u.title || it.id).split('：')[0].slice(0, 8);
+      parts.push(`<g class="g-node" data-uid="${esc(it.id)}" tabindex="0" role="button" aria-label="${esc(it.id)} ${esc(u.title)} (${roleTxt})" transform="translate(${x},${y})">
+        <title>${esc(it.id)} · ${esc(u.title)} (${roleTxt})</title>
+        <rect width="138" height="52" rx="9" fill="${pal.surface}" stroke="${strokeCol}" stroke-width="${isBranch ? 1.4 : 1.9}" ${dash}/>
+        <text x="10" y="19" font-size="10.5" font-family="JetBrains Mono, Consolas, monospace" fill="${strokeCol}" font-weight="700">${esc(it.id)} · ${roleTxt}</text>
+        <text x="10" y="39" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" fill="${pal.text}" font-weight="500">${esc(shortT)}</text>
+      </g>`);
+    });
+  });
+  parts.push('</svg>');
+  wrap.innerHTML = parts.join('');
+  wrap.querySelectorAll('[data-uid]').forEach(g => {
+    const pick = () => {
+      const uid = g.dataset.uid;
+      const firstNode = (ATLAS_DATA.nodes || []).find(n => n.module_id === uid);
+      if (firstNode) {
+        GRAPH_STATE.selectedNodeId = firstNode.node_id;
+        GRAPH_STATE.zoomLevel = 'atom';
+        renderGraph();
+        syncUrlHash();
+      } else if (uid.startsWith('B')) {
+        openBridge(uid);
+      } else {
+        openModule(uid);
+      }
+    };
+    g.addEventListener('click', pick);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+}
+
 function renderGraph(restoreFocusNodeId = null) {
   const nodes = ATLAS_DATA.nodes || [];
   const edges = ATLAS_DATA.edges || [];
@@ -3209,9 +4108,45 @@ function renderGraph(restoreFocusNodeId = null) {
   const pal = getThemePalette();
   const matchedIds = new Set();
 
+  // Sync semantic zoom buttons
+  document.querySelectorAll('#graph-semantic-zoom [data-gzoom-level]').forEach(btn => {
+    btn.setAttribute('aria-pressed', btn.dataset.gzoomLevel === GRAPH_STATE.zoomLevel ? 'true' : 'false');
+  });
+  document.getElementById('graph-zoom-label').textContent = Math.round(GRAPH_STATE.zoom * 100) + '%';
+
   const headingEl = document.getElementById('graph-heading');
+  const hintEl = document.getElementById('graph-toolbar-hint');
+  const wrap = document.getElementById('graph-svg-wrap');
+
+  if (GRAPH_STATE.zoomLevel === 'pillar' && !GRAPH_STATE.query && GRAPH_STATE.domain === 'ALL' && GRAPH_STATE.tier === 'ALL' && !GRAPH_STATE.selectedNodeId) {
+    if (headingEl) headingEl.textContent = `语义缩放知识图谱 · 第 1 级：4 大知识支柱（底层共 ${nodes.length} 节点）`;
+    if (hintEl) hintEl.textContent = '点击任意支柱可逐级下钻到 22 单元视图，或点击右侧按钮直接展开全部 54 个细粒度节点';
+    document.getElementById('graph-match-count').textContent = `4 大支柱（汇总 ${nodes.length} 个概念节点）`;
+    renderGraphPillarLevel(wrap, pal);
+    renderGraphInspector();
+    return;
+  }
+
+  if (GRAPH_STATE.zoomLevel === 'module' && !GRAPH_STATE.query && GRAPH_STATE.domain === 'ALL' && GRAPH_STATE.tier === 'ALL' && !GRAPH_STATE.selectedNodeId) {
+    const pTag = GRAPH_STATE.selectedPillarId ? ` · 聚焦 ${GRAPH_STATE.selectedPillarId}` : ' · 全部 22 单元';
+    if (headingEl) headingEl.textContent = `语义缩放知识图谱 · 第 2 级：单元主干与分支${pTag}`;
+    if (hintEl) hintEl.textContent = '实线=核心主干，虚线=可选进阶分支，琥珀色=按需高中桥接；点击任一单元即可下钻至细粒度概念节点';
+    document.getElementById('graph-match-count').textContent = GRAPH_STATE.selectedPillarId
+      ? `聚焦 ${GRAPH_STATE.selectedPillarId}（可切回 4 支柱或展开全部 54 节点）`
+      : `22 单元骨架（11 主干 · 5 分支 · 6 桥接）`;
+    renderGraphModuleLevel(wrap, pal);
+    renderGraphInspector();
+    return;
+  }
+
   if (headingEl) {
     headingEl.textContent = `可搜索数学物理知识图谱（${nodes.length} 节点 · ${edges.length} 条关系）`;
+  }
+  if (hintEl) {
+    const scCount = (ATLAS_DATA.curriculumArchitecture && ATLAS_DATA.curriculumArchitecture.transitiveShortcuts && ATLAS_DATA.curriculumArchitecture.transitiveShortcuts.count) || 0;
+    hintEl.textContent = GRAPH_STATE.hideTransitiveShortcuts
+      ? `左→右按拓扑先修排布（已隐藏 ${scCount} 条传递捷径边以降低视觉缠绕）；点击或 Tab + Enter 选中节点`
+      : `左→右按拓扑先修排布（显示全部 ${edges.length} 条关系边）；点击或 Tab + Enter 选中节点`;
   }
 
   nodes.forEach(n => {
@@ -3229,9 +4164,6 @@ function renderGraph(restoreFocusNodeId = null) {
   });
 
   document.getElementById('graph-match-count').textContent = `匹配 ${matchedIds.size} / ${nodes.length} 个概念节点`;
-  document.getElementById('graph-zoom-label').textContent = Math.round(GRAPH_STATE.zoom * 100) + '%';
-
-  const wrap = document.getElementById('graph-svg-wrap');
   if (matchedIds.size === 0) {
     wrap.innerHTML = `<div class="empty-state">
       <div class="empty-state-title">未匹配到任何概念节点</div>
@@ -3289,8 +4221,11 @@ function renderGraph(restoreFocusNodeId = null) {
     svgParts.push(`<text x="18" y="${top + 20}" fill="${domColors[dom]}" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, sans-serif">${esc(dm.label)}</text>`);
   });
 
+  const shortcutSet = GRAPH_STATE.hideTransitiveShortcuts ? getTransitiveShortcutKeySet() : null;
   edges.forEach((e, idx) => {
     if (!GRAPH_STATE.edges[e.relation_type]) return;
+    const isShortcut = shortcutSet && (shortcutSet.has(`${e.source_id}|${e.target_id}|${e.relation_type}`) || shortcutSet.has(`${e.source_id}|${e.target_id}`));
+    if (isShortcut && !(sel && (e.source_id === sel || e.target_id === sel))) return;
     const p1 = GRAPH_LAYOUT.pos[e.source_id], p2 = GRAPH_LAYOUT.pos[e.target_id];
     if (!p1 || !p2) return;
     const isHi = sel && incidentEdges.has(idx);
@@ -3379,8 +4314,26 @@ function renderGraphInspector() {
   const quizzes = ATLAS_DATA.content.quizzes || [];
   const n = nodes.find(x => x.node_id === GRAPH_STATE.selectedNodeId);
   if (!n) {
+    const selPillar = GRAPH_STATE.selectedPillarId ? getPillars().find(p => p.pillarId === GRAPH_STATE.selectedPillarId) : null;
+    if (selPillar) {
+      box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+        <span class="badge badge-math">${esc(selPillar.pillarId)} · 支柱检视</span>
+        <button type="button" class="btn-outlined btn-sm btn-compact" onclick="setGraphSemanticLevel('pillar', null)">← 返回 4 支柱</button>
+      </div>
+      <h3 style="margin:0 0 6px 0;font-size:16.5px;">${esc(selPillar.titleZh)}</h3>
+      <p style="font-size:13.5px;color:var(--color-text-secondary);line-height:1.65;">${formatMathHtml(selPillar.bigIdea || '')}</p>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-filled btn-sm" onclick="setGraphSemanticLevel('atom', null)">展开全部 54 节点 →</button>
+        <button type="button" class="btn-outlined btn-sm" onclick="setGraphSemanticLevel('module', null)">查看全部 22 单元</button>
+      </div>`;
+      return;
+    }
     box.innerHTML = `<div style="font-size:15px;font-weight:700;margin-bottom:8px;">概念节点检视器</div>
-      <p style="font-size:13.5px;color:var(--color-text-secondary);line-height:1.68;">当前全部 ${nodes.length} 个概念节点（含 6 节高中桥接短课）均以全对比度展示。点击左侧图谱任意节点（或使用 Tab 键移动焦点后按 Enter / Space），即可查看一句话直觉、核心公式、适用条件、典型误区以及上下游关系，并一键直达精读课或交互实验。</p>`;
+      <p style="font-size:13.5px;color:var(--color-text-secondary);line-height:1.68;">支持三级语义缩放（4 支柱 → 22 单元 → 全部 ${nodes.length} 个细粒度概念节点）。点击左侧图谱任意支柱、单元或概念节点（或使用 Tab 键 + Enter / Space），即可查看直觉、核心公式、适用边界、典型误区与上下游依赖。</p>
+      <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-tonal btn-sm" onclick="setGraphSemanticLevel('module', null)">切到 22 单元图</button>
+        <button type="button" class="btn-outlined btn-sm" onclick="setGraphSemanticLevel('atom', null)">展开全部 54 节点</button>
+      </div>`;
     return;
   }
   const domKey = normalizeDomainKey(n.domain);
@@ -3523,13 +4476,26 @@ function renderQuizView(restoreFocusSelector = null) {
       const isDone = picked !== undefined;
       const isOk = picked === q.answerIndex;
       const isPrQ = String(q.moduleId || '').startsWith('PR');
+      const hintObj = getTutorHintForQuiz(q.id);
+      const hints = (hintObj && Array.isArray(hintObj.hints)) ? hintObj.hints : [];
+      const curHintTier = Number(QUIZ_HINT_STATE[q.id] || 0);
+      const pickedLetter = isDone ? letters[picked] : null;
+      const misInfo = (isDone && !isOk && hintObj && hintObj.distractor_misconceptions && pickedLetter)
+        ? hintObj.distractor_misconceptions[pickedLetter]
+        : null;
+      const remNodes = (hintObj && Array.isArray(hintObj.remediation_nodes)) ? hintObj.remediation_nodes : [];
+      const nextHintLabel = curHintTier === 0
+        ? '🧭 卡住了？看第 1 阶提示（概念直觉）'
+        : (curHintTier === 1
+          ? '继续第 2 阶提示（判据与核心方程）'
+          : '最后第 3 阶提示（关键自检，不剧透）');
       return `<article class="quiz-card" aria-label="诊断题 ${esc(q.id)}">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="badge ${isPrQ ? 'badge-primer' : 'badge-math'}">${esc(q.id)}</span>
             <span class="badge">${esc(q.moduleId)}</span>
             <span class="badge badge-${esc(q.tier)}">${esc(q.tier)}</span>
-            ${isDone ? `<span class="badge" style="color:${isOk ? 'var(--ok)' : 'var(--err)'};background:${isOk ? 'var(--ok-bg)' : 'var(--err-bg)'};border:none;">${isOk ? '回答正确 ✓' : '待复盘 ✗'}</span>` : ''}
+            ${isDone ? `<span class="badge" style="color:${isOk ? 'var(--ok)' : 'var(--warn)'};background:${isOk ? 'var(--ok-bg)' : 'var(--warn-bg)'};border:none;">${isOk ? '回答正确 ✓' : '发现直觉盲点 · 值得复盘'}</span>` : ''}
           </div>
           <button type="button" class="btn-outlined btn-sm" onclick="openModule('${esc(q.moduleId)}', 'sec-poe-lab')">前往 ${esc(q.moduleId)} 交互实验验证 ↗</button>
         </div>
@@ -3554,7 +4520,30 @@ function renderQuizView(restoreFocusSelector = null) {
             </button>`;
           }).join('')}
         </div>
-        ${isDone ? `<div class="quiz-exp"><strong>标准答案：${letters[q.answerIndex]}</strong><br>${formatMathHtml(q.explanation)}</div>` : ''}
+        ${hints.length ? `<div class="quiz-hint-panel">
+          <div class="quiz-hint-controls">
+            <span style="font-size:12px;color:var(--color-text-muted);font-weight:600;">苏格拉底三阶提示（已展开 ${curHintTier} / ${hints.length} 阶 · 不剧透答案）</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${curHintTier < hints.length ? `<button type="button" class="btn-tonal btn-sm btn-compact" data-hint-step="${esc(q.id)}">${nextHintLabel}</button>` : ''}
+              ${curHintTier > 0 ? `<button type="button" class="btn-outlined btn-sm btn-compact" data-hint-reset="${esc(q.id)}">收起提示</button>` : ''}
+            </div>
+          </div>
+          ${hints.slice(0, curHintTier).map(h => `<div class="quiz-hint-tier-box">
+            <strong>第 ${esc(h.tier)} 阶 · ${esc(h.label)}：</strong>${formatMathHtml(h.prompt || '')}
+          </div>`).join('')}
+        </div>` : ''}
+        ${misInfo ? `<div class="quiz-misconception-box">
+          <strong>🔎 为什么很多人会选 ${esc(pickedLetter)}？（常见直觉陷阱剖析）：</strong>${formatMathHtml(misInfo.misconception || '')}
+          ${misInfo.socratic_probe ? `<div style="margin-top:6px;"><strong>反问自检：</strong>${formatMathHtml(misInfo.socratic_probe)}</div>` : ''}
+          ${remNodes.length ? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:12px;font-weight:600;">建议先回看图谱节点：</span>
+            ${remNodes.map(rn => `<button type="button" class="chip chip-compact" onclick="GRAPH_STATE.zoomLevel='atom';GRAPH_STATE.selectedNodeId='${esc(rn)}';switchView('graph')">${esc(rn)} →</button>`).join('')}
+          </div>` : ''}
+        </div>` : ''}
+        ${isDone ? `<div class="quiz-exp"><strong>参考答案：${letters[q.answerIndex]}</strong><br>${formatMathHtml(q.explanation)}</div>` : ''}
+        ${(isDone && isOk && hintObj && hintObj.post_mastery_probe) ? `<div class="quiz-transfer-box">
+          <strong>🚀 迁移再思考（检验真正理解）：</strong>${formatMathHtml(hintObj.post_mastery_probe)}
+        </div>` : ''}
       </article>`;
     }).join('');
 
@@ -3574,6 +4563,25 @@ function renderQuizView(restoreFocusSelector = null) {
         }
         renderQuizView(`[data-qid="${cssEscape(qid)}"][data-oidx="${oidx}"]`);
         renderHub();
+      });
+    });
+
+    document.querySelectorAll('[data-hint-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qid = btn.dataset.hintStep;
+        const nextLvl = Math.min(3, Number(QUIZ_HINT_STATE[qid] || 0) + 1);
+        QUIZ_HINT_STATE[qid] = nextLvl;
+        const focusSel = nextLvl >= 3
+          ? `[data-hint-reset="${cssEscape(qid)}"]`
+          : `[data-hint-step="${cssEscape(qid)}"]`;
+        renderQuizView(focusSel);
+      });
+    });
+    document.querySelectorAll('[data-hint-reset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qid = btn.dataset.hintReset;
+        delete QUIZ_HINT_STATE[qid];
+        renderQuizView(`[data-hint-step="${cssEscape(qid)}"]`);
       });
     });
   }
@@ -3775,7 +4783,8 @@ function exportStudyReportMarkdown() {
   lines.push('');
   lines.push(`- **生成时间**：${new Date().toISOString()}`);
   lines.push(`- **版本**：math-physics-atlas ${version}（100% 离线本地生成）`);
-  lines.push(`- **当前阅读深度模式**：${APP_STATE.readingMode === 'public' ? '高中入门' : '完整推导'}`);
+  lines.push(`- **当前阅读深度层级**：${getDepthLayer()}（${APP_STATE.readingMode === 'public' ? '高中入门' : '完整推导'}）`);
+  lines.push(`- **严格先预测模式**：${isStrictPredictMode() ? '开启' : '自由自学浏览'}`);
   lines.push(`- **单元已学进度**：${learnedCount} / ${allUnits.length} (${allUnits.length ? Math.round((learnedCount / allUnits.length) * 100) : 0}%)`);
   lines.push(`- **路径总打卡进度**：${doneSteps} / ${totalSteps} (${totalSteps ? Math.round((doneSteps / totalSteps) * 100) : 0}%)`);
   lines.push(`- **诊断题总计**：已答 ${answered.length} / ${quizzes.length}，答对 ${correct.length} 题（正确率 ${acc}%）`);
@@ -3786,6 +4795,16 @@ function exportStudyReportMarkdown() {
     lines.push('## 0. 已收藏书签');
     lines.push('');
     lines.push('- ' + APP_STATE.bookmarks.join('、'));
+    lines.push('');
+  }
+
+  const ahaEntries = Object.entries(APP_STATE.discoveryLog || {}).filter(([_k, v]) => typeof v === 'string' && v.trim());
+  if (ahaEntries.length) {
+    lines.push('## 0.5 我的 Aha! 发现笔记');
+    lines.push('');
+    ahaEntries.forEach(([uid, note]) => {
+      lines.push(`- **${uid}**：${note}`);
+    });
     lines.push('');
   }
 
@@ -3847,11 +4866,16 @@ function exportProgressJson() {
     exportedAt: new Date().toISOString(),
     theme: APP_STATE.theme,
     readingMode: APP_STATE.readingMode,
+    depthLayer: getDepthLayer(),
+    strictPredictMode: isStrictPredictMode(),
     checkedSteps: APP_STATE.checkedSteps,
     completedUnits: APP_STATE.completedUnits || {},
     quizAnswers: APP_STATE.quizAnswers,
     bridgeQuizAnswers: APP_STATE.bridgeQuizAnswers || {},
     poeAnswers: APP_STATE.poeAnswers || {},
+    poeSkipped: APP_STATE.poeSkipped || {},
+    discoveryLog: APP_STATE.discoveryLog || {},
+    routePrefs: APP_STATE.routePrefs || {},
     bookmarks: APP_STATE.bookmarks || []
   };
   const filename = `math-physics-atlas-progress-${dateStamp()}.json`;
@@ -3879,7 +4903,11 @@ function importProgressJson(file) {
         'quizAnswers' in parsed ||
         'bookmarks' in parsed ||
         'readingMode' in parsed ||
-        'theme' in parsed
+        'theme' in parsed ||
+        'depthLayer' in parsed ||
+        'discoveryLog' in parsed ||
+        'routePrefs' in parsed ||
+        'strictPredictMode' in parsed
       );
       if (!hasKnownKey) {
         throw new Error('未识别的进度备份文件（缺少 schema 或有效状态字段）');
@@ -3968,11 +4996,42 @@ function importProgressJson(file) {
       if (hasAnswers) APP_STATE.quizAnswers = nextAnswers;
       if (hasBridgeAnswers) APP_STATE.bridgeQuizAnswers = nextBridgeAnswers;
       if (hasPoeAnswers) APP_STATE.poeAnswers = nextPoeAnswers;
+      if ('poeSkipped' in parsed && parsed.poeSkipped && typeof parsed.poeSkipped === 'object' && !Array.isArray(parsed.poeSkipped)) {
+        const nextSkipped = {};
+        Object.keys(parsed.poeSkipped).forEach(k => {
+          if (!FORBIDDEN_KEYS.has(k) && typeof parsed.poeSkipped[k] === 'boolean') nextSkipped[k] = parsed.poeSkipped[k];
+        });
+        APP_STATE.poeSkipped = nextSkipped;
+      }
+      if (typeof parsed.strictPredictMode === 'boolean') {
+        APP_STATE.strictPredictMode = parsed.strictPredictMode;
+      }
+      if ('discoveryLog' in parsed && parsed.discoveryLog && typeof parsed.discoveryLog === 'object' && !Array.isArray(parsed.discoveryLog)) {
+        const nextLog = {};
+        Object.keys(parsed.discoveryLog).forEach(k => {
+          if (!FORBIDDEN_KEYS.has(k) && typeof parsed.discoveryLog[k] === 'string') {
+            const cleaned = parsed.discoveryLog[k].trim().slice(0, 600);
+            if (cleaned) nextLog[k] = cleaned;
+          }
+        });
+        APP_STATE.discoveryLog = nextLog;
+      }
+      if ('routePrefs' in parsed && parsed.routePrefs && typeof parsed.routePrefs === 'object' && !Array.isArray(parsed.routePrefs)) {
+        const rp = parsed.routePrefs;
+        if (['high_school', 'undergrad_stem', 'grad_researcher', 'curious_public'].includes(rp.background)) APP_STATE.routePrefs.background = rp.background;
+        if (['15m_spark', '2h_sprint', 'full_mastery'].includes(rp.mode)) APP_STATE.routePrefs.mode = rp.mode;
+        const bud = Number(rp.budget);
+        if (Number.isFinite(bud) && bud >= 15 && bud <= 600) APP_STATE.routePrefs.budget = Math.round(bud);
+        if (typeof rp.goal === 'string' && rp.goal.trim()) APP_STATE.routePrefs.goal = rp.goal.trim();
+        if (typeof rp.includeBranches === 'boolean') APP_STATE.routePrefs.includeBranches = rp.includeBranches;
+      }
       if (hasBookmarks) APP_STATE.bookmarks = nextBookmarks;
       if (parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'auto') {
         applyTheme(parsed.theme);
       }
-      if (parsed.readingMode === 'public' || parsed.readingMode === 'graduate') {
+      if (parsed.depthLayer === 'spark' || parsed.depthLayer === 'rigor' || parsed.depthLayer === 'horizon') {
+        setDepthLayer(parsed.depthLayer, false);
+      } else if (parsed.readingMode === 'public' || parsed.readingMode === 'graduate') {
         setReadingMode(parsed.readingMode, false);
       }
       saveState();
@@ -3997,7 +5056,7 @@ function importProgressJson(file) {
 window.addEventListener('DOMContentLoaded', () => {
   renderStorageNotice();
   applyTheme(APP_STATE.theme);
-  setReadingMode(APP_STATE.readingMode, false);
+  setDepthLayer(getDepthLayer(), false);
 
   // Main tab navigation + ARIA roving tabindex keyboard arrow support
   const navTabs = Array.from(document.querySelectorAll('.nav-tab'));

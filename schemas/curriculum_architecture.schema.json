@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math-physics-atlas.org/schemas/curriculum_architecture.schema.json",
+  "title": "Atlas Curriculum Architecture Schema (Backbone, Branches, JIT Bridges & Curiosity Sparks)",
+  "description": "Single source of truth for the 4-pillar knowledge backbone, elective advanced branches, just-in-time bridge rules, spoiler-safe curiosity sparks, textbook/LLM blind spots, real-world lenses, personalized route templates, and transitive shortcut edges.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "contentLicense",
+    "compatibleWithAtlas",
+    "semanticZoomLevels",
+    "canonicalDomains",
+    "pillars",
+    "unitRegistry",
+    "jitBridgeRules",
+    "curiositySparks",
+    "routeTemplates",
+    "transitiveShortcuts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "contentLicense": {
+      "type": "string",
+      "minLength": 1
+    },
+    "compatibleWithAtlas": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticZoomLevels": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["level", "name", "labelZh"],
+        "properties": {
+          "level": { "type": "integer", "minimum": 0 },
+          "name": { "type": "string", "minLength": 1 },
+          "labelZh": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "canonicalDomains": {
+      "type": "object",
+      "required": ["enum", "legacyAliasMap"],
+      "additionalProperties": false,
+      "properties": {
+        "enum": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "legacyAliasMap": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "pillars": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "pillarId",
+          "order",
+          "titleZh",
+          "titleEn",
+          "tagline",
+          "bigIdea",
+          "backboneUnits",
+          "branchUnits",
+          "primaryBridges",
+          "accentColor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pillarId": { "type": "string", "pattern": "^PL\\d+$" },
+          "order": { "type": "integer", "minimum": 1 },
+          "titleZh": { "type": "string", "minLength": 1 },
+          "titleEn": { "type": "string", "minLength": 1 },
+          "tagline": { "type": "string", "minLength": 1 },
+          "bigIdea": { "type": "string", "minLength": 1 },
+          "backboneUnits": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "branchUnits": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "primaryBridges": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+        }
+      }
+    },
+    "unitRegistry": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "pillarId",
+          "trackRole",
+          "backboneOrder",
+          "canonicalDomain",
+          "coreAtoms",
+          "deepeningAtoms",
+          "directBridges",
+          "sparkMinutes",
+          "readMinutes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pillarId": { "type": "string", "pattern": "^PL\\d+$" },
+          "trackRole": { "type": "string", "enum": ["backbone", "branch", "bridge"] },
+          "backboneOrder": { "type": ["integer", "null"], "minimum": 1 },
+          "canonicalDomain": { "type": "string", "minLength": 1 },
+          "coreAtoms": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "deepeningAtoms": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "directBridges": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "sparkMinutes": { "type": "integer", "minimum": 1 },
+          "readMinutes": { "type": "integer", "minimum": 1 },
+          "branchReason": { "type": "string" }
+        }
+      }
+    },
+    "jitBridgeRules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "bridgeId",
+          "skillKey",
+          "labelZh",
+          "selfCheckPrompt",
+          "triggerSymptom",
+          "directTriggerUnits",
+          "directTriggerAtoms",
+          "estimatedMinutes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "bridgeId": { "type": "string", "minLength": 1 },
+          "skillKey": { "type": "string", "minLength": 1 },
+          "labelZh": { "type": "string", "minLength": 1 },
+          "selfCheckPrompt": { "type": "string", "minLength": 1 },
+          "triggerSymptom": { "type": "string", "minLength": 1 },
+          "directTriggerUnits": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "directTriggerAtoms": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "estimatedMinutes": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "curiositySparks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "sparkId",
+          "unitId",
+          "pillarId",
+          "featuredHome",
+          "badge",
+          "title",
+          "paradox",
+          "stakes",
+          "everydayAnchor",
+          "thinkingMethod",
+          "spoilerSafeBlindSpot",
+          "textbookBlindSpot",
+          "realWorldLens",
+          "linkedNodeIds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sparkId": { "type": "string", "pattern": "^SPK-[A-Z0-9]+$" },
+          "unitId": { "type": "string", "minLength": 1 },
+          "pillarId": { "type": "string", "pattern": "^PL\\d+$" },
+          "featuredHome": { "type": "boolean" },
+          "badge": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "paradox": { "type": "string", "minLength": 1 },
+          "stakes": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "everydayAnchor": { "type": "string", "minLength": 1 },
+          "thinkingMethod": { "type": "string", "minLength": 1 },
+          "spoilerSafeBlindSpot": { "type": "string", "minLength": 1 },
+          "textbookBlindSpot": {
+            "type": "object",
+            "required": ["trap", "scientistHeuristic"],
+            "additionalProperties": false,
+            "properties": {
+              "trap": { "type": "string", "minLength": 1 },
+              "scientistHeuristic": { "type": "string", "minLength": 1 }
+            }
+          },
+          "realWorldLens": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["domain", "mechanism"],
+              "additionalProperties": false,
+              "properties": {
+                "domain": { "type": "string", "minLength": 1 },
+                "mechanism": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "linkedNodeIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "routeTemplates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["mode", "labelZh", "maxMinutes", "startingDepthLayer"],
+        "properties": {
+          "mode": { "type": "string", "enum": ["15m_spark", "2h_sprint", "full_mastery"] },
+          "labelZh": { "type": "string", "minLength": 1 },
+          "maxMinutes": { "type": "integer", "minimum": 10 },
+          "startingDepthLayer": { "type": "string", "enum": ["spark", "rigor", "horizon"] }
+        }
+      }
+    },
+    "transitiveShortcuts": {
+      "type": "object",
+      "required": ["count", "totalUniqueDirectedPairs", "edges"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "totalUniqueDirectedPairs": { "type": "integer", "minimum": 0 },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source_id", "target_id", "relation_type"],
+            "additionalProperties": false,
+            "properties": {
+              "source_id": { "type": "string", "minLength": 1 },
+              "target_id": { "type": "string", "minLength": 1 },
+              "relation_type": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

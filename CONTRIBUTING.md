@@ -50,18 +50,18 @@ All **44 diagnostic items** (`8` `L0` public intuition items + `36` `L1`–`L3` 
    - Keep Python code typed, PEP 8 compliant, and compatible with Python 3.9+.
    - Keep frontend JavaScript and Agent CLI/MCP tooling (`scripts/atlas_core.py`, `scripts/atlas_cli.py`, `scripts/atlas_mcp.py`) self-contained and zero-dependency.
 4. **Version Bump Discipline**:
-   - Update `VERSION` (Single Source of Truth) along with synchronized references in `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md`, `LICENSE`, `NOTICE`, `skills/math-physics-tutor/SKILL.md`, and `README*.md`.
+   - Update `VERSION` (Single Source of Truth) along with synchronized references in `template_manifest.json`, `data/curriculum_architecture.json`, `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md`, `LICENSE`, `NOTICE`, `SOURCES_AND_LICENSES.md`, `skills/math-physics-tutor/SKILL.md`, and `README*.md`.
 5. **Run Full Verification Before Opening a PR**:
 
 ```bash
-# Install optional scientific verification libraries (NumPy, SciPy, SymPy)
+# Install optional scientific verification libraries (NumPy, SciPy, SymPy, jsonschema)
 python3 -m pip install -r requirements-dev.txt
 
 # 1. Rebuild all 5 dist/ artifacts and verify deterministic output
 make build
 make check-build
 
-# 2. Run all 5 automated verification suites
+# 2. Run all 6 automated verification suites
 make test
 
 # 3. Run all 5 standalone classroom & agent-tutoring Python examples
@@ -71,7 +71,7 @@ make examples
 make release
 ```
 
-All five verification suites (`verify_math_physics.py`, `verify_atlas_graph.py`, `verify_html_app.py`, `verify_agent_interfaces.py`, `verify_release_hygiene.py`), `scripts/build.py --check`, `scripts/export_release.py`, and all five examples must pass with **exit code 0** before merge.
+All six verification suites (`verify_math_physics.py`, `verify_atlas_graph.py`, `verify_html_app.py`, `verify_agent_interfaces.py`, `verify_template_contract.py`, `verify_release_hygiene.py`), `scripts/build.py --check`, `scripts/export_release.py`, and all five examples must pass with **exit code 0** before merge.
 
 ---
 
@@ -80,7 +80,7 @@ All five verification suites (`verify_math_physics.py`, `verify_atlas_graph.py`,
 `Kralie/Math-Physics-Atlas` is released under a **dual noncommercial licensing model** (not OSI-approved Open Source):
 
 - **Original Software, Scripts, Tests & Repository Configuration** (`scripts/`, `src/`, `tests/`, `examples/*.py`, `Makefile`, `pyproject.toml`, `requirements-dev.txt`, `VERSION`, `.gitattributes`, `.gitignore`, `.editorconfig`, `.github/**`): **PolyForm Noncommercial License 1.0.0 (`PolyForm-Noncommercial-1.0.0`)** (`LICENSES/PolyForm-Noncommercial-1.0.0.txt`).
-- **Original Educational Content, Diagrams, Exercises, Hints, Schemas, Agent Skill & Datasets** (`textbook/`, `data/`, `schemas/`, `skills/`, `docs/`, `examples/README.md`, `README*.md`, and governance docs other than `CODE_OF_CONDUCT.md`): **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (`CC-BY-NC-SA-4.0`)** (`LICENSES/CC-BY-NC-SA-4.0.txt`).
+- **Original Educational Content, Diagrams, Exercises, Hints, Schemas, Template Manifest, Agent Skill & Datasets** (`textbook/`, `template_manifest.json`, `data/`, `schemas/`, `skills/`, `docs/`, `examples/README.md`, `README*.md`, and governance docs other than `CODE_OF_CONDUCT.md`): **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (`CC-BY-NC-SA-4.0`)** (`LICENSES/CC-BY-NC-SA-4.0.txt`).
 - **Preserved Upstream Governance Text**: `CODE_OF_CONDUCT.md` is adapted from Contributor Covenant v2.1 under its original `CC-BY-4.0` upstream terms.
 
 By submitting a pull request, you confirm that your contribution is your original work (or properly attributed compatible material with no unauthorized relicensing) and that you agree to license your original code changes under `PolyForm-Noncommercial-1.0.0` and your original educational text/diagram/exercise/data/schema/skill changes under `CC-BY-NC-SA-4.0`.

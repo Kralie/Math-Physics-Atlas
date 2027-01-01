@@ -40,9 +40,9 @@ import zipfile
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-FALLBACK_VERSION = "2.0.0-rc.4"
-# Default fixed deterministic timestamp: 2026-12-29 00:00:00 UTC
-DEFAULT_SOURCE_DATE_EPOCH = 1798502400
+FALLBACK_VERSION = "3.0.0-rc.1"
+# Default fixed deterministic timestamp: 2026-12-31 00:00:00 UTC
+DEFAULT_SOURCE_DATE_EPOCH = 1798675200
 
 EXCLUDED_DIR_NAMES = {
     ".git",

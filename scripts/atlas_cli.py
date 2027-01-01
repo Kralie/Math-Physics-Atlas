@@ -312,6 +312,69 @@ def _render_markdown(command: str, data: Dict[str, Any]) -> str:
                 lines.append(f"- **Explanation**: {data['explanation']}")
         return "\n".join(lines) + "\n"
 
+    if command == "backbone":
+        s = data["summary"]
+        lines = [
+            f"## Curriculum Backbone ({s['total_pillars']} Pillars | {s['backbone_units']} Backbone | {s['branch_units']} Branches | {s['bridge_units']} JIT Bridges)",
+            f"- Graph: {s['total_atoms']} atoms, {s['total_edges']} edges ({s['transitive_shortcut_edges']} transitive shortcuts collapsible)",
+            "",
+        ]
+        for p in data["pillars"]:
+            lines.append(f"### {p['pillar_id']} — {p['title_zh']} ({p['title_en']})")
+            lines.append(f"- **Big Idea**: {p['big_idea']}")
+            lines.append("- **Backbone**: " + ", ".join(f"{u['unit_id']} ({u['title']})" for u in p["backbone_units"]))
+            if p.get("branch_units"):
+                lines.append("- **Optional Branches**: " + ", ".join(f"{u['unit_id']} ({u['title']})" for u in p["branch_units"]))
+            if p.get("primary_bridges"):
+                lines.append("- **JIT Bridges**: " + ", ".join(f"{b['bridge_id']} ({b['title']})" for b in p["primary_bridges"]))
+            lines.append("")
+        return "\n".join(lines).rstrip() + "\n"
+
+    if command == "route":
+        clp = data["cognitive_load_profile"]
+        lines = [
+            f"## Personalized Route (`mode={data['mode']}`, `background={data['background']}`, budget={data['time_budget_minutes']}m)",
+            f"- Goal: `{data['goal'] or 'Backbone'}` | Starting depth: `{data['starting_depth_layer']}` | Strict Predict-First: `{data['recommended_strict_predict_mode']}`",
+            f"- Session estimate: {data['session_estimated_minutes']} min / total {data['total_estimated_minutes']} min | Upfront bridges: {clp['upfront_bridge_count']} | JIT bridges on demand: {clp['jit_bridge_count']}",
+            "",
+            "### Current Session",
+        ]
+        for idx, st in enumerate(data["current_session"], start=1):
+            lines.append(f"{idx}. **{st['unit_id']}** [{st['step_role']}, {st['depth_layer']}, {st['estimated_minutes']}m]: {st['title']} — {st['why_now']}")
+        if data.get("jit_bridges_on_demand"):
+            lines.append("\n### Optional JIT Bridges On Demand")
+            for jb in data["jit_bridges_on_demand"]:
+                lines.append(f"- **{jb['bridge_id']}** ({jb['estimated_minutes']}m, before {jb['triggered_by_unit']}): {jb['title']} — {jb['self_check_prompt']}")
+        return "\n".join(lines) + "\n"
+
+    if command == "sparks":
+        lines = [f"## Curiosity Sparks ({data['count']} items — strictly spoiler-free)"]
+        for sp in data["sparks"]:
+            lines.append(f"- **{sp['spark_id']}** (`{sp['unit_id']}`, {sp['pillar_id']}, {sp['spark_minutes']}m) [{sp['badge']}]: {sp['title']}")
+            lines.append(f"  - Paradox: {sp['paradox']}")
+            lines.append(f"  - Thinking Method: {sp['thinking_method']}")
+        return "\n".join(lines) + "\n"
+
+    if command == "scaffold":
+        sc = data["scaffold"]
+        ap = data["affective_policy"]
+        lines = [
+            f"## Adaptive Scaffold (`{sc['level'].upper()}`: {sc['level_name_zh']}) — Unit `{data['unit_id']}`"
+            + (f" / Quiz `{data['quiz_id']}`" if data.get("quiz_id") else ""),
+            f"- Learner state: `{data['learner_state']}` (tone: `{ap['tone']}`) | Answer revealed: `{data['answer_revealed']}`",
+            f"- Encouragement: {ap['encouragement_zh']}",
+            "",
+            sc["prompt_zh"],
+        ]
+        if sc.get("worked_analog"):
+            wa = sc["worked_analog"]
+            lines.extend(["", f"### Parallel Worked Analog (Not Target Quiz Answer): {wa['title']}", wa["problem"]])
+        if data.get("jit_bridge_escape_hatch"):
+            lines.append("\n### Zero-Shame JIT Bridge Escape Hatch")
+            for jb in data["jit_bridge_escape_hatch"]:
+                lines.append(f"- **{jb['bridge_id']}** ({jb['estimated_minutes']}m): {jb['title']} — {jb['trigger_symptom']}")
+        return "\n".join(lines) + "\n"
+
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -341,6 +404,56 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("catalog", help="Show full curriculum catalog (spoiler-free).")
+
+    p_backbone = sub.add_parser("backbone", help="Show the 4-pillar knowledge backbone, branches, and JIT bridges.")
+    p_backbone.add_argument("--pillar", dest="pillar_id", help="Optional pillar filter (PL1..PL4).")
+    p_backbone.add_argument("--no-branches", action="store_true", help="Exclude elective branch units.")
+    p_backbone.add_argument("--no-bridges", action="store_true", help="Exclude JIT bridge summaries.")
+    p_backbone.add_argument("--include-atoms", action="store_true", help="Include fine-grained concept atoms per unit.")
+
+    p_route = sub.add_parser("route", help="Generate a cognitive-load-aware personalized MSMS route with JIT bridges.")
+    p_route.add_argument("--goal", dest="goal", help="Optional target unit or node ID (e.g. M04, M06, M10-04).")
+    p_route.add_argument(
+        "--background",
+        default="high_school",
+        choices=("high_school", "undergrad_stem", "grad_researcher", "curious_public"),
+        help="Learner background profile (default: high_school).",
+    )
+    p_route.add_argument("--budget", type=int, default=90, help="Time budget in minutes (15..600, default 90).")
+    p_route.add_argument("--mastered", help="Comma-separated mastered node/unit IDs to skip.")
+    p_route.add_argument(
+        "--mode",
+        default="2h_sprint",
+        choices=("15m_spark", "2h_sprint", "full_mastery"),
+        help="Route mode: 15m_spark, 2h_sprint (default), or full_mastery.",
+    )
+    p_route.add_argument("--pillar", dest="pillar_id", help="Optional pillar focus (PL1..PL4).")
+    p_route.add_argument("--include-branches", action="store_true", help="Include elective advanced branches.")
+
+    p_sparks = sub.add_parser("sparks", help="List spoiler-free curiosity spark cards and scientific thinking methods.")
+    p_sparks.add_argument("--unit", dest="unit_id", help="Optional unit filter (PR01..PR04, M01..M12).")
+    p_sparks.add_argument("--pillar", dest="pillar_id", help="Optional pillar filter (PL1..PL4).")
+    p_sparks.add_argument("--featured", action="store_true", help="Return only home-featured sparks.")
+    p_sparks.add_argument("--limit", type=int, default=16, help="Max sparks returned (1..50, default 16).")
+
+    p_scaffold = sub.add_parser("scaffold", help="Get UCO 5-level adaptive scaffolding (l0..l4) + affective support.")
+    p_scaffold.add_argument("--unit", dest="unit_id", help="Target unit ID (PR01..PR04, M01..M12, B01..B06).")
+    p_scaffold.add_argument("--quiz", dest="quiz_id", help="Optional quiz ID (Q01..Q44).")
+    p_scaffold.add_argument(
+        "--level",
+        default="l1",
+        choices=("l0", "l1", "l2", "l3", "l4"),
+        help="UCO scaffolding level: l0 (metacognitive) .. l4 (worked analog, spoiler-free).",
+    )
+    p_scaffold.add_argument(
+        "--state",
+        dest="learner_state",
+        default="neutral",
+        choices=("curious", "neutral", "stuck", "frustrated", "confident"),
+        help="Learner affective state (default: neutral).",
+    )
+    p_scaffold.add_argument("--choice", dest="learner_choice", help="Optional learner choice (A/B/C/D) for misconception probing.")
+    p_scaffold.add_argument("--attempt", type=int, default=1, help="Attempt count (>=1, default 1).")
 
     sub.add_parser("bridges", help="List all 6 high-school bridge micro-courses (B01..B06, spoiler-free).")
 
@@ -489,6 +602,39 @@ def dispatch(engine: AtlasEngine, args: argparse.Namespace) -> Dict[str, Any]:
     cmd = args.command
     if cmd == "catalog":
         return engine.get_catalog()
+    if cmd == "backbone":
+        return engine.get_curriculum_backbone(
+            pillar_id=args.pillar_id,
+            include_branches=not args.no_branches,
+            include_bridges=not args.no_bridges,
+            include_atoms=args.include_atoms,
+        )
+    if cmd == "route":
+        return engine.personalize_route(
+            goal_unit_or_node=args.goal,
+            background=args.background,
+            time_budget_minutes=args.budget,
+            mastered=_split_csv_arg(args.mastered),
+            mode=args.mode,
+            pillar_id=args.pillar_id,
+            include_branches=args.include_branches,
+        )
+    if cmd == "sparks":
+        return engine.get_curiosity_sparks(
+            unit_id=args.unit_id,
+            pillar_id=args.pillar_id,
+            featured_only=args.featured,
+            limit=args.limit,
+        )
+    if cmd == "scaffold":
+        return engine.adaptive_scaffold(
+            unit_id=args.unit_id,
+            quiz_id=args.quiz_id,
+            level=args.level,
+            learner_state=args.learner_state,
+            learner_choice=args.learner_choice,
+            attempt_count=args.attempt,
+        )
     if cmd == "bridges":
         return engine.list_bridges()
     if cmd == "bridge":

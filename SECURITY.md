@@ -15,12 +15,10 @@
 
 | Version | Security & Errata Support |
 | :--- | :--- |
-| `2.0.0-rc.4` (current public noncommercial release candidate) | Actively supported |
-| `2.0.0-rc.1` | Superseded by `2.0.0-rc.4` |
-| `1.0.0-rc.4` | Superseded by `2.0.0-rc.4` |
-| `1.0.0-rc.3` | Superseded by `2.0.0-rc.4` |
-| `1.0.0-rc.2` | Superseded by `2.0.0-rc.4` |
-| `1.0.0-rc.1` | Superseded by `2.0.0-rc.4` |
+| `3.0.0-rc.1` (current public noncommercial release candidate) | Actively supported |
+| `2.0.0-rc.4` | Superseded by `3.0.0-rc.1` |
+| `2.0.0-rc.1` – `2.0.0-rc.3` | Superseded by `3.0.0-rc.1` |
+| `1.0.0-rc.1` – `1.0.0-rc.4` | Superseded by `3.0.0-rc.1` |
 
 ## Reporting a Security Vulnerability (XSS, CSP Bypass, Build/Server/MCP Issues)
 
@@ -30,7 +28,7 @@ Please **do not** disclose exploitable security vulnerabilities in public issues
 
 1. Submit a confidential report via GitHub **Private Vulnerability Reporting** on `Kralie/Math-Physics-Atlas`: <https://github.com/Kralie/Math-Physics-Atlas/security/advisories/new>.
 2. Include:
-   - Affected file(s) and commit hash or release tag (e.g., `v2.0.0-rc.4`).
+   - Affected file(s) and commit hash or release tag (e.g., `v3.0.0-rc.1`).
    - Minimal reproduction steps or proof-of-concept payload.
    - Expected vs. actual behavior and potential impact.
 3. Maintainer **Kralie** aims to acknowledge receipt within **72 hours** and publish a fix and advisory promptly upon confirmation.

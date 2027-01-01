@@ -1,0 +1,107 @@
+{
+  "templateSchemaVersion": "1.0.0",
+  "domainSlug": "math-physics-atlas",
+  "title": "Math-Physics Atlas：面向高中至科研的离线互动数理知识图谱与 Agent 教学模板",
+  "titleEn": "Math-Physics Atlas: Offline Interactive Math-Physics Knowledge Graph & Agent-Native Teaching Template",
+  "version": "3.0.0-rc.1",
+  "maintainer": "Kralie",
+  "repository": "https://github.com/Kralie/Math-Physics-Atlas",
+  "licenses": {
+    "code": "PolyForm-Noncommercial-1.0.0",
+    "content": "CC-BY-NC-SA-4.0",
+    "thirdPartyNotice": "SOURCES_AND_LICENSES.md"
+  },
+  "taxonomy": {
+    "domains": [
+      "primer",
+      "math",
+      "physics",
+      "measurement",
+      "bridge"
+    ],
+    "domainAliases": {
+      "桥接短课": "bridge"
+    },
+    "tiers": [
+      "L0",
+      "L1",
+      "L2",
+      "L3"
+    ],
+    "unitIdPatterns": {
+      "bridge": "^B\\d{2}$",
+      "primer": "^PR\\d{2}$",
+      "module": "^M\\d{2}$",
+      "quiz": "^Q\\d{2}$",
+      "path": "^P\\d+$",
+      "spark": "^SPK-(PR|M)\\d{2}$"
+    },
+    "prereqEdgeTypes": {
+      "core": [
+        "prerequisite",
+        "primer_for"
+      ],
+      "withBridges": [
+        "prerequisite",
+        "primer_for",
+        "bridge_for"
+      ]
+    }
+  },
+  "dataFiles": {
+    "content": "data/atlas_content.json",
+    "bridges": "data/bridge_courses.json",
+    "lessonGuides": "data/lesson_guides.json",
+    "curriculumArchitecture": "data/curriculum_architecture.json",
+    "mediaManifest": "data/media_manifest.json",
+    "hints": "data/tutor_hints.json",
+    "nodes": "data/knowledge_graph_nodes.csv",
+    "edges": "data/knowledge_graph_edges.csv",
+    "paths": "data/learning_paths.csv",
+    "references": "data/verified_references.csv"
+  },
+  "textbookLayout": {
+    "rootDir": "textbook",
+    "chapterGroups": [
+      {
+        "groupId": "bridges",
+        "subdir": "bridges",
+        "sortOffset": -100,
+        "redactionMode": "details_blocks"
+      },
+      {
+        "groupId": "main",
+        "subdir": "",
+        "sortOffset": 0,
+        "redactionMode": "heading_cut",
+        "redactionChapterIds": [
+          "08"
+        ],
+        "redactionHeadingKeyword": "全解解析附录"
+      }
+    ]
+  },
+  "antiSpoilerRules": {
+    "minAttemptsForRevealOnWrong": 3,
+    "strictPredictFirstSupported": true,
+    "l0RemediationCeiling": true,
+    "forbiddenCatalogKeys": [
+      "answerIndex",
+      "answer_index",
+      "answer_letter",
+      "explanation",
+      "predictAnswerIndex",
+      "checkAnswerIndex"
+    ]
+  },
+  "uiTheme": {
+    "brandTitle": "Math-Physics Atlas",
+    "defaultDepthLayer": "spark",
+    "defaultStrictPredictMode": true
+  },
+  "agentRuntime": {
+    "serverName": "math-physics-atlas",
+    "skillName": "math-physics-tutor",
+    "defaultLanguage": "zh-CN"
+  }
+}
